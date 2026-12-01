@@ -53,19 +53,18 @@ import { AvatarIcon, ResourceIcon } from '../UI/ResourceIcon';
 
 const modalBackdropVariants = {
   hidden: { opacity: 0 },
-  visible: { opacity: 1 },
-  exit: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.15, ease: 'easeOut' } },
+  exit: { opacity: 0, transition: { duration: 0.12, ease: 'easeOut' } },
 };
 
 const modalCardVariants = {
-  hidden: { opacity: 0, scale: 0.88, y: 20 },
+  hidden: { opacity: 0, y: 8 },
   visible: {
     opacity: 1,
-    scale: 1,
     y: 0,
-    transition: { type: 'spring', stiffness: 320, damping: 24 },
+    transition: { duration: 0.16, ease: 'easeOut' },
   },
-  exit: { opacity: 0, scale: 0.92, y: 12, transition: { duration: 0.18 } },
+  exit: { opacity: 0, y: 6, transition: { duration: 0.12, ease: 'easeOut' } },
 };
 
 // 0. PHASE FOR CHOOSING TURN ORDER ("FASE DE ORDEN DE SALIDA")
@@ -94,47 +93,41 @@ export const TurnOrderModal: React.FC<{
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
     >
       <motion.div
         variants={modalCardVariants}
-        className="w-full max-w-2xl bg-gradient-to-b from-[#231911] to-[#120d09] border-2 border-[#d4af37]/65 rounded-3xl p-6 shadow-[0_25px_90px_rgba(0,0,0,0.95)] space-y-5 max-h-[92vh] overflow-y-auto"
+        className="w-full max-w-2xl bg-[#1a130d] border border-[#c89b3c]/45 rounded-2xl p-5 md:p-6 shadow-xl space-y-5 max-h-[92vh] overflow-y-auto"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#d4af37]/25 pb-2.5 md:pb-4">
-          <div className="flex items-center gap-2.5 md:gap-3">
-            <div className="w-9 h-9 md:w-12 md:h-12 rounded-xl md:rounded-2xl bg-amber-500/20 border border-[#d4af37]/50 flex items-center justify-center text-amber-300 shadow-inner shrink-0">
-              <Dices className="w-5 h-5 md:w-7 md:h-7" />
-            </div>
+        <div className="flex items-center justify-between border-b border-[#2b2017] pb-3">
+          <div className="flex items-center gap-2.5">
+            <Dices className="w-5 h-5 text-[#c89b3c] shrink-0" />
             <div>
-              <span className="hidden md:inline text-[10px] font-extrabold uppercase tracking-widest text-amber-400">
-                Fase Preliminar de Partida
-              </span>
-              <h2 className="font-display text-base md:text-xl font-black text-amber-100">
-                Orden de Turno
+              <h2 className="font-display text-base md:text-xl font-bold text-amber-100">
+                Orden de turno
               </h2>
               <p className="hidden md:block text-xs text-stone-400">
-                Lanzad los dados de iniciativa o ajusta manualmente el orden antes de colocar los
-                primeros poblados.
+                Lanzad los dados o ajustad el orden antes de colocar los primeros poblados.
               </p>
             </div>
           </div>
         </div>
 
         {/* My Initiative Roll Call-To-Action */}
-        <div className="p-4 rounded-2xl bg-gradient-to-r from-[#1a120b] via-[#261a10] to-[#1a120b] border border-[#d4af37]/40 flex flex-wrap items-center justify-between gap-4">
+        <div className="p-4 rounded-xl bg-[#140e09] border border-[#33261b] flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="text-3xl flex items-center justify-center w-10 h-10">
-              <AvatarIcon avatar={me.avatar} className="w-8 h-8" />
+            <span className="flex items-center justify-center w-9 h-9">
+              <AvatarIcon avatar={me.avatar} className="w-7 h-7" />
             </span>
             <div>
-              <div className="text-sm font-extrabold text-amber-100">
-                Tu Tirada de Iniciativa ({me.name})
+              <div className="text-sm font-semibold text-amber-100">
+                Tu tirada ({me.name})
               </div>
               <div className="text-xs text-stone-400">
                 {myRoll
-                  ? `Has sacado un ${myRoll[0] + myRoll[1]} (${myRoll[0]} + ${myRoll[1]})`
-                  : 'Lanza tus 2 dados para determinar tu puesto en la cola de salida'}
+                  ? `Resultado ${myRoll[0] + myRoll[1]} (${myRoll[0]} + ${myRoll[1]})`
+                  : 'Lanza 2 dados para tu posición de salida.'}
               </div>
             </div>
           </div>
@@ -143,17 +136,17 @@ export const TurnOrderModal: React.FC<{
             <button
               type="button"
               onClick={() => dispatchAction({ type: 'ROLL_FOR_ORDER' })}
-              className="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-stone-950 font-black text-sm flex items-center gap-2 shadow-xl animate-pulse cursor-pointer"
+              className="px-5 py-2.5 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-bold text-sm flex items-center gap-2 transition-colors duration-150 cursor-pointer"
             >
-              <Dices className="w-5 h-5" />
-              <span>¡Lanzar mis Dados!</span>
+              <Dices className="w-4 h-4" />
+              <span>Lanzar dados</span>
             </button>
           ) : (
-            <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-500/20 border border-amber-400/50 text-amber-200 font-black text-base">
+            <div className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#241a12] border border-[#c89b3c]/45 text-amber-200 font-bold text-sm tabular-nums">
               <span>{myRoll[0]}</span>
               <span>+</span>
               <span>{myRoll[1]}</span>
-              <span className="ml-1 px-2 py-0.5 rounded-lg bg-amber-400 text-stone-950 text-sm">
+              <span className="ml-1 px-2 py-0.5 rounded bg-[#c89b3c] text-[#110c08] text-xs font-bold">
                 = {myRoll[0] + myRoll[1]}
               </span>
             </div>
@@ -162,11 +155,11 @@ export const TurnOrderModal: React.FC<{
 
         {/* Live Ranking & Host Reorder List */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-amber-300/90 px-1">
-            <span>Orden Actual de Jugadores (1º a {gameState.players.length}º)</span>
+          <div className="flex items-center justify-between text-xs font-semibold text-[#e5c26b] px-0.5">
+            <span>Orden actual</span>
             {me.isHost && (
               <span className="text-[11px] text-stone-400 font-normal">
-                Como anfitrión puedes usar las flechas para elegir el orden a tu gusto
+                Usa las flechas para reordenar
               </span>
             )}
           </div>
@@ -180,42 +173,40 @@ export const TurnOrderModal: React.FC<{
                 <motion.div
                   layout
                   key={p.id}
-                  className="flex items-center justify-between p-3 rounded-2xl border-2 transition"
+                  className="flex items-center justify-between p-3 rounded-xl border transition-colors duration-150"
                   style={playerCardStyle(p.color, idx === 0)}
                 >
                   <div className="flex items-center gap-3">
                     <div
-                      className={`w-8 h-8 rounded-xl font-display font-black text-sm flex items-center justify-center ${
+                      className={`w-8 h-8 rounded-lg font-display font-bold text-sm flex items-center justify-center tabular-nums ${
                         idx === 0
-                          ? 'bg-amber-400 text-stone-950 shadow'
-                          : 'bg-stone-800 text-stone-300'
+                          ? 'bg-[#c89b3c] text-[#110c08]'
+                          : 'bg-black/45 text-stone-200'
                       }`}
                     >
-                      {idx + 1}º
+                      {idx + 1}.º
                     </div>
 
-                    <span
-                      className="w-9 h-9 flex items-center justify-center bg-transparent text-xs font-display font-black text-white shrink-0 p-0.5"
-                    >
+                    <span className="w-8 h-8 flex items-center justify-center bg-transparent text-white shrink-0">
                       <AvatarIcon avatar={p.avatar} className="w-6 h-6" />
                     </span>
 
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-extrabold text-amber-100">{p.name}</span>
+                        <span className="text-sm font-semibold text-amber-100">{p.name}</span>
                         {p.id === me.id && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/50 text-amber-200 font-semibold">
                             Tú
                           </span>
                         )}
                         {idx === 0 && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/40 text-amber-200 font-extrabold">
-                            Sale Primero
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-black/45 border border-[#c89b3c]/50 text-amber-200 font-semibold">
+                            Sale primero
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-slate-200">
-                        {p.isBot ? 'Bot IA' : 'Jugador Humano'}
+                      <div className="text-[11px] text-stone-200">
+                        {p.isBot ? 'Bot' : 'Jugador'}
                       </div>
                     </div>
                   </div>
@@ -223,16 +214,16 @@ export const TurnOrderModal: React.FC<{
                   <div className="flex items-center gap-3">
                     {/* Initiative Dice Badge */}
                     {roll ? (
-                      <div className="px-3 py-1.5 rounded-xl bg-[#0d0906] border border-[#d4af37]/40 text-xs font-bold text-amber-200 flex items-center gap-1.5">
-                        <Dices className="w-3.5 h-3.5 text-amber-400" />
+                      <div className="px-3 py-1.5 rounded-lg bg-[#0d0906] border border-[#c89b3c]/40 text-xs font-semibold text-amber-200 flex items-center gap-1.5 tabular-nums">
+                        <Dices className="w-3.5 h-3.5 text-[#c89b3c]" />
                         <span>
                           {roll[0]} + {roll[1]} =
                         </span>
-                        <strong className="text-sm font-black text-amber-400">{sum}</strong>
+                        <strong className="text-sm font-bold text-[#e5c26b]">{sum}</strong>
                       </div>
                     ) : (
-                      <span className="px-3 py-1.5 rounded-xl bg-stone-900 border border-stone-800 text-xs text-stone-400">
-                        Sin lanzar...
+                      <span className="px-3 py-1.5 rounded-lg bg-black/45 border border-white/10 text-xs text-stone-300">
+                        Sin lanzar
                       </span>
                     )}
 
@@ -243,8 +234,9 @@ export const TurnOrderModal: React.FC<{
                           type="button"
                           disabled={idx === 0}
                           onClick={() => movePlayer(idx, -1)}
-                          className="p-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 disabled:opacity-30 text-amber-200 cursor-pointer"
+                          className="p-1.5 rounded-lg bg-black/45 hover:bg-black/65 disabled:opacity-30 text-amber-200 transition-colors duration-150 cursor-pointer"
                           title="Subir puesto"
+                          aria-label={`Subir a ${p.name}`}
                         >
                           <ArrowUp className="w-4 h-4" />
                         </button>
@@ -252,8 +244,9 @@ export const TurnOrderModal: React.FC<{
                           type="button"
                           disabled={idx === gameState.players.length - 1}
                           onClick={() => movePlayer(idx, 1)}
-                          className="p-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 disabled:opacity-30 text-amber-200 cursor-pointer"
+                          className="p-1.5 rounded-lg bg-black/45 hover:bg-black/65 disabled:opacity-30 text-amber-200 transition-colors duration-150 cursor-pointer"
                           title="Bajar puesto"
+                          aria-label={`Bajar a ${p.name}`}
                         >
                           <ArrowDown className="w-4 h-4" />
                         </button>
@@ -267,26 +260,26 @@ export const TurnOrderModal: React.FC<{
         </div>
 
         {/* Visual Snake Draft Preview */}
-        <div className="p-3.5 rounded-2xl bg-[#140e0a] border border-[#d4af37]/25 space-y-2">
-          <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300/90">
-            Vista Previa de Colocación Inicial (Ida y Vuelta):
+        <div className="p-3.5 rounded-xl bg-[#140e09] border border-[#33261b] space-y-2">
+          <div className="text-[11px] font-semibold text-[#e5c26b]">
+            Colocación inicial (ida y vuelta)
           </div>
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             {gameState.players.map((p, i) => (
               <React.Fragment key={`r1_${p.id}`}>
-                <span className="px-2 py-1 rounded-lg bg-stone-900 border border-stone-700 text-amber-100 font-bold">
-                  {i + 1}º {p.name}
+                <span className="px-2 py-1 rounded-md bg-[#1f1710] border border-[#3a2c20] text-amber-100 font-semibold">
+                  {i + 1}.º {p.name}
                 </span>
-                <ArrowRight className="w-3.5 h-3.5 text-amber-500" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#c89b3c]" />
               </React.Fragment>
             ))}
             {[...gameState.players].reverse().map((p, i) => (
               <React.Fragment key={`r2_${p.id}`}>
-                <span className="px-2 py-1 rounded-lg bg-amber-950/50 border border-amber-500/40 text-amber-200 font-bold">
+                <span className="px-2 py-1 rounded-md bg-[#2a1f14] border border-[#c89b3c]/35 text-amber-200 font-semibold">
                   Vuelta {p.name}
                 </span>
                 {i < gameState.players.length - 1 && (
-                  <ArrowRight className="w-3.5 h-3.5 text-amber-500" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#c89b3c]" />
                 )}
               </React.Fragment>
             ))}
@@ -299,25 +292,24 @@ export const TurnOrderModal: React.FC<{
             <button
               type="button"
               onClick={() => dispatchAction({ type: 'AUTO_ROLL_ALL_ORDER' })}
-              className="px-4 py-3 rounded-2xl bg-[#261a11] hover:bg-[#332317] border border-[#d4af37]/50 text-amber-200 font-extrabold text-xs flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2.5 rounded-lg bg-[#261c14] hover:bg-[#33251a] border border-[#c89b3c]/45 text-amber-200 font-semibold text-xs flex items-center gap-2 transition-colors duration-150 cursor-pointer"
             >
-              <Dices className="w-4 h-4 text-amber-400" />
-              <span>{allRolled ? 'Volver a Sortear Orden' : 'Tirar Dados por Todos'}</span>
+              <Dices className="w-4 h-4 text-[#c89b3c]" />
+              <span>{allRolled ? 'Sortear de nuevo' : 'Tirar por todos'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => dispatchAction({ type: 'CONFIRM_TURN_ORDER' })}
-              className="flex-1 py-3 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-stone-950 font-black text-sm flex items-center justify-center gap-2 shadow-xl cursor-pointer"
+              className="flex-1 py-2.5 px-5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
             >
-              <Check className="w-5 h-5" />
-              <span>Confirmar Orden y Empezar Partida</span>
+              <Check className="w-4 h-4" />
+              <span>Confirmar orden y empezar</span>
             </button>
           </div>
         ) : (
-          <div className="text-center py-2.5 px-4 rounded-2xl bg-[#140e0a] border border-stone-800 text-xs text-stone-300">
-            Esperando a que el anfitrión confirme el orden de salida para empezar a colocar
-            poblados...
+          <div className="text-center py-2.5 px-4 rounded-xl bg-[#140e09] border border-[#33261b] text-xs text-stone-300">
+            Esperando a que el anfitrión confirme el orden de salida.
           </div>
         )}
       </motion.div>
@@ -372,12 +364,13 @@ export const ActiveTradeFloatingBanner: React.FC<{
           {completedTrade && (
             <motion.div
               key={`m-completed-trade-${completedTrade.nonce}`}
-              initial={{ opacity: 0, y: -10, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.96 }}
-              className="p-2 rounded-xl bg-[#0e1f14]/96 border border-emerald-400/80 shadow-xl space-y-1.5 pointer-events-auto"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
+              className="p-2 rounded-xl bg-[#0e1f14] border border-emerald-500/75 shadow-lg space-y-1.5 pointer-events-auto"
             >
-              <div className="flex items-center justify-between gap-1.5 text-[10px] font-black text-emerald-300">
+              <div className="flex items-center justify-between gap-1.5 text-[10px] font-bold text-emerald-300">
                 <span className="flex items-center gap-1 truncate">
                   <Check className="w-3 h-3 shrink-0" />
                   <span className="truncate">{completedTrade.proposerName} ↔ {completedTrade.accepterName}</span>
@@ -391,14 +384,14 @@ export const ActiveTradeFloatingBanner: React.FC<{
                   <X className="w-3 h-3" />
                 </button>
               </div>
-              <div className="flex items-center justify-between gap-1.5 bg-black/50 px-2 py-1 rounded-lg border border-emerald-500/30">
+              <div className="flex items-center justify-between gap-1.5 bg-black/45 px-2 py-1 rounded-lg border border-emerald-500/30">
                 <div className="flex items-center gap-1 flex-wrap">
                   {ALL_TRADE_CARDS.map(
                     (r) =>
                       (completedTrade.offered[r] || 0) > 0 && (
                         <span
                           key={r}
-                          className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-200 tabular-nums"
+                          className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-emerald-200 tabular-nums"
                         >
                           <span>{completedTrade.offered[r]}</span>
                           <ResourceIcon resource={r} size={13} />
@@ -413,7 +406,7 @@ export const ActiveTradeFloatingBanner: React.FC<{
                       (completedTrade.requested[r] || 0) > 0 && (
                         <span
                           key={r}
-                          className="inline-flex items-center gap-0.5 text-[10px] font-bold text-sky-200 tabular-nums"
+                          className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-sky-200 tabular-nums"
                         >
                           <span>{completedTrade.requested[r]}</span>
                           <ResourceIcon resource={r} size={13} />
@@ -442,15 +435,16 @@ export const ActiveTradeFloatingBanner: React.FC<{
             return (
               <motion.div
                 key={tOffer.id}
-                initial={{ opacity: 0, y: -10, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -8, scale: 0.96 }}
-                className="p-2 rounded-xl bg-[#18110b]/96 border border-[#d4af37]/85 shadow-xl space-y-1.5 pointer-events-auto"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.15, ease: 'easeOut' }}
+                className="p-2 rounded-xl bg-[#18110b] border border-[#c89b3c]/80 shadow-lg space-y-1.5 pointer-events-auto"
               >
                 <div className="flex items-center justify-between gap-1.5">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <AvatarIcon avatar={sender?.avatar} className="w-4 h-4 shrink-0" />
-                    <span className="text-[10px] font-extrabold text-amber-100 truncate">
+                    <span className="text-[10px] font-bold text-amber-100 truncate">
                       {isMine ? 'Tu oferta' : sender?.name}
                     </span>
                   </div>
@@ -458,7 +452,8 @@ export const ActiveTradeFloatingBanner: React.FC<{
                     <button
                       type="button"
                       onClick={() => dispatchAction({ type: 'CANCEL_TRADE_OFFER', offerId: tOffer.id })}
-                      className="px-1.5 py-0.5 rounded bg-red-950/90 border border-red-500/40 text-red-200 text-[9px] font-bold cursor-pointer"
+                      className="px-1.5 py-0.5 rounded bg-[#2e1417] border border-red-500/40 text-red-200 text-[9px] font-semibold cursor-pointer"
+                      aria-label="Cancelar oferta"
                     >
                       ✕
                     </button>
@@ -471,19 +466,19 @@ export const ActiveTradeFloatingBanner: React.FC<{
                       initial={{ width: '100%' }}
                       animate={{ width: '0%' }}
                       transition={{ duration: 7.5, ease: 'linear' }}
-                      className="h-full bg-amber-400"
+                      className="h-full bg-[#c89b3c]"
                     />
                   </div>
                 )}
 
-                <div className="flex items-center justify-between gap-1.5 bg-[#0e0a06] px-2 py-1 rounded-lg border border-[#d4af37]/30">
+                <div className="flex items-center justify-between gap-1.5 bg-[#0e0a06] px-2 py-1 rounded-lg border border-[#c89b3c]/25">
                   <div className="flex items-center gap-1 flex-wrap">
                     {ALL_TRADE_CARDS.map(
                       (r) =>
                         (tOffer.offer[r] || 0) > 0 && (
                           <span
                             key={r}
-                            className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-emerald-950/90 border border-emerald-500/40 text-emerald-100 text-[10px] font-bold tabular-nums"
+                            className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-[#12261b] border border-emerald-500/40 text-emerald-100 text-[10px] font-semibold tabular-nums"
                           >
                             <span>{tOffer.offer[r]}</span>
                             <ResourceIcon resource={r} size={13} />
@@ -491,14 +486,14 @@ export const ActiveTradeFloatingBanner: React.FC<{
                         )
                     )}
                   </div>
-                  <ArrowLeftRight className="w-3 h-3 text-amber-400 shrink-0" />
+                  <ArrowLeftRight className="w-3 h-3 text-[#c89b3c] shrink-0" />
                   <div className="flex items-center gap-1 flex-wrap justify-end">
                     {ALL_TRADE_CARDS.map(
                       (r) =>
                         (tOffer.request[r] || 0) > 0 && (
                           <span
                             key={r}
-                            className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-amber-950/90 border border-amber-500/40 text-amber-100 text-[10px] font-bold tabular-nums"
+                            className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-[#2a1f14] border border-[#c89b3c]/40 text-amber-100 text-[10px] font-semibold tabular-nums"
                           >
                             <span>{tOffer.request[r]}</span>
                             <ResourceIcon resource={r} size={13} />
@@ -520,11 +515,11 @@ export const ActiveTradeFloatingBanner: React.FC<{
                           response: 'ACCEPT',
                         })
                       }
-                      className={`flex-1 py-1 px-2 rounded-lg text-[10px] font-black transition ${
+                      className={`flex-1 py-1 px-2 rounded-lg text-[10px] font-bold transition-colors duration-150 ${
                         myStatus === 'ACCEPTED'
                           ? 'bg-emerald-800 text-emerald-200'
                           : canAfford
-                          ? 'bg-emerald-500 text-stone-950 cursor-pointer'
+                          ? 'bg-emerald-600 text-stone-950 cursor-pointer'
                           : 'bg-stone-800 text-stone-500 cursor-not-allowed'
                       }`}
                     >
@@ -533,7 +528,7 @@ export const ActiveTradeFloatingBanner: React.FC<{
                     <button
                       type="button"
                       onClick={onOpenCounterOffer}
-                      className="px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px] font-bold cursor-pointer"
+                      className="px-2 py-1 rounded-lg bg-[#2a1f14] border border-[#c89b3c]/45 text-amber-200 text-[10px] font-semibold cursor-pointer"
                       title="Contraofertar"
                     >
                       ⇄
@@ -548,7 +543,7 @@ export const ActiveTradeFloatingBanner: React.FC<{
                             response: 'REJECT',
                           })
                         }
-                        className="px-2 py-1 rounded-lg bg-red-950/80 border border-red-500/40 text-red-200 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded-lg bg-[#2e1417] border border-red-500/40 text-red-200 text-[10px] font-semibold cursor-pointer"
                         title="Rechazar"
                       >
                         ✕
@@ -563,7 +558,7 @@ export const ActiveTradeFloatingBanner: React.FC<{
                       return (
                         <div
                           key={pId}
-                          className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#0e0a06] border border-stone-800 text-[9.5px]"
+                          className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#0e0a06] border border-[#2b2017] text-[9.5px]"
                         >
                           <span className="truncate max-w-[54px]">{partner.name}</span>
                           {status === 'ACCEPTED' ? (
@@ -576,12 +571,12 @@ export const ActiveTradeFloatingBanner: React.FC<{
                                   partnerPlayerId: pId,
                                 })
                               }
-                              className="px-1.5 py-0.2 rounded bg-emerald-500 text-stone-950 font-black cursor-pointer"
+                              className="px-1.5 py-0.5 rounded bg-emerald-600 text-stone-950 font-bold cursor-pointer"
                             >
                               ✓
                             </button>
                           ) : status === 'REJECTED' ? (
-                            <span className="text-red-400 font-bold">✕</span>
+                            <span className="text-red-400 font-semibold">✕</span>
                           ) : (
                             <span className="text-stone-400">…</span>
                           )}
@@ -605,31 +600,31 @@ export const ActiveTradeFloatingBanner: React.FC<{
         {completedTrade && (
           <motion.div
             key={`completed-trade-${completedTrade.nonce}`}
-            initial={{ opacity: 0, y: -16, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.95 }}
-            className="p-3.5 rounded-2xl bg-gradient-to-b from-[#112417]/98 to-[#0a140d]/98 backdrop-blur-xl border-2 border-emerald-400/90 shadow-[0_15px_40px_rgba(0,0,0,0.9)] space-y-2.5 pointer-events-auto"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
+            className="p-3.5 rounded-xl bg-[#112417] border border-emerald-500/75 shadow-xl space-y-2.5 pointer-events-auto"
           >
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-emerald-200">
-                <span className="text-base leading-none">✅</span>
-                <span className="uppercase tracking-wide text-emerald-300">
-                  Intercambio completado
-                </span>
+              <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-200">
+                <Check className="w-4 h-4 text-emerald-400" />
+                <span>Intercambio completado</span>
               </div>
               <button
                 type="button"
                 onClick={() => setCompletedTrade(null)}
-                className="p-1 rounded-lg hover:bg-stone-800 text-stone-400 hover:text-white cursor-pointer"
+                className="p-1 rounded-lg hover:bg-black/30 text-stone-400 hover:text-white transition-colors duration-150 cursor-pointer"
                 title="Cerrar resumen"
+                aria-label="Cerrar resumen"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
 
-            <div className="flex items-center justify-between gap-2 bg-[#08100a] p-2.5 rounded-xl border border-emerald-500/35 text-xs">
+            <div className="flex items-center justify-between gap-2 bg-[#08100a] p-2.5 rounded-lg border border-emerald-500/30 text-xs">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 font-extrabold text-amber-200">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-amber-200">
                   <AvatarIcon avatar={completedTrade.proposerAvatar} className="w-4 h-4" />
                   <span>{completedTrade.proposerName}</span>
                 </span>
@@ -639,7 +634,7 @@ export const ActiveTradeFloatingBanner: React.FC<{
                       (completedTrade.offered[r] || 0) > 0 && (
                         <span
                           key={r}
-                          className="px-2 py-0.5 rounded-md bg-emerald-950/90 border border-emerald-400/45 text-emerald-100 text-xs font-bold inline-flex items-center gap-1 shadow-sm tabular-nums"
+                          className="px-2 py-0.5 rounded-md bg-[#12261b] border border-emerald-500/40 text-emerald-100 text-xs font-semibold inline-flex items-center gap-1 tabular-nums"
                         >
                           <span>{completedTrade.offered[r]}x</span>
                           <ResourceIcon resource={r} size={14} />
@@ -649,7 +644,7 @@ export const ActiveTradeFloatingBanner: React.FC<{
                 </div>
               </div>
 
-              <div className="px-2 py-1 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold flex items-center justify-center shrink-0">
+              <div className="px-2 py-1 rounded-md bg-[#12261b] border border-emerald-500/35 text-emerald-300 flex items-center justify-center shrink-0">
                 <ArrowLeftRight className="w-4 h-4" />
               </div>
 
@@ -660,7 +655,7 @@ export const ActiveTradeFloatingBanner: React.FC<{
                       (completedTrade.requested[r] || 0) > 0 && (
                         <span
                           key={r}
-                          className="px-2 py-0.5 rounded-md bg-sky-950/90 border border-sky-400/45 text-sky-100 text-xs font-bold inline-flex items-center gap-1 shadow-sm tabular-nums"
+                          className="px-2 py-0.5 rounded-md bg-[#163447] border border-sky-400/40 text-sky-100 text-xs font-semibold inline-flex items-center gap-1 tabular-nums"
                         >
                           <span>{completedTrade.requested[r]}x</span>
                           <ResourceIcon resource={r} size={14} />
@@ -668,7 +663,7 @@ export const ActiveTradeFloatingBanner: React.FC<{
                       )
                   )}
                 </div>
-                <span className="inline-flex items-center gap-1.5 font-extrabold text-sky-200">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-sky-200">
                   <AvatarIcon avatar={completedTrade.accepterAvatar} className="w-4 h-4" />
                   <span>{completedTrade.accepterName}</span>
                 </span>
@@ -695,22 +690,23 @@ export const ActiveTradeFloatingBanner: React.FC<{
           return (
             <motion.div
               key={tOffer.id}
-              initial={{ opacity: 0, y: -18, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -15, scale: 0.95 }}
-              className="p-3.5 rounded-2xl bg-[#1a120b]/95 backdrop-blur-xl border-2 border-[#d4af37] shadow-[0_15px_40px_rgba(0,0,0,0.85)] space-y-2.5 pointer-events-auto"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
+              className="p-3.5 rounded-xl bg-[#18110b] border border-[#c89b3c]/80 shadow-xl space-y-2.5 pointer-events-auto"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-lg flex items-center justify-center w-6 h-6">
+                  <span className="flex items-center justify-center w-6 h-6">
                     <AvatarIcon avatar={sender?.avatar} className="w-5 h-5" />
                   </span>
-                  <span className="text-xs font-black text-amber-100">
-                    {isMine ? 'Tu Oferta Activa en la Mesa' : `${sender?.name} propone un cambio:`}
+                  <span className="text-xs font-bold text-amber-100">
+                    {isMine ? 'Tu oferta activa' : `${sender?.name} propone un cambio`}
                   </span>
                   {sender?.isBot && (
-                    <span className="px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/50 text-[10px] font-black text-amber-300 animate-pulse">
-                      Oferta IA (7.5s)
+                    <span className="px-2 py-0.5 rounded-full bg-[#2a1f14] border border-[#c89b3c]/45 text-[10px] font-semibold text-[#e5c26b] tabular-nums">
+                      Oferta bot · 7,5s
                     </span>
                   )}
                 </div>
@@ -720,7 +716,7 @@ export const ActiveTradeFloatingBanner: React.FC<{
                     onClick={() =>
                       dispatchAction({ type: 'CANCEL_TRADE_OFFER', offerId: tOffer.id })
                     }
-                    className="px-2.5 py-1 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-500/40 text-red-200 text-[11px] font-bold cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-[#2e1417] hover:bg-[#3f1b1f] border border-red-500/40 text-red-200 text-[11px] font-semibold transition-colors duration-150 cursor-pointer"
                   >
                     Cancelar
                   </button>
@@ -729,28 +725,28 @@ export const ActiveTradeFloatingBanner: React.FC<{
 
               {/* Animated 7.5-second countdown progress bar for Bot Trade Offers */}
               {sender?.isBot && (
-                <div className="w-full h-1.5 bg-black/60 rounded-full overflow-hidden border border-amber-500/20">
+                <div className="w-full h-1.5 bg-black/60 rounded-full overflow-hidden border border-[#c89b3c]/20">
                   <motion.div
                     initial={{ width: '100%' }}
                     animate={{ width: '0%' }}
                     transition={{ duration: 7.5, ease: 'linear' }}
-                    className="h-full bg-gradient-to-r from-amber-400 via-yellow-500 to-amber-600 shadow-[0_0_8px_rgba(251,191,36,0.8)]"
+                    className="h-full bg-[#c89b3c]"
                   />
                 </div>
               )}
 
               {/* Visual Cards Offered vs Requested */}
-              <div className="flex items-center justify-between gap-2 bg-[#110c08] p-2.5 rounded-xl border border-[#d4af37]/30">
+              <div className="flex items-center justify-between gap-2 bg-[#110c08] p-2.5 rounded-lg border border-[#c89b3c]/25">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[10px] font-extrabold uppercase text-emerald-400 mr-1">
-                    Da:
+                  <span className="text-[10px] font-semibold text-emerald-400 mr-1">
+                    Da
                   </span>
                   {ALL_TRADE_CARDS.map(
                     (r) =>
                       (tOffer.offer[r] || 0) > 0 && (
                         <span
                           key={r}
-                          className="px-2 py-1 rounded-md bg-emerald-950/90 border border-emerald-500/45 text-emerald-100 text-xs font-bold flex items-center gap-1 tabular-nums"
+                          className="px-2 py-1 rounded-md bg-[#12261b] border border-emerald-500/40 text-emerald-100 text-xs font-semibold flex items-center gap-1 tabular-nums"
                         >
                           <span>{tOffer.offer[r]}x</span>
                           <ResourceIcon resource={r} size={14} />
@@ -760,18 +756,18 @@ export const ActiveTradeFloatingBanner: React.FC<{
                   )}
                 </div>
 
-                <ArrowLeftRight className="w-4 h-4 text-amber-400 shrink-0" />
+                <ArrowLeftRight className="w-4 h-4 text-[#c89b3c] shrink-0" />
 
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[10px] font-extrabold uppercase text-amber-400 mr-1">
-                    Pide:
+                  <span className="text-[10px] font-semibold text-[#e5c26b] mr-1">
+                    Pide
                   </span>
                   {ALL_TRADE_CARDS.map(
                     (r) =>
                       (tOffer.request[r] || 0) > 0 && (
                         <span
                           key={r}
-                          className="px-2 py-1 rounded-md bg-amber-950/90 border border-amber-500/45 text-amber-100 text-xs font-bold flex items-center gap-1 tabular-nums"
+                          className="px-2 py-1 rounded-md bg-[#2a1f14] border border-[#c89b3c]/40 text-amber-100 text-xs font-semibold flex items-center gap-1 tabular-nums"
                         >
                           <span>{tOffer.request[r]}x</span>
                           <ResourceIcon resource={r} size={14} />
@@ -795,25 +791,25 @@ export const ActiveTradeFloatingBanner: React.FC<{
                         response: 'ACCEPT',
                       })
                     }
-                    className={`flex-1 py-2 px-3 rounded-xl text-xs font-black transition ${
+                    className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-colors duration-150 ${
                       myStatus === 'ACCEPTED'
                         ? 'bg-emerald-800 text-emerald-200 cursor-default'
                         : canAfford
-                        ? 'bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-stone-950 shadow cursor-pointer'
+                        ? 'bg-emerald-600 hover:bg-emerald-500 text-stone-950 cursor-pointer'
                         : 'bg-stone-800 text-stone-500 cursor-not-allowed'
                     }`}
                   >
                     {myStatus === 'ACCEPTED'
-                      ? 'Aceptada (Esperando cierre)'
+                      ? 'Aceptada (esperando cierre)'
                       : canAfford
-                      ? 'Aceptar Cambio Ahora'
-                      : 'Te faltan esos recursos'}
+                      ? 'Aceptar cambio'
+                      : 'Te faltan recursos'}
                   </button>
 
                   <button
                     type="button"
                     onClick={onOpenCounterOffer}
-                    className="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold cursor-pointer"
+                    className="px-3 py-2 rounded-lg bg-[#2a1f14] hover:bg-[#38291b] border border-[#c89b3c]/45 text-amber-200 text-xs font-semibold transition-colors duration-150 cursor-pointer"
                   >
                     Negociar
                   </button>
@@ -828,7 +824,7 @@ export const ActiveTradeFloatingBanner: React.FC<{
                           response: 'REJECT',
                         })
                       }
-                      className="px-3 py-2 rounded-xl bg-red-950/70 hover:bg-red-900 text-red-200 text-xs font-bold cursor-pointer"
+                      className="px-3 py-2 rounded-lg bg-[#2e1417] hover:bg-[#3f1b1f] text-red-200 text-xs font-semibold transition-colors duration-150 cursor-pointer"
                     >
                       Rechazar
                     </button>
@@ -842,9 +838,9 @@ export const ActiveTradeFloatingBanner: React.FC<{
                     return (
                       <div
                         key={pId}
-                        className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#110c08] border border-stone-800 text-xs"
+                        className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#110c08] border border-[#2b2017] text-xs"
                       >
-                        <span>{partner.name}:</span>
+                        <span>{partner.name}</span>
                         {status === 'ACCEPTED' ? (
                           <button
                             type="button"
@@ -855,14 +851,14 @@ export const ActiveTradeFloatingBanner: React.FC<{
                                 partnerPlayerId: pId,
                               })
                             }
-                            className="px-2.5 py-0.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-black cursor-pointer animate-pulse"
+                            className="px-2.5 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold transition-colors duration-150 cursor-pointer"
                           >
-                            Cerrar Trato
+                            Cerrar trato
                           </button>
                         ) : status === 'REJECTED' ? (
-                          <span className="text-red-400 font-bold">Rechazó</span>
+                          <span className="text-red-400 font-semibold">Rechazó</span>
                         ) : (
-                          <span className="text-stone-400">Pensando...</span>
+                          <span className="text-stone-400">Pensando…</span>
                         )}
                       </div>
                     );
@@ -901,21 +897,20 @@ export const RobberDiscardModal: React.FC<{
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
     >
       <motion.div
         variants={modalCardVariants}
-        className="w-full max-w-lg bg-gradient-to-b from-[#1f1610] to-[#120d0a] border-2 border-red-500/70 rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.9)] space-y-3 md:space-y-5"
+        className="w-full max-w-lg bg-[#1a130d] border border-red-500/60 rounded-2xl p-4 md:p-6 shadow-xl space-y-3 md:space-y-5"
       >
-        <div className="flex items-center gap-2.5 md:gap-3 text-red-400">
-          <ShieldAlert className="w-6 h-6 md:w-7 md:h-7 shrink-0" />
+        <div className="flex items-center gap-2.5 text-red-400">
+          <ShieldAlert className="w-6 h-6 shrink-0" />
           <div>
-            <h3 className="font-display text-base md:text-lg font-extrabold text-amber-100">
+            <h3 className="font-display text-base md:text-lg font-bold text-amber-100">
               Descarta {target} carta{target === 1 ? '' : 's'}
             </h3>
             <p className="hidden md:block text-xs text-stone-300">
-              Tu mano supera el límite permitido por tus murallas. Haz clic en tus cartas para seleccionar{' '}
-              <strong className="text-red-400">{target} cartas</strong> a descartar.
+              Tu mano supera el límite permitido. Elige {target} carta{target === 1 ? '' : 's'}.
             </p>
           </div>
         </div>
@@ -930,12 +925,12 @@ export const RobberDiscardModal: React.FC<{
                 key={res}
                 className={`p-1.5 md:p-3 rounded-lg border text-center flex flex-col items-center justify-between gap-1 md:gap-2 ${
                   picked > 0
-                    ? 'bg-red-950/60 border-red-400/80 text-amber-100'
-                    : 'bg-[#1a130d] border-stone-800 text-stone-300'
+                    ? 'bg-[#2e1417] border-red-400/75 text-amber-100'
+                    : 'bg-[#140e09] border-[#33261b] text-stone-300'
                 }`}
               >
                 <ResourceIcon resource={res} size={22} />
-                <div className="text-[10px] md:text-xs font-bold truncate max-w-full">{meta.name}</div>
+                <div className="text-[10px] md:text-xs font-semibold truncate max-w-full">{meta.name}</div>
                 <div className="text-[10px] md:text-[11px] text-stone-400 tabular-nums">{owned}</div>
                 <div className="flex items-center gap-1 mt-0.5">
                   <button
@@ -943,7 +938,7 @@ export const RobberDiscardModal: React.FC<{
                     onClick={() => adjust(res, -1)}
                     disabled={picked <= 0}
                     aria-label={`Quitar 1 ${meta.name}`}
-                    className="w-6 h-6 md:w-8 md:h-8 rounded-md bg-stone-800 hover:bg-stone-700 disabled:opacity-30 font-bold text-xs md:text-sm cursor-pointer flex items-center justify-center"
+                    className="w-6 h-6 md:w-8 md:h-8 rounded-md bg-[#261c14] hover:bg-[#33251a] disabled:opacity-30 font-semibold text-xs md:text-sm cursor-pointer flex items-center justify-center transition-colors duration-150"
                   >
                     −
                   </button>
@@ -955,7 +950,7 @@ export const RobberDiscardModal: React.FC<{
                     onClick={() => adjust(res, 1)}
                     disabled={picked >= owned || currentSum >= target}
                     aria-label={`Añadir 1 ${meta.name}`}
-                    className="w-6 h-6 md:w-8 md:h-8 rounded-md bg-stone-800 hover:bg-stone-700 disabled:opacity-30 font-bold text-xs md:text-sm cursor-pointer flex items-center justify-center"
+                    className="w-6 h-6 md:w-8 md:h-8 rounded-md bg-[#261c14] hover:bg-[#33251a] disabled:opacity-30 font-semibold text-xs md:text-sm cursor-pointer flex items-center justify-center transition-colors duration-150"
                   >
                     +
                   </button>
@@ -969,13 +964,13 @@ export const RobberDiscardModal: React.FC<{
           type="button"
           disabled={currentSum !== target}
           onClick={() => onDiscard(selected)}
-          className={`w-full py-3 rounded-2xl font-extrabold text-sm transition cursor-pointer ${
+          className={`w-full py-3 rounded-xl font-bold text-sm transition-colors duration-150 cursor-pointer tabular-nums ${
             currentSum === target
-              ? 'bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white shadow-lg'
-              : 'bg-stone-800 text-stone-500 cursor-not-allowed'
+              ? 'bg-red-700 hover:bg-red-600 text-white'
+              : 'bg-[#261c14] text-stone-500 cursor-not-allowed'
           }`}
         >
-          Confirmar Descarte ({currentSum}/{target})
+          Confirmar descarte ({currentSum}/{target})
         </button>
       </motion.div>
     </motion.div>
@@ -993,20 +988,20 @@ export const RobberStealModal: React.FC<{
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
     >
       <motion.div
         variants={modalCardVariants}
-        className="w-full max-w-md bg-gradient-to-b from-[#1f1610] to-[#120d0a] border-2 border-[#d4af37]/55 rounded-3xl p-6 shadow-2xl space-y-4"
+        className="w-full max-w-md bg-[#1a130d] border border-[#c89b3c]/50 rounded-2xl p-6 shadow-xl space-y-4"
       >
-        <div className="flex items-center gap-2.5 text-amber-300">
-          <ShieldAlert className="w-6 h-6 text-red-400 shrink-0" />
+        <div className="flex items-center gap-2.5 text-amber-200">
+          <ShieldAlert className="w-5 h-5 text-red-400 shrink-0" />
           <div>
-            <h3 className="font-display text-base font-extrabold text-amber-100">
-              Saqueo del Ladrón
+            <h3 className="font-display text-base font-bold text-amber-100">
+              Robar carta
             </h3>
             <p className="hidden md:block text-xs text-stone-400">
-              Elige a qué jugador con asentamientos en este terreno deseas robarle 1 recurso al azar:
+              Elige a quién robarle 1 carta al azar.
             </p>
           </div>
         </div>
@@ -1019,24 +1014,22 @@ export const RobberStealModal: React.FC<{
                 key={victim.id}
                 type="button"
                 onClick={() => onSelectVictim(victim.id)}
-                className="w-full flex items-center justify-between p-3.5 rounded-2xl border-2 hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 transition cursor-pointer"
+                className="w-full flex items-center justify-between p-3.5 rounded-xl border hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 transition-[filter] duration-150 cursor-pointer"
                 style={playerCardStyle(victim.color)}
               >
                 <div className="flex items-center gap-3">
-                  <span
-                    className="w-9 h-9 flex items-center justify-center bg-transparent text-lg text-white shrink-0"
-                  >
+                  <span className="w-9 h-9 flex items-center justify-center bg-transparent text-white shrink-0">
                     <AvatarIcon avatar={victim.avatar} className="w-6 h-6" />
                   </span>
                   <div className="text-left">
-                    <div className="text-sm font-bold text-amber-100">{victim.name}</div>
-                    <div className="text-xs text-slate-200">
-                      {totalCards} cartas de recurso en mano
+                    <div className="text-sm font-semibold text-amber-100">{victim.name}</div>
+                    <div className="text-xs text-stone-200 tabular-nums">
+                      {totalCards} carta{totalCards === 1 ? '' : 's'} en mano
                     </div>
                   </div>
                 </div>
-                <span className="px-3 py-1.5 rounded-xl bg-amber-600 text-stone-950 text-xs font-extrabold">
-                  Robar 1 Carta
+                <span className="px-3 py-1.5 rounded-lg bg-[#c89b3c] text-[#110c08] text-xs font-bold">
+                  Robar
                 </span>
               </button>
             );
@@ -1059,20 +1052,20 @@ export const GoldClaimModal: React.FC<{
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
     >
       <motion.div
         variants={modalCardVariants}
-        className="w-full max-w-md bg-gradient-to-b from-[#1f1610] to-[#120d0a] border-2 border-amber-400/70 rounded-3xl p-6 shadow-2xl space-y-5"
+        className="w-full max-w-md bg-[#1a130d] border border-[#c89b3c]/60 rounded-2xl p-6 shadow-xl space-y-5"
       >
-        <div className="flex items-center gap-3 text-amber-300">
-          <Sparkles className="w-7 h-7 text-amber-400 shrink-0 animate-pulse" />
+        <div className="flex items-center gap-2.5 text-amber-200">
+          <Sparkles className="w-5 h-5 text-[#c89b3c] shrink-0" />
           <div>
-            <h3 className="font-display text-lg font-extrabold text-amber-100">
-              ¡Cosecha del Río de Oro!
+            <h3 className="font-display text-lg font-bold text-amber-100">
+              Río de oro
             </h3>
             <p className="text-xs text-stone-300">
-              Elige 1 recurso de la banca ({remainingClaims} restante{remainingClaims > 1 ? 's' : ''}):
+              Elige 1 recurso de la banca ({remainingClaims} restante{remainingClaims > 1 ? 's' : ''}).
             </p>
           </div>
         </div>
@@ -1087,17 +1080,17 @@ export const GoldClaimModal: React.FC<{
                 type="button"
                 disabled={disabled}
                 onClick={() => onClaim(res)}
-                className={`flex flex-col items-center justify-center p-3 rounded-2xl border text-center transition ${
+                className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-center transition-colors duration-150 ${
                   disabled
-                    ? 'opacity-40 bg-stone-900/60 border-stone-800 cursor-not-allowed'
-                    : 'bg-[#291e14]/90 hover:bg-[#3d2c1c] border-amber-500/50 hover:border-amber-400 cursor-pointer shadow-lg hover:scale-105'
+                    ? 'opacity-40 bg-[#140e09] border-[#2b2017] cursor-not-allowed'
+                    : 'bg-[#241a12] hover:bg-[#312317] border-[#c89b3c]/45 hover:border-[#c89b3c] cursor-pointer'
                 }`}
               >
-                <ResourceIcon resource={res} size={36} />
-                <span className="text-[11px] font-bold text-amber-100 mt-1">
+                <ResourceIcon resource={res} size={34} />
+                <span className="text-[11px] font-semibold text-amber-100 mt-1">
                   {RESOURCE_META[res].name}
                 </span>
-                <span className="text-[10px] text-stone-400">
+                <span className="text-[10px] text-stone-400 tabular-nums">
                   {stock} disp.
                 </span>
               </button>
@@ -1229,31 +1222,25 @@ export const TradeModal: React.FC<{
       animate="visible"
       exit="exit"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 cursor-pointer"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 cursor-pointer"
     >
       <motion.div
         variants={modalCardVariants}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl bg-gradient-to-b from-[#231911] to-[#120d09] border-2 border-[#d4af37]/55 rounded-2xl md:rounded-3xl p-3.5 md:p-6 shadow-[0_25px_90px_rgba(0,0,0,0.94)] space-y-3 md:space-y-5 max-h-[90dvh] overflow-y-auto cursor-default"
+        className="w-full max-w-3xl bg-[#1a130d] border border-[#c89b3c]/45 rounded-2xl p-4 md:p-6 shadow-xl space-y-3.5 md:space-y-5 max-h-[90dvh] overflow-y-auto cursor-default"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#d4af37]/25 pb-2 md:pb-3">
-          <div className="flex items-center gap-2.5 md:gap-3">
-            <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl md:rounded-2xl bg-amber-500/20 border border-[#d4af37]/50 flex items-center justify-center text-amber-300 shrink-0">
-              <Flame className="w-4 h-4 md:w-6 md:h-6 text-orange-400" />
-            </div>
-            <div>
-              <h3 className="font-display text-sm md:text-lg font-extrabold text-amber-100">
-                {isMobile ? 'Comercio' : 'Quemar Cartas (Banca/Puertos) y Comercio entre Jugadores'}
-              </h3>
-              <p className="hidden md:block text-xs text-stone-400">
-                Quema recursos con la Banca (4:1 o Puertos 3:1 / 2:1) o negocia directamente con otros jugadores.
-              </p>
-            </div>
+        <div className="flex items-center justify-between border-b border-[#2b2017] pb-2.5 md:pb-3">
+          <div className="flex items-center gap-2">
+            <Flame className="w-5 h-5 text-[#c89b3c] shrink-0" />
+            <h3 className="font-display text-base md:text-lg font-bold text-amber-100">
+              Comercio
+            </h3>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-stone-800/80 hover:bg-stone-700 text-amber-200 cursor-pointer"
+            aria-label="Cerrar comercio"
+            className="p-2 rounded-lg bg-[#261c14] hover:bg-[#33251a] text-amber-200 transition-colors duration-150 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -1261,37 +1248,37 @@ export const TradeModal: React.FC<{
 
         {/* House Rule Restriction Warning */}
         {isMyTurn && !tradePermission.allowed && (
-          <div className="p-2.5 md:p-3 rounded-xl md:rounded-2xl bg-red-950/80 border border-red-500/50 text-red-200 text-xs font-semibold flex items-center gap-2">
+          <div className="p-2.5 md:p-3 rounded-xl bg-[#2e1417] border border-red-500/45 text-red-200 text-xs font-medium flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
             <span>{tradePermission.reason}</span>
           </div>
         )}
 
         {/* Mode Switcher Tabs */}
-        <div className="grid grid-cols-2 gap-1.5 md:gap-2 bg-[#120c08] p-1 md:p-1.5 rounded-xl md:rounded-2xl border border-[#d4af37]/25">
+        <div className="grid grid-cols-2 gap-1.5 bg-[#120d09] p-1 rounded-xl border border-[#33261b]">
           <button
             type="button"
             onClick={() => setTab('BANK')}
-            className={`py-2 md:py-2.5 rounded-lg md:rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 md:gap-2 transition cursor-pointer ${
+            className={`py-2 md:py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer ${
               tab === 'BANK'
-                ? 'bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-600 text-stone-950 shadow'
+                ? 'bg-[#c89b3c] text-[#110c08]'
                 : 'text-stone-400 hover:text-amber-200'
             }`}
           >
             <Flame className="w-3.5 h-3.5 md:w-4 md:h-4" />
-            <span>{isMobile ? 'Banca / Puertos' : 'Banca (4:1) y Puertos (3:1 / 2:1)'}</span>
+            <span>Banca y puertos</span>
           </button>
           <button
             type="button"
             onClick={() => setTab('PLAYERS')}
-            className={`py-2 md:py-2.5 rounded-lg md:rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 md:gap-2 transition cursor-pointer ${
+            className={`py-2 md:py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer ${
               tab === 'PLAYERS'
-                ? 'bg-gradient-to-r from-amber-500 to-yellow-600 text-stone-950 shadow'
+                ? 'bg-[#c89b3c] text-[#110c08]'
                 : 'text-stone-400 hover:text-amber-200'
             }`}
           >
             <Users className="w-3.5 h-3.5 md:w-4 md:h-4" />
-            <span>{isMobile ? `Jugadores (${gameState.activeTradeOffers.length})` : `Comerciar con Jugadores (${gameState.activeTradeOffers.length})`}</span>
+            <span className="tabular-nums">Jugadores ({gameState.activeTradeOffers.length})</span>
           </button>
         </div>
 
@@ -1301,7 +1288,7 @@ export const TradeModal: React.FC<{
             {/* Active Offers on Table */}
             {gameState.activeTradeOffers.length > 0 && (
               <div className="space-y-2">
-                <h4 className="text-[11px] md:text-xs font-extrabold uppercase tracking-wider text-amber-400">
+                <h4 className="text-xs font-semibold text-[#e5c26b]">
                   Ofertas activas
                 </h4>
                 {gameState.activeTradeOffers.map((tOffer) => {
@@ -1312,14 +1299,14 @@ export const TradeModal: React.FC<{
                   return (
                     <div
                       key={tOffer.id}
-                      className="p-2.5 md:p-3.5 rounded-xl md:rounded-2xl bg-[#140e0a] border border-[#d4af37]/40 flex flex-wrap items-center justify-between gap-2 md:gap-3"
+                      className="p-2.5 md:p-3.5 rounded-xl bg-[#140e09] border border-[#33261b] flex flex-wrap items-center justify-between gap-2 md:gap-3"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-display font-black text-amber-300 flex items-center justify-center">
+                        <span className="flex items-center justify-center">
                           <AvatarIcon avatar={sender?.avatar} className="w-5 h-5" />
                         </span>
                         <div>
-                          <div className="text-xs font-bold text-amber-100">{sender?.name}</div>
+                          <div className="text-xs font-semibold text-amber-100">{sender?.name}</div>
                           <div className="hidden md:block text-[10px] text-stone-400">
                             {tOffer.parentOfferId ? 'Contraoferta' : 'Oferta abierta'}
                           </div>
@@ -1327,8 +1314,8 @@ export const TradeModal: React.FC<{
                       </div>
 
                       <div className="flex items-center gap-1.5 md:gap-2 flex-wrap">
-                        <div className="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs font-bold text-emerald-200">
-                          <span>Da:</span>
+                        <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#12261b] border border-emerald-500/35 text-xs font-semibold text-emerald-200 tabular-nums">
+                          <span>Da</span>
                           {ALL_TRADE_CARDS.map(
                             (r) =>
                               (tOffer.offer[r] || 0) > 0 && (
@@ -1339,9 +1326,9 @@ export const TradeModal: React.FC<{
                               )
                           )}
                         </div>
-                        <ArrowLeftRight className="w-3.5 h-3.5 text-amber-400" />
-                        <div className="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-amber-950/60 border border-amber-500/40 text-xs font-bold text-amber-200">
-                          <span>Pide:</span>
+                        <ArrowLeftRight className="w-3.5 h-3.5 text-[#c89b3c]" />
+                        <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#2a1f14] border border-[#c89b3c]/35 text-xs font-semibold text-amber-200 tabular-nums">
+                          <span>Pide</span>
                           {ALL_TRADE_CARDS.map(
                             (r) =>
                               (tOffer.request[r] || 0) > 0 && (
@@ -1366,9 +1353,9 @@ export const TradeModal: React.FC<{
                                 response: 'ACCEPT',
                               })
                             }
-                            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors duration-150 ${
                               canAfford
-                                ? 'bg-emerald-500 hover:bg-emerald-400 text-stone-950 cursor-pointer'
+                                ? 'bg-emerald-600 hover:bg-emerald-500 text-stone-950 cursor-pointer'
                                 : 'bg-stone-800 text-stone-500 cursor-not-allowed'
                             }`}
                           >
@@ -1377,7 +1364,7 @@ export const TradeModal: React.FC<{
                           <button
                             type="button"
                             onClick={() => handlePrepareCounterOffer(tOffer)}
-                            className="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg bg-[#2a1f14] hover:bg-[#38291b] border border-[#c89b3c]/45 text-amber-200 text-xs font-semibold transition-colors duration-150 cursor-pointer"
                           >
                             Contraofertar
                           </button>
@@ -1405,10 +1392,10 @@ export const TradeModal: React.FC<{
             {/* Visual Two-Tray Trade Builder */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* LEFT TRAY: WHAT I GIVE (FROM MY HAND) */}
-              <div className="p-4 rounded-2xl bg-[#140e0a] border-2 border-emerald-500/35 space-y-3">
+              <div className="p-4 rounded-xl bg-[#140e09] border border-emerald-500/35 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-black uppercase tracking-wider text-emerald-400">
-                    1. QUÉ ENTREGAS (Selecciona de tu mano)
+                  <span className="text-xs font-semibold text-emerald-300">
+                    Entregas
                   </span>
                   {countTotalResources(offer) > 0 && (
                     <button
@@ -1422,10 +1409,10 @@ export const TradeModal: React.FC<{
                 </div>
 
                 {/* Selected Cards on the Offer Tray */}
-                <div className="min-h-[52px] md:min-h-[68px] p-2 md:p-2.5 rounded-xl bg-[#0c0806] border border-emerald-500/25 flex items-center justify-center flex-wrap gap-1.5 md:gap-2">
+                <div className="min-h-[52px] md:min-h-[64px] p-2 md:p-2.5 rounded-lg bg-[#0d0906] border border-emerald-500/20 flex items-center justify-center flex-wrap gap-1.5 md:gap-2">
                   {countTotalResources(offer) === 0 ? (
                     <span className="text-[11px] md:text-xs text-stone-500">
-                      {isMobile ? 'Toca abajo para dar' : 'Toca las cartas de abajo para añadir lo que entregas...'}
+                      {isMobile ? 'Sin cartas' : 'Selecciona cartas de tu mano'}
                     </span>
                   ) : (
                     ALL_TRADE_CARDS.map(
@@ -1435,8 +1422,8 @@ export const TradeModal: React.FC<{
                             key={r}
                             type="button"
                             onClick={() => removeOfferCard(r)}
-                            className="px-2.5 py-1 md:px-3 md:py-1.5 rounded-xl bg-emerald-900/70 hover:bg-red-900/70 border border-emerald-400 text-emerald-100 text-xs font-black flex items-center gap-1.5 shadow cursor-pointer transition"
-                            title="Haz clic para quitar 1"
+                            className="px-2.5 py-1 rounded-lg bg-[#12261b] hover:bg-[#2e1417] border border-emerald-500/60 text-emerald-100 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors duration-150 tabular-nums"
+                            title="Quitar 1"
                           >
                             <ResourceIcon resource={r} size={15} />
                             <span>
@@ -1458,16 +1445,16 @@ export const TradeModal: React.FC<{
                         type="button"
                         disabled={remainingInHand <= 0}
                         onClick={() => addOfferCard(r)}
-                        className={`p-2 rounded-xl border text-center transition flex flex-col items-center ${
+                        className={`p-2 rounded-lg border text-center transition-colors duration-150 flex flex-col items-center ${
                           remainingInHand > 0
-                            ? 'bg-[#1f1610] hover:bg-emerald-950/60 border-[#d4af37]/40 hover:border-emerald-400 text-amber-100 cursor-pointer shadow'
-                            : 'bg-stone-900/40 border-stone-800/60 text-stone-600 cursor-not-allowed'
+                            ? 'bg-[#1f1610] hover:bg-[#12261b] border-[#3a2c20] hover:border-emerald-500/60 text-amber-100 cursor-pointer'
+                            : 'bg-[#110c08] border-[#261c14] text-stone-600 cursor-not-allowed'
                         }`}
                       >
                         <ResourceIcon resource={r} size={22} />
-                        <span className="text-[10px] font-bold mt-1">{RESOURCE_META[r].name}</span>
-                        <span className="text-[10px] font-mono font-black text-emerald-300 mt-0.5">
-                          Disp: {remainingInHand}
+                        <span className="text-[10px] font-semibold mt-1">{RESOURCE_META[r].name}</span>
+                        <span className="text-[10px] font-mono font-semibold text-emerald-300 mt-0.5 tabular-nums">
+                          {remainingInHand}
                         </span>
                       </button>
                     );
@@ -1476,10 +1463,10 @@ export const TradeModal: React.FC<{
               </div>
 
               {/* RIGHT TRAY: WHAT I WANT IN RETURN */}
-              <div className="p-4 rounded-2xl bg-[#140e0a] border-2 border-amber-500/35 space-y-3">
+              <div className="p-4 rounded-xl bg-[#140e09] border border-[#c89b3c]/35 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-black uppercase tracking-wider text-amber-400">
-                    2. QUÉ SOLICITAS (Selecciona lo que pides)
+                  <span className="text-xs font-semibold text-[#e5c26b]">
+                    Solicitas
                   </span>
                   {countTotalResources(request) > 0 && (
                     <button
@@ -1493,10 +1480,10 @@ export const TradeModal: React.FC<{
                 </div>
 
                 {/* Selected Cards on the Request Tray */}
-                <div className="min-h-[52px] md:min-h-[68px] p-2 md:p-2.5 rounded-xl bg-[#0c0806] border border-amber-500/25 flex items-center justify-center flex-wrap gap-1.5 md:gap-2">
+                <div className="min-h-[52px] md:min-h-[64px] p-2 md:p-2.5 rounded-lg bg-[#0d0906] border border-[#c89b3c]/20 flex items-center justify-center flex-wrap gap-1.5 md:gap-2">
                   {countTotalResources(request) === 0 ? (
                     <span className="text-[11px] md:text-xs text-stone-500">
-                      {isMobile ? 'Toca abajo para pedir' : 'Toca los recursos de abajo para pedir a cambio...'}
+                      {isMobile ? 'Sin cartas' : 'Selecciona cartas a cambio'}
                     </span>
                   ) : (
                     ALL_TRADE_CARDS.map(
@@ -1506,8 +1493,8 @@ export const TradeModal: React.FC<{
                             key={r}
                             type="button"
                             onClick={() => removeRequestCard(r)}
-                            className="px-2.5 py-1 md:px-3 md:py-1.5 rounded-xl bg-amber-900/70 hover:bg-red-900/70 border border-amber-400 text-amber-100 text-xs font-black flex items-center gap-1.5 shadow cursor-pointer transition"
-                            title="Haz clic para quitar 1"
+                            className="px-2.5 py-1 rounded-lg bg-[#2a1f14] hover:bg-[#2e1417] border border-[#c89b3c] text-amber-100 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors duration-150 tabular-nums"
+                            title="Quitar 1"
                           >
                             <ResourceIcon resource={r} size={15} />
                             <span>
@@ -1526,11 +1513,11 @@ export const TradeModal: React.FC<{
                       key={r}
                       type="button"
                       onClick={() => addRequestCard(r)}
-                      className="p-2 rounded-xl border bg-[#1f1610] hover:bg-amber-950/60 border-[#d4af37]/40 hover:border-amber-400 text-amber-100 text-center transition flex flex-col items-center cursor-pointer shadow"
+                      className="p-2 rounded-lg border bg-[#1f1610] hover:bg-[#2a1f14] border-[#3a2c20] hover:border-[#c89b3c] text-amber-100 text-center transition-colors duration-150 flex flex-col items-center cursor-pointer"
                     >
                       <ResourceIcon resource={r} size={22} />
-                      <span className="text-[10px] font-bold mt-1">{RESOURCE_META[r].name}</span>
-                      <span className="text-[10px] font-black text-amber-400 mt-0.5">+ Pedir 1</span>
+                      <span className="text-[10px] font-semibold mt-1">{RESOURCE_META[r].name}</span>
+                      <span className="text-[10px] font-semibold text-[#e5c26b] mt-0.5">+1</span>
                     </button>
                   ))}
                 </div>
@@ -1538,29 +1525,29 @@ export const TradeModal: React.FC<{
             </div>
 
             {/* Recipient Player Filter (All or Specific Player) */}
-            <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[#140e0a] border border-stone-800">
-              <span className="text-xs font-bold text-stone-300">Dirigir oferta a:</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#140e09] border border-[#33261b]">
+              <span className="text-xs font-semibold text-stone-300">Destinatario</span>
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setTargetPlayerId(null)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                     targetPlayerId === null
-                      ? 'bg-amber-500 text-stone-950 font-black'
-                      : 'bg-stone-900 text-stone-400 hover:text-white'
+                      ? 'bg-[#c89b3c] text-[#110c08]'
+                      : 'bg-[#261c14] text-stone-300 hover:text-white'
                   }`}
                 >
-                  Todos los Jugadores
+                  Todos
                 </button>
                 {otherPlayers.map((p) => (
                   <button
                     key={p.id}
                     type="button"
                     onClick={() => setTargetPlayerId(p.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
                       targetPlayerId === p.id
-                        ? 'bg-amber-500 text-stone-950 font-black'
-                        : 'bg-stone-900 text-stone-300 hover:text-white'
+                        ? 'bg-[#c89b3c] text-[#110c08]'
+                        : 'bg-[#261c14] text-stone-300 hover:text-white'
                     }`}
                   >
                     <span>{p.name}</span>
@@ -1578,35 +1565,33 @@ export const TradeModal: React.FC<{
                 (!parentOfferId && !tradePermission.allowed)
               }
               onClick={handleSendPlayerOffer}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 disabled:from-stone-800 disabled:to-stone-800 disabled:text-stone-500 text-stone-950 font-black text-sm shadow-xl transition cursor-pointer"
+              className="w-full py-3 rounded-xl bg-[#c89b3c] hover:bg-[#d6aa4b] disabled:bg-[#261c14] disabled:text-stone-500 text-[#110c08] font-bold text-sm transition-colors duration-150 cursor-pointer"
             >
-              {parentOfferId
-                ? 'Enviar Contraoferta a la Mesa'
-                : 'Publicar Oferta Comercial en la Mesa'}
+              {parentOfferId ? 'Enviar contraoferta' : 'Publicar oferta'}
             </button>
           </div>
         ) : (
           /* TAB 2: VISUAL "QUEMAR CARTAS" (MARITIME PORTS & BANK EXCHANGE) */
           <div className="space-y-4">
             {/* Active Ports Banner */}
-            <div className="p-3.5 rounded-2xl bg-[#140e0a] border border-[#d4af37]/30 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+            <div className="p-3 rounded-xl bg-[#140e09] border border-[#33261b] flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#e5c26b] flex items-center gap-1.5">
                 <Anchor className="w-4 h-4" />
-                <span>Tus Tasas de Intercambio (Banca / Puertos):</span>
+                <span>Tasas de intercambio</span>
               </span>
               {ownedPorts.length === 0 ? (
                 <span className="text-xs text-stone-400">
-                  Sin puertos costeros aún (Cambio estándar 4:1 con la Banca)
+                  Sin puertos (4:1 con la banca)
                 </span>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
                   {ownedPorts.map((pt) => (
                     <span
                       key={pt}
-                      className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-extrabold inline-flex items-center gap-1"
+                      className="px-2.5 py-0.5 rounded-full bg-[#2a1f14] border border-[#c89b3c]/45 text-amber-200 text-xs font-semibold inline-flex items-center gap-1"
                     >
                       {pt === 'GENERIC' ? (
-                        <span>Puerto General 3:1</span>
+                        <span>Puerto general 3:1</span>
                       ) : (
                         <>
                           <ResourceIcon resource={pt} size={12} />
@@ -1621,9 +1606,9 @@ export const TradeModal: React.FC<{
 
             {/* Step 1: Click Resource Card to Burn */}
             <div className="space-y-1.5 md:space-y-2">
-              <label className="block text-[11px] md:text-xs font-black uppercase tracking-wider text-orange-400">
-                {isMobile ? '1. Entregas:' : '1. Elige qué recurso de tu mano quieres QUEMAR:'}
-              </label>
+              <span className="block text-xs font-semibold text-orange-300">
+                Entregas
+              </span>
               <div className={`grid ${cardGridClass}`}>
                 {tradeCards.map((r) => {
                   const needed = ratios[r] * receiveMultiple;
@@ -1634,23 +1619,23 @@ export const TradeModal: React.FC<{
                       key={r}
                       type="button"
                       onClick={() => setGiveRes(r)}
-                      className={`p-3 rounded-2xl border-2 text-center transition flex flex-col items-center gap-1 cursor-pointer ${
+                      className={`p-2.5 rounded-xl border text-center transition-colors duration-150 flex flex-col items-center gap-1 cursor-pointer ${
                         isSelected
-                          ? 'bg-orange-950/60 border-orange-400 text-amber-100 shadow-lg scale-[1.02]'
-                          : 'bg-[#140e0a] border-stone-800 text-stone-300 hover:border-stone-700'
+                          ? 'bg-[#2d1a0f] border-orange-400 text-amber-100'
+                          : 'bg-[#140e09] border-[#33261b] text-stone-300 hover:border-[#4d3a2a]'
                       }`}
                     >
-                      <ResourceIcon resource={r} size={30} />
-                      <span className="text-xs font-bold">{RESOURCE_META[r].name}</span>
-                      <span className="text-[11px] text-stone-400">Tienes: {(me.resources[r] || 0)}</span>
+                      <ResourceIcon resource={r} size={28} />
+                      <span className="text-xs font-semibold">{RESOURCE_META[r].name}</span>
+                      <span className="text-[11px] text-stone-400 tabular-nums">Tienes {(me.resources[r] || 0)}</span>
                       <span
-                        className={`mt-1 px-2 py-0.5 rounded-lg text-[10px] font-black ${
+                        className={`mt-0.5 px-2 py-0.5 rounded-md text-[10px] font-semibold tabular-nums ${
                           canAfford
-                            ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-500/40'
-                            : 'bg-stone-900 text-stone-500'
+                            ? 'bg-[#12261b] text-emerald-300 border border-emerald-500/40'
+                            : 'bg-[#1f1610] text-stone-500'
                         }`}
                       >
-                        Quemas {needed} ({ratios[r]}:1)
+                        {needed} ({ratios[r]}:1)
                       </span>
                     </button>
                   );
@@ -1661,20 +1646,20 @@ export const TradeModal: React.FC<{
             {/* Step 2: Click Resource Card to Receive */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-black uppercase tracking-wider text-amber-400">
-                  2. Elige qué recurso quieres recibir de la Banca:
-                </label>
+                <span className="block text-xs font-semibold text-[#e5c26b]">
+                  Recibes de la banca
+                </span>
                 <div className="flex items-center gap-1.5 text-xs">
-                  <span className="text-stone-400">Cantidad a recibir:</span>
+                  <span className="text-stone-400">Cantidad</span>
                   {[1, 2, 3].map((mult) => (
                     <button
                       key={mult}
                       type="button"
                       onClick={() => setReceiveMultiple(mult)}
-                      className={`px-2.5 py-1 rounded-lg font-black cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-md font-semibold cursor-pointer tabular-nums transition-colors duration-150 ${
                         receiveMultiple === mult
-                          ? 'bg-amber-500 text-stone-950'
-                          : 'bg-stone-800 text-stone-400'
+                          ? 'bg-[#c89b3c] text-[#110c08]'
+                          : 'bg-[#261c14] text-stone-400 hover:text-stone-200'
                       }`}
                     >
                       +{mult}
@@ -1691,19 +1676,19 @@ export const TradeModal: React.FC<{
                       key={r}
                       type="button"
                       onClick={() => setReceiveRes(r)}
-                      className={`p-3 rounded-2xl border-2 text-center transition flex flex-col items-center gap-1 cursor-pointer ${
+                      className={`p-2.5 rounded-xl border text-center transition-colors duration-150 flex flex-col items-center gap-1 cursor-pointer ${
                         isSelected
-                          ? 'bg-amber-950/60 border-amber-400 text-amber-100 shadow-lg scale-[1.02]'
-                          : 'bg-[#140e0a] border-stone-800 text-stone-300 hover:border-stone-700'
+                          ? 'bg-[#2a1f14] border-[#c89b3c] text-amber-100'
+                          : 'bg-[#140e09] border-[#33261b] text-stone-300 hover:border-[#4d3a2a]'
                       }`}
                     >
-                      <ResourceIcon resource={r} size={30} />
-                      <span className="text-xs font-bold">{RESOURCE_META[r].name}</span>
-                      <span className="text-[11px] text-amber-300 font-black">
-                        Recibes +{receiveMultiple}
+                      <ResourceIcon resource={r} size={28} />
+                      <span className="text-xs font-semibold">{RESOURCE_META[r].name}</span>
+                      <span className="text-[11px] text-[#e5c26b] font-semibold tabular-nums">
+                        +{receiveMultiple}
                       </span>
-                      <span className="text-[10px] text-stone-500">
-                        Banca: {gameState.bank[r]}
+                      <span className="text-[10px] text-stone-500 tabular-nums">
+                        Banca {gameState.bank[r]}
                       </span>
                     </button>
                   );
@@ -1716,19 +1701,19 @@ export const TradeModal: React.FC<{
               type="button"
               disabled={!canExecuteBankTrade}
               onClick={handleBankTrade}
-              className={`w-full py-3.5 rounded-2xl font-black text-sm flex items-center justify-center gap-3 transition cursor-pointer ${
+              className={`w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2.5 transition-colors duration-150 cursor-pointer tabular-nums ${
                 canExecuteBankTrade
-                  ? 'bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-600 hover:from-orange-400 hover:to-yellow-500 text-stone-950 shadow-xl'
-                  : 'bg-stone-800 text-stone-500 cursor-not-allowed'
+                  ? 'bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08]'
+                  : 'bg-[#261c14] text-stone-500 cursor-not-allowed'
               }`}
             >
               <Flame className="w-4 h-4" />
               <span>
-                Quemar {requiredGiveAmount} {RESOURCE_META[giveRes].name} ({ratios[giveRes]}:1)
+                Cambiar {requiredGiveAmount} {RESOURCE_META[giveRes].name} ({ratios[giveRes]}:1)
               </span>
               <ArrowRight className="w-4 h-4" />
               <span>
-                Recibir +{receiveMultiple} {RESOURCE_META[receiveRes].name} Ahora
+                +{receiveMultiple} {RESOURCE_META[receiveRes].name}
               </span>
             </button>
           </div>
@@ -1792,34 +1777,34 @@ export const DevCardModal: React.FC<{
     { badge: string; desc: string; border: string; bg: string }
   > = {
     KNIGHT: {
-      badge: 'Ejército de Caballería',
-      desc: 'Mueve al ladrón y roba una carta al azar a un jugador con un poblado o ciudad junto al terreno elegido.',
-      border: 'border-red-500/60',
-      bg: 'from-[#281210] to-[#120b08]',
+      badge: 'Caballero',
+      desc: 'Mueve al ladrón y roba 1 carta al azar a un jugador adyacente.',
+      border: 'border-red-500/45',
+      bg: 'bg-[#21100e]',
     },
     VICTORY_POINT: {
-      badge: '+1 Punto de Victoria',
-      desc: 'Representa una gran obra cultural en Catan. Permanece oculta en tu mano y suma +1 Punto de Victoria directo para alcanzar la victoria.',
-      border: 'border-amber-400/70',
-      bg: 'from-[#281e10] to-[#120d08]',
+      badge: '+1 punto de victoria',
+      desc: 'Permanece oculta en tu mano y suma 1 PV para ganar la partida.',
+      border: 'border-[#c89b3c]/55',
+      bg: 'bg-[#22190e]',
     },
     ROAD_BUILDING: {
-      badge: 'Progreso: Infraestructura',
-      desc: 'Construye gratis hasta dos carreteras. Con Navegantes también puedes construir barcos, o una carretera y un barco.',
-      border: 'border-emerald-500/60',
-      bg: 'from-[#102419] to-[#0d140f]',
+      badge: 'Progreso',
+      desc: 'Construye gratis hasta dos carreteras o barcos en Navegantes.',
+      border: 'border-emerald-500/45',
+      bg: 'bg-[#102017]',
     },
     YEAR_OF_PLENTY: {
-      badge: 'Progreso: Invento / Abundancia',
-      desc: 'Toma inmediatamente 2 cartas de materia prima a tu elección directamente de la reserva de la Banca.',
-      border: 'border-sky-500/60',
-      bg: 'from-[#101e29] to-[#0c1116]',
+      badge: 'Progreso',
+      desc: 'Toma 2 materias primas a tu elección de la banca.',
+      border: 'border-sky-500/45',
+      bg: 'bg-[#101c26]',
     },
     MONOPOLY: {
-      badge: 'Progreso: Decreto Comercial',
-      desc: 'Elige 1 materia prima; todos los demás jugadores deben entregarte todas las cartas de ese recurso que tengan en su mano.',
-      border: 'border-purple-500/60',
-      bg: 'from-[#22122b] to-[#110b15]',
+      badge: 'Progreso',
+      desc: 'Elige 1 materia prima y recoge todas las cartas de ese tipo de los rivales.',
+      border: 'border-purple-500/45',
+      bg: 'bg-[#1e1226]',
     },
   };
 
@@ -1832,7 +1817,7 @@ export const DevCardModal: React.FC<{
       animate="visible"
       exit="exit"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 cursor-pointer"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 cursor-pointer"
     >
       <motion.div
         variants={modalCardVariants}
@@ -1840,38 +1825,35 @@ export const DevCardModal: React.FC<{
         role="dialog"
         aria-modal="true"
         aria-labelledby="dev-cards-title"
-        className="w-full max-w-4xl bg-gradient-to-b from-[#231911] to-[#120d09] border-2 border-[#d4af37]/55 rounded-3xl p-4 sm:p-6 shadow-[0_25px_90px_rgba(0,0,0,0.95)] space-y-5 max-h-[92vh] overflow-y-auto cursor-default"
+        className="w-full max-w-4xl bg-[#1a130d] border border-[#c89b3c]/45 rounded-2xl p-4 sm:p-6 shadow-xl space-y-5 max-h-[92vh] overflow-y-auto cursor-default"
       >
-        <div className="flex items-center justify-between border-b border-[#d4af37]/25 pb-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-[#d4af37]/50 flex items-center justify-center text-amber-300">
-              <Sparkles className="w-6 h-6" />
-            </div>
+        <div className="flex items-center justify-between border-b border-[#2b2017] pb-3">
+          <div className="flex items-center gap-2.5">
+            <Sparkles className="w-5 h-5 text-[#c89b3c] shrink-0" />
             <div>
-              <h3 id="dev-cards-title" className="font-display text-lg font-extrabold text-amber-100">
-                Cartas de Desarrollo ({unplayedCards.length} en mano)
+              <h3 id="dev-cards-title" className="font-display text-lg font-bold text-amber-100">
+                Cartas de desarrollo ({unplayedCards.length})
               </h3>
-              <p className="text-xs text-stone-400">
-                Compra una Carta de Desarrollo por 1 Oveja + 1 Trigo + 1 Piedra (Quedan{' '}
-                {gameState.devDeck.length} en el mazo).
+              <p className="text-xs text-stone-400 tabular-nums">
+                Coste 1 oveja, 1 trigo y 1 mineral · Quedan {gameState.devDeck.length} en el mazo.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
             aria-label="Cerrar cartas de desarrollo"
-            className="p-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 cursor-pointer"
+            className="p-2 rounded-lg bg-[#261c14] hover:bg-[#33251a] text-amber-200 transition-colors duration-150 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* BUY DEVELOPMENT CARD SECTION */}
-        <div className="p-4 rounded-2xl bg-gradient-to-r from-[#1a110b] via-[#26180f] to-[#1a110b] border-2 border-[#d4af37]/45 space-y-3">
+        <div className="p-4 rounded-xl bg-[#140e09] border border-[#33261b] space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              <span>Coste de Carta de Desarrollo:</span>
+            <span className="text-xs font-semibold text-[#e5c26b] flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#c89b3c]" />
+              <span>Comprar carta</span>
             </span>
             {!buyCheck.allowed && buyCheck.reason && (
               <span className="text-[11px] text-amber-200/80">{buyCheck.reason}</span>
@@ -1887,21 +1869,21 @@ export const DevCardModal: React.FC<{
                 return (
                   <React.Fragment key={res}>
                     <div
-                      className={`px-3 py-2 rounded-2xl border flex items-center gap-2 ${
+                      className={`px-3 py-2 rounded-xl border flex items-center gap-2 ${
                         hasIt
-                          ? 'bg-emerald-950/60 border-emerald-400/70 text-emerald-100'
-                          : 'bg-red-950/40 border-red-500/40 text-red-200 opacity-75'
+                          ? 'bg-[#12261b] border-emerald-500/50 text-emerald-100'
+                          : 'bg-[#2e1417]/70 border-red-500/35 text-red-200 opacity-75'
                       }`}
                     >
-                      <ResourceIcon resource={res} size={26} />
+                      <ResourceIcon resource={res} size={24} />
                       <div>
-                        <div className="text-xs font-extrabold">1x {meta.name}</div>
-                        <div className="text-[10px] font-bold">
-                          {hasIt ? `Disponible (${me.resources[res]})` : 'Falta (0)'}
+                        <div className="text-xs font-semibold">1x {meta.name}</div>
+                        <div className="text-[10px] font-medium tabular-nums">
+                          {hasIt ? `Tienes ${me.resources[res]}` : 'Falta'}
                         </div>
                       </div>
                     </div>
-                    {idx < 2 && <span className="text-amber-400 font-black text-sm">+</span>}
+                    {idx < 2 && <span className="text-[#c89b3c] font-bold text-sm">+</span>}
                   </React.Fragment>
                 );
               })}
@@ -1912,50 +1894,51 @@ export const DevCardModal: React.FC<{
               type="button"
               disabled={!buyCheck.allowed}
               onClick={handleBuyDevCard}
-              className={`px-5 py-3.5 rounded-2xl text-xs font-black flex items-center gap-2 transition ${
+              className={`px-5 py-3 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors duration-150 ${
                 buyCheck.allowed
-                  ? 'bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-stone-950 shadow-xl cursor-pointer scale-[1.02]'
-                  : 'bg-stone-800 text-stone-500 cursor-not-allowed'
+                  ? 'bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] cursor-pointer'
+                  : 'bg-[#261c14] text-stone-500 cursor-not-allowed'
               }`}
             >
               <Sparkles className="w-4 h-4" />
-              <span>Comprar Carta de Desarrollo</span>
+              <span>Comprar carta</span>
             </button>
           </div>
 
           {justBoughtCount > 0 && unplayedCards.length > 0 && (
             <motion.div
-              initial={{ opacity: 0, scale: 0.92 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 text-xs font-bold flex items-center justify-between"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
+              className="p-2.5 rounded-lg bg-[#12261b] border border-emerald-500/50 text-emerald-200 text-xs font-medium flex items-center justify-between"
             >
               <span>
-                Has adquirido una nueva Carta de Desarrollo:{' '}
+                Nueva carta adquirida:{' '}
                 <strong className="text-white">
                   {unplayedCards[unplayedCards.length - 1].title}
                 </strong>
               </span>
-              <Sparkles className="w-4 h-4 text-amber-300" />
+              <Sparkles className="w-4 h-4 text-[#c89b3c]" />
             </motion.div>
           )}
         </div>
 
         {Boolean(gameState.config.maxOneDevCardPerTurn) && gameState.turn.devCardPlayedThisTurn && (
-          <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-200 text-xs">
-            Ya has jugado 1 Carta de Desarrollo en este turno (límite de la sala: 1 por turno).
+          <div className="p-2.5 rounded-lg bg-[#2a1f14] border border-[#c89b3c]/35 text-amber-200 text-xs">
+            Ya has jugado 1 carta de desarrollo en este turno.
           </div>
         )}
 
-        {/* PLAYER'S DEVELOPMENT CARDS IN HAND (AUTHENTIC ILLUSTRATED CARDS + STYLIZED DESCRIPTION) */}
+        {/* PLAYER'S DEVELOPMENT CARDS IN HAND */}
         {!selectedCard ? (
           <div className="space-y-3">
-            <div className="text-xs font-extrabold uppercase tracking-wider text-amber-300/90">
-              Tus Cartas de Desarrollo en Mano ({unplayedCards.length}):
+            <div className="text-xs font-semibold text-[#e5c26b]">
+              En tu mano ({unplayedCards.length})
             </div>
 
             {unplayedCards.length === 0 ? (
-              <div className="text-center py-8 text-sm text-stone-400 bg-[#140e0a]/60 rounded-2xl border border-stone-800">
-                No tienes Cartas de Desarrollo en tu mano. Adquiere una arriba o desde el menú de Construcción.
+              <div className="text-center py-8 text-sm text-stone-400 bg-[#140e09] rounded-xl border border-[#33261b]">
+                No tienes cartas de desarrollo en tu mano.
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1977,22 +1960,19 @@ export const DevCardModal: React.FC<{
                   const cardImgSrc = getDevCardImagePath(card.type, card.title);
                   const isNewest = justBoughtCount > 0 && idx === unplayedCards.length - 1;
 
-                  // These cards unmount when the effect form opens. Layout animations
-                  // retain their presence registrations and can block the modal's exit.
                   return (
-                    <motion.div
+                    <div
                       key={card.id}
                       role="group"
                       aria-labelledby={`dev-card-${card.id}-name`}
                       aria-describedby={`dev-card-${card.id}-effect`}
-                      whileHover={{ y: -4 }}
-                      className={`p-3.5 rounded-2xl bg-gradient-to-b ${meta.bg} border-2 ${
-                        isNewest ? 'border-amber-300 ring-2 ring-amber-400/50' : meta.border
-                      } flex flex-col justify-between gap-3 shadow-[0_14px_35px_rgba(0,0,0,0.85)]`}
+                      className={`p-3.5 rounded-xl ${meta.bg} border ${
+                        isNewest ? 'border-[#e5c26b] ring-1 ring-[#c89b3c]/50' : meta.border
+                      } flex flex-col justify-between gap-3 shadow-lg`}
                     >
                       {/* Authentic Illustrated Catan Development Card */}
                       <div className="flex flex-col items-center">
-                        <div className="relative w-full aspect-[2/3] max-w-[210px] drop-shadow-[0_10px_14px_rgba(0,0,0,0.9)]">
+                        <div className="relative w-full aspect-[2/3] max-w-[200px]">
                           <img
                             src={cardImgSrc}
                             alt={card.title}
@@ -2001,15 +1981,14 @@ export const DevCardModal: React.FC<{
                           />
                         </div>
 
-                        {/* Stylized Effect Description Underneath the Card */}
                         <div className="w-full mt-3 text-center px-1">
-                          <h4 id={`dev-card-${card.id}-name`} className="font-display text-sm font-black text-amber-100 tracking-wide">
+                          <h4 id={`dev-card-${card.id}-name`} className="font-display text-sm font-bold text-amber-100">
                             {card.title}
                           </h4>
-                          <span className="inline-block mt-1 text-[10px] px-2.5 py-0.5 rounded-full bg-black/50 border border-[#d4af37]/35 text-amber-300 font-extrabold uppercase tracking-wider">
+                          <span className="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full bg-black/45 border border-[#c89b3c]/35 text-amber-200 font-medium">
                             {meta.badge}
                           </span>
-                          <p id={`dev-card-${card.id}-effect`} className="text-xs text-stone-300/95 font-serif mt-2 leading-relaxed bg-black/35 p-2.5 rounded-xl border border-white/10">
+                          <p id={`dev-card-${card.id}-effect`} className="text-xs text-stone-300 mt-2 leading-relaxed bg-black/30 p-2.5 rounded-lg border border-white/10">
                             {meta.desc}
                           </p>
                         </div>
@@ -2017,29 +1996,29 @@ export const DevCardModal: React.FC<{
 
                       <div className="pt-2 border-t border-white/10 flex items-center justify-between">
                         {isVP ? (
-                          <span className="w-full text-center py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-extrabold">
-                            +1 Punto de Victoria Activo
+                          <span className="w-full text-center py-2 rounded-lg bg-[#2a1f14] border border-[#c89b3c]/40 text-amber-200 text-xs font-semibold">
+                            +1 punto de victoria activo
                           </span>
                         ) : boughtThisTurnBlocked ? (
-                          <span className="w-full text-center py-2 rounded-xl bg-stone-900/80 border border-stone-700 text-stone-400 text-[11px] font-bold">
-                            Adquirida en este turno (disponible en el siguiente)
+                          <span className="w-full text-center py-2 rounded-lg bg-[#140e09] border border-[#33261b] text-stone-400 text-[11px] font-medium">
+                            Disponible el próximo turno
                           </span>
                         ) : (
                           <button
                             type="button"
                             disabled={!canPlay}
                             onClick={() => handlePlayCard(card)}
-                            className={`w-full py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition ${
+                            className={`w-full py-2.5 rounded-lg text-xs font-bold transition-colors duration-150 ${
                               canPlay
-                                ? 'bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-stone-950 shadow-lg cursor-pointer'
-                                : 'bg-stone-800 text-stone-500 cursor-not-allowed'
+                                ? 'bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] cursor-pointer'
+                                : 'bg-[#261c14] text-stone-500 cursor-not-allowed'
                             }`}
                           >
-                            Jugar Carta
+                            Jugar carta
                           </button>
                         )}
                       </div>
-                    </motion.div>
+                    </div>
                   );
                 })}
               </div>
@@ -2047,16 +2026,16 @@ export const DevCardModal: React.FC<{
           </div>
         ) : (
           /* Sub-selector for Year of Plenty (Invento) or Monopoly */
-          <div className="space-y-4 bg-[#140e0a] p-4 rounded-2xl border-2 border-[#d4af37]/50">
+          <div className="space-y-4 bg-[#140e09] p-4 rounded-xl border border-[#c89b3c]/40">
             <div className="flex items-center gap-4">
               <img
                 src={getDevCardImagePath(selectedCard.type, selectedCard.title)}
                 alt={selectedCard.title}
-                className="w-20 aspect-[2/3] object-contain drop-shadow-md shrink-0"
+                className="w-20 aspect-[2/3] object-contain shrink-0"
               />
               <div>
-                <h4 className="font-display text-base font-black text-amber-200">
-                  {selectedCard.title} — Configurar Efecto
+                <h4 className="font-display text-base font-bold text-amber-100">
+                  {selectedCard.title}
                 </h4>
                 <p className="text-xs text-stone-300 mt-1">
                   {cardArt[selectedCard.type]?.desc}
@@ -2066,8 +2045,8 @@ export const DevCardModal: React.FC<{
 
             {selectedCard.type === 'MONOPOLY' ? (
               <div className="space-y-2">
-                <p className="text-xs text-stone-300 font-semibold">
-                  Selecciona el recurso que todos los demás jugadores deberán entregarte:
+                <p className="text-xs text-stone-300 font-medium">
+                  Elige el recurso que deberán entregarte los demás jugadores.
                 </p>
                 <div className="grid grid-cols-5 gap-2">
                   {ALL_RESOURCES.map((r) => (
@@ -2075,36 +2054,36 @@ export const DevCardModal: React.FC<{
                       key={r}
                       type="button"
                       onClick={() => setMonopolyRes(r)}
-                      className={`p-3 rounded-xl border-2 text-center transition flex flex-col items-center cursor-pointer ${
+                      className={`p-3 rounded-lg border text-center transition-colors duration-150 flex flex-col items-center cursor-pointer ${
                         monopolyRes === r
-                          ? 'bg-amber-500/25 border-amber-400 text-amber-200 font-bold scale-105'
-                          : 'bg-stone-900 border-stone-800 text-stone-400'
+                          ? 'bg-[#2a1f14] border-[#c89b3c] text-amber-200 font-semibold'
+                          : 'bg-[#1a130d] border-[#33261b] text-stone-400'
                       }`}
                     >
                       <ResourceIcon resource={r} size={28} />
-                      <div className="text-xs font-bold mt-1.5">{RESOURCE_META[r].name}</div>
+                      <div className="text-xs font-semibold mt-1.5">{RESOURCE_META[r].name}</div>
                     </button>
                   ))}
                 </div>
               </div>
             ) : (
               <div className="space-y-3">
-                <p className="text-xs text-stone-300 font-semibold">
-                  Elige los 2 recursos que deseas tomar sin coste de la Banca:
+                <p className="text-xs text-stone-300 font-medium">
+                  Elige los 2 recursos que quieres tomar de la banca.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <div className="text-xs font-bold text-amber-300 mb-1.5">Primer recurso:</div>
+                    <div className="text-xs font-semibold text-[#e5c26b] mb-1.5">Primer recurso</div>
                     <div className="grid grid-cols-5 gap-1">
                       {ALL_RESOURCES.map((r) => (
                         <button
                           key={r}
                           type="button"
                           onClick={() => setPlentyRes1(r)}
-                          className={`p-2 rounded-xl border text-center flex flex-col items-center cursor-pointer ${
+                          className={`p-2 rounded-lg border text-center flex flex-col items-center transition-colors duration-150 cursor-pointer ${
                             plentyRes1 === r
-                              ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200 font-bold'
-                              : 'bg-stone-900 border-stone-800 text-stone-400'
+                              ? 'bg-[#12261b] border-emerald-500/70 text-emerald-200 font-semibold'
+                              : 'bg-[#1a130d] border-[#33261b] text-stone-400'
                           }`}
                         >
                           <ResourceIcon resource={r} size={20} />
@@ -2114,17 +2093,17 @@ export const DevCardModal: React.FC<{
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-amber-300 mb-1.5">Segundo recurso:</div>
+                    <div className="text-xs font-semibold text-[#e5c26b] mb-1.5">Segundo recurso</div>
                     <div className="grid grid-cols-5 gap-1">
                       {ALL_RESOURCES.map((r) => (
                         <button
                           key={r}
                           type="button"
                           onClick={() => setPlentyRes2(r)}
-                          className={`p-2 rounded-xl border text-center flex flex-col items-center cursor-pointer ${
+                          className={`p-2 rounded-lg border text-center flex flex-col items-center transition-colors duration-150 cursor-pointer ${
                             plentyRes2 === r
-                              ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200 font-bold'
-                              : 'bg-stone-900 border-stone-800 text-stone-400'
+                              ? 'bg-[#12261b] border-emerald-500/70 text-emerald-200 font-semibold'
+                              : 'bg-[#1a130d] border-[#33261b] text-stone-400'
                           }`}
                         >
                           <ResourceIcon resource={r} size={20} />
@@ -2141,16 +2120,16 @@ export const DevCardModal: React.FC<{
               <button
                 type="button"
                 onClick={() => setSelectedCard(null)}
-                className="flex-1 py-2.5 rounded-xl bg-stone-800 text-stone-300 text-xs font-bold cursor-pointer"
+                className="flex-1 py-2.5 rounded-lg bg-[#261c14] hover:bg-[#33251a] text-stone-200 text-xs font-semibold transition-colors duration-150 cursor-pointer"
               >
                 Volver
               </button>
               <button
                 type="button"
                 onClick={handleConfirmSpecialCard}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 text-stone-950 text-xs font-extrabold cursor-pointer"
+                className="flex-1 py-2.5 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] text-xs font-bold transition-colors duration-150 cursor-pointer"
               >
-                Confirmar y Ejecutar Carta
+                Confirmar carta
               </button>
             </div>
           </div>
@@ -2172,38 +2151,37 @@ export const AbandonConfirmModal: React.FC<{
       animate="visible"
       exit="exit"
       onClick={onCancel}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 cursor-pointer"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 cursor-pointer"
     >
       <motion.div
         variants={modalCardVariants}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-gradient-to-b from-[#211811] to-[#120d09] border-2 border-red-500/50 rounded-3xl p-6 shadow-2xl space-y-4 cursor-default"
+        className="w-full max-w-md bg-[#1a130d] border border-red-500/45 rounded-2xl p-6 shadow-xl space-y-4 cursor-default"
       >
-        <div className="flex items-center gap-3 text-red-400">
-          <AlertTriangle className="w-6 h-6 shrink-0" />
-          <h3 className="font-display text-base font-extrabold text-amber-100">
-            ¿Abandonar la Partida?
+        <div className="flex items-center gap-2.5 text-red-400">
+          <AlertTriangle className="w-5 h-5 shrink-0" />
+          <h3 className="font-display text-base font-bold text-amber-100">
+            ¿Abandonar la partida?
           </h3>
         </div>
         <p className="text-xs text-stone-300 leading-relaxed">
-          Si sales ahora, tus turnos se congelarán para no interrumpir la sesión de los demás
-          jugadores (o podrás volver a unirte con el código de la sala si deseas reconectarte).
+          Tus turnos quedarán en espera y podrás volver a unirte con el código de la sala.
         </p>
-        <div className="flex items-center gap-3 pt-2">
+        <div className="flex items-center gap-3 pt-1">
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold cursor-pointer transition active:scale-95"
+            className="flex-1 py-2.5 rounded-lg bg-[#261c14] hover:bg-[#33251a] text-stone-200 text-xs font-semibold cursor-pointer transition-colors duration-150"
           >
-            <span>Continuar Jugando</span>
+            <span>Seguir jugando</span>
             <span className="ml-1.5 opacity-60 text-[10px] font-mono">(Esc)</span>
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold cursor-pointer transition active:scale-95 shadow-lg shadow-red-900/50"
+            className="flex-1 py-2.5 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-bold cursor-pointer transition-colors duration-150"
           >
-            <span>Sí, Abandonar Partida</span>
+            <span>Abandonar</span>
             <span className="ml-1.5 opacity-75 text-[10px] font-mono">(Enter)</span>
           </button>
         </div>
@@ -2224,25 +2202,21 @@ export const DisconnectResolutionBanner: React.FC<{
   const me = gameState.players.find((p) => p.id === currentPlayerId);
   const isHost = Boolean(me?.isHost);
 
-  // 1. Identify genuinely disconnected human players
   const disconnectedHumans = gameState.players.filter(
     (p) => !p.connected && !p.isBot && p.status === 'DISCONNECTED_WAITING'
   );
 
-  // Filter out targets dismissed by the user, and NEVER show options to the player about themselves!
   const pendingTargets = disconnectedHumans.filter(
     (p) => p.id !== currentPlayerId && !dismissedPlayerIds.includes(p.id)
   );
   const target = pendingTargets[0];
 
-  // When everyone has reconnected, clear any temporary dismissals so future disconnects register cleanly
   useEffect(() => {
     if (disconnectedHumans.length === 0 && dismissedPlayerIds.length > 0) {
       setDismissedPlayerIds([]);
     }
   }, [disconnectedHumans.length, dismissedPlayerIds.length]);
 
-  // Track elapsed seconds since this disconnect notification appeared (MUST run before any early return!)
   useEffect(() => {
     if (!target?.id) {
       setSecondsElapsed(0);
@@ -2255,22 +2229,20 @@ export const DisconnectResolutionBanner: React.FC<{
     return () => clearInterval(interval);
   }, [target?.id]);
 
-  // 2. If NO human players are disconnected:
   if (disconnectedHumans.length === 0) {
-    // If the game is still paused in PAUSED_DISCONNECT, offer an unpause card WITH an X button
     if (gameState.phase === 'PAUSED_DISCONNECT' && !dismissedPlayerIds.includes('PAUSE_CARD')) {
       return (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-40 w-full max-w-lg px-4 pointer-events-none">
-          <div className="bg-[#1c140e]/95 border-2 border-emerald-500/80 rounded-2xl p-4 shadow-2xl flex items-center justify-between gap-3 pointer-events-auto">
-            <div className="flex items-center gap-2 text-emerald-300 text-xs font-bold">
-              <Check className="w-5 h-5 text-emerald-400 shrink-0" />
-              <span>Todos los jugadores están conectados. La partida puede continuar.</span>
+          <div className="bg-[#18110c] border border-emerald-500/70 rounded-xl p-4 shadow-xl flex items-center justify-between gap-3 pointer-events-auto">
+            <div className="flex items-center gap-2 text-emerald-200 text-xs font-semibold">
+              <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span>Todos los jugadores están conectados.</span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => dispatchAction({ type: 'RESUME_GAME' })}
-                className="py-2 px-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-stone-950 text-xs font-black shadow cursor-pointer"
+                className="py-2 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-stone-950 text-xs font-bold transition-colors duration-150 cursor-pointer"
               >
                 Reanudar
               </button>
@@ -2280,8 +2252,9 @@ export const DisconnectResolutionBanner: React.FC<{
                   setDismissedPlayerIds((prev) => [...prev, 'PAUSE_CARD']);
                   dispatchAction({ type: 'RESUME_GAME' });
                 }}
-                className="p-1.5 rounded-lg hover:bg-stone-800 text-stone-400 hover:text-emerald-300 transition cursor-pointer"
-                title="Cerrar aviso y reanudar"
+                className="p-1.5 rounded-lg hover:bg-[#261c14] text-stone-400 hover:text-emerald-300 transition-colors duration-150 cursor-pointer"
+                title="Cerrar y reanudar"
+                aria-label="Cerrar y reanudar"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2290,7 +2263,6 @@ export const DisconnectResolutionBanner: React.FC<{
         </div>
       );
     }
-    // Fully connected and not paused: do not render anything!
     return null;
   }
 
@@ -2298,34 +2270,33 @@ export const DisconnectResolutionBanner: React.FC<{
     return null;
   }
 
-  // Host can dismiss if 10 seconds have passed or if everyone is reconnected. Non-hosts can dismiss immediately.
   const canDismiss = !isHost || secondsElapsed >= 10;
 
   return (
     <div className="fixed top-20 left-1/2 -translate-x-1/2 z-40 w-full max-w-xl px-4 pointer-events-none">
-      <div className="bg-[#1c140e]/95 border-2 border-[#d4af37] rounded-2xl p-4 shadow-2xl space-y-3 pointer-events-auto">
+      <div className="bg-[#18110c] border border-[#c89b3c] rounded-xl p-4 shadow-xl space-y-3 pointer-events-auto">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-amber-300 text-xs font-extrabold">
-            <PauseCircle className="w-4 h-4 shrink-0 text-amber-400" />
+          <div className="flex items-center gap-2 text-amber-200 text-xs font-semibold">
+            <PauseCircle className="w-4 h-4 shrink-0 text-[#c89b3c]" />
             <span>
-              {target.name} se ha desconectado. ¿Cómo deseas proceder con la partida?
+              {target.name} se ha desconectado.
             </span>
           </div>
 
-          {/* Top-Right Dismiss Button / Countdown */}
           {canDismiss ? (
             <button
               type="button"
               onClick={() => setDismissedPlayerIds((prev) => [...prev, target.id])}
-              className="p-1.5 rounded-xl bg-stone-800/80 hover:bg-stone-700 text-stone-300 hover:text-amber-200 transition cursor-pointer border border-stone-600/50"
-              title="Cerrar notificación (X)"
+              className="p-1.5 rounded-lg bg-[#261c14] hover:bg-[#33251a] text-stone-300 hover:text-amber-200 transition-colors duration-150 cursor-pointer border border-[#3a2c20]"
+              title="Cerrar aviso"
+              aria-label="Cerrar aviso"
             >
               <X className="w-4 h-4" />
             </button>
           ) : (
-            <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-stone-900/80 border border-stone-700/60 text-[10px] text-stone-400 font-mono shrink-0">
-              <span>Cerrar (X) en</span>
-              <span className="text-amber-400 font-bold">{10 - secondsElapsed}s</span>
+            <div className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#120d09] border border-[#33261b] text-[10px] text-stone-400 font-mono shrink-0 tabular-nums">
+              <span>Cerrar en</span>
+              <span className="text-[#e5c26b] font-semibold">{10 - secondsElapsed}s</span>
             </div>
           )}
         </div>
@@ -2335,9 +2306,9 @@ export const DisconnectResolutionBanner: React.FC<{
             <button
               type="button"
               onClick={() => dispatchAction({ type: 'RESUME_GAME' })}
-              className="py-2 px-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-stone-950 font-black text-xs cursor-pointer shadow animate-pulse"
+              className="py-2 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold text-xs transition-colors duration-150 cursor-pointer"
             >
-              Reanudar Partida
+              Reanudar partida
             </button>
           ) : (
             <button
@@ -2349,9 +2320,9 @@ export const DisconnectResolutionBanner: React.FC<{
                   resolution: 'WAIT_PAUSE',
                 })
               }
-              className="py-2 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold cursor-pointer"
+              className="py-2 px-2.5 rounded-lg bg-[#2a1f14] hover:bg-[#38291b] border border-[#c89b3c]/45 text-amber-200 text-xs font-semibold transition-colors duration-150 cursor-pointer"
             >
-              Pausar y Esperar
+              Pausar y esperar
             </button>
           )}
           <button
@@ -2363,9 +2334,9 @@ export const DisconnectResolutionBanner: React.FC<{
                 resolution: 'FREEZE_SKIP',
               })
             }
-            className="py-2 px-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-xs font-bold cursor-pointer"
+            className="py-2 px-2.5 rounded-lg bg-[#163447] hover:bg-[#1c4259] border border-sky-400/45 text-sky-200 text-xs font-semibold transition-colors duration-150 cursor-pointer"
           >
-            Omitir sus Turnos
+            Omitir turnos
           </button>
           <button
             type="button"
@@ -2376,23 +2347,23 @@ export const DisconnectResolutionBanner: React.FC<{
                 resolution: 'CONVERT_TO_BOT',
               })
             }
-            className="py-2 px-2.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 text-xs font-bold cursor-pointer"
+            className="py-2 px-2.5 rounded-lg bg-[#221d38] hover:bg-[#2c2548] border border-indigo-400/45 text-indigo-200 text-xs font-semibold transition-colors duration-150 cursor-pointer"
           >
-            Reemplazar con IA
+            Sustituir por bot
           </button>
           {canDismiss ? (
             <button
               type="button"
               onClick={() => setDismissedPlayerIds((prev) => [...prev, target.id])}
-              className="py-2 px-2.5 rounded-xl bg-stone-800/80 hover:bg-stone-700 border border-stone-600/50 text-stone-300 text-xs font-bold cursor-pointer"
+              className="py-2 px-2.5 rounded-lg bg-[#261c14] hover:bg-[#33251a] border border-[#3a2c20] text-stone-300 text-xs font-semibold transition-colors duration-150 cursor-pointer"
             >
-              Cerrar Aviso
+              Cerrar
             </button>
           ) : (
             <button
               type="button"
               disabled
-              className="py-2 px-2.5 rounded-xl bg-stone-900/60 border border-stone-800/80 text-stone-500 text-xs font-bold cursor-not-allowed"
+              className="py-2 px-2.5 rounded-lg bg-[#140e09] border border-[#2b2017] text-stone-500 text-xs font-semibold cursor-not-allowed tabular-nums"
             >
               Cerrar ({10 - secondsElapsed}s)
             </button>
@@ -2418,20 +2389,16 @@ export const VictoryModal: React.FC<{
     return (
       <div className="fixed top-4 inset-x-0 z-50 flex justify-center pointer-events-none px-4">
         <motion.div
-          initial={{ y: -30, opacity: 0 }}
+          initial={{ y: -12, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -30, opacity: 0 }}
-          className="pointer-events-auto flex flex-wrap items-center justify-between gap-3 px-5 py-3 rounded-2xl bg-[#140e09]/95 backdrop-blur-xl border-2 border-[#d4af37] shadow-[0_15px_45px_rgba(0,0,0,0.92)] text-amber-100 max-w-2xl w-full"
+          exit={{ y: -12, opacity: 0 }}
+          transition={{ duration: 0.16, ease: 'easeOut' }}
+          className="pointer-events-auto flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#160f0a] border border-[#c89b3c] shadow-xl text-amber-100 max-w-2xl w-full"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <Trophy className="w-6 h-6 text-amber-400 shrink-0" />
-            <div className="min-w-0">
-              <div className="text-[10px] font-black uppercase tracking-wider text-amber-400 truncate">
-                Inspeccionando Tablero Final
-              </div>
-              <div className="text-sm font-black truncate">
-                ¡Victoria de {winner?.name}! ({winner?.totalVictoryPoints} PV)
-              </div>
+            <Trophy className="w-5 h-5 text-[#c89b3c] shrink-0" />
+            <div className="text-sm font-bold truncate tabular-nums">
+              Victoria de {winner?.name} ({winner?.totalVictoryPoints} PV)
             </div>
           </div>
 
@@ -2439,17 +2406,17 @@ export const VictoryModal: React.FC<{
             <button
               type="button"
               onClick={() => setIsViewingMap(false)}
-              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-stone-950 font-extrabold text-xs shadow-md cursor-pointer flex items-center gap-1.5 active:scale-95 transition"
+              className="px-3.5 py-2 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-bold text-xs cursor-pointer flex items-center gap-1.5 transition-colors duration-150"
             >
               <Eye className="w-3.5 h-3.5" />
-              <span>Ver Resumen</span>
+              <span>Ver resumen</span>
             </button>
             <button
               type="button"
               onClick={onExitToMenu}
-              className="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white font-bold text-xs cursor-pointer active:scale-95 transition"
+              className="px-3.5 py-2 rounded-lg bg-[#261c14] hover:bg-[#33251a] text-stone-200 font-semibold text-xs cursor-pointer transition-colors duration-150"
             >
-              Salir al Menú
+              Salir al menú
             </button>
           </div>
         </motion.div>
@@ -2463,27 +2430,22 @@ export const VictoryModal: React.FC<{
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
     >
       <motion.div
         variants={modalCardVariants}
-        className="w-full max-w-xl bg-gradient-to-b from-[#211811] to-[#120d09] border-2 border-[#d4af37] rounded-3xl p-7 shadow-2xl space-y-6 text-center"
+        className="w-full max-w-xl bg-[#1a130d] border border-[#c89b3c]/60 rounded-2xl p-6 sm:p-7 shadow-xl space-y-6 text-center"
       >
-        <div className="inline-flex p-4 rounded-full bg-amber-500/20 border border-[#d4af37]/60 text-amber-300 mx-auto">
-          <Trophy className="w-12 h-12" />
-        </div>
+        <Trophy className="w-10 h-10 text-[#e5c26b] mx-auto" />
 
         <div>
-          <div className="text-xs font-extrabold uppercase tracking-widest text-amber-400">
-            Victoria en la Isla de Catan
-          </div>
-          <h2 className="font-display text-3xl font-black text-amber-100 mt-1">
+          <h2 className="font-display text-3xl font-bold text-amber-100">
             {winner?.name}
           </h2>
-          <p className="text-xs text-stone-300 mt-1">
+          <p className="text-xs text-stone-300 mt-1 tabular-nums">
             Ha alcanzado{' '}
-            <strong className="text-amber-300">{winner?.totalVictoryPoints} Puntos de Victoria</strong>{' '}
-            (Meta: {gameState.config.victoryPointsTarget} PV)
+            <strong className="text-[#e5c26b]">{winner?.totalVictoryPoints} PV</strong>{' '}
+            (meta {gameState.config.victoryPointsTarget} PV).
           </p>
         </div>
 
@@ -2495,28 +2457,28 @@ export const VictoryModal: React.FC<{
             return (
               <div
                 key={p.id}
-                className={`flex items-center justify-between px-4 py-3 rounded-2xl border ${
+                className={`flex items-center justify-between px-4 py-3 rounded-xl border ${
                   idx === 0
-                    ? 'bg-amber-500/15 border-[#d4af37]'
-                    : 'bg-[#140e0a] border-stone-800'
+                    ? 'bg-[#2a1f14] border-[#c89b3c]'
+                    : 'bg-[#140e09] border-[#33261b]'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-sm font-black text-amber-400">#{idx + 1}</span>
+                  <span className="font-mono text-sm font-bold text-[#e5c26b] tabular-nums">#{idx + 1}</span>
                   <div>
-                    <div className="text-sm font-bold text-amber-100">{p.name}</div>
-                    <div className="text-[11px] text-stone-400 flex flex-wrap gap-2">
-                      <span>Ruta: {p.longestRoadLength}</span>
-                      <span>Caballeros: {p.knightsPlayed}</span>
-                      {hasLongest && <span className="text-amber-300">Gran Ruta (+2)</span>}
-                      {hasArmy && <span className="text-amber-300">Gran Ejército (+2)</span>}
+                    <div className="text-sm font-semibold text-amber-100">{p.name}</div>
+                    <div className="text-[11px] text-stone-400 flex flex-wrap gap-2 tabular-nums">
+                      <span>Ruta {p.longestRoadLength}</span>
+                      <span>Caballeros {p.knightsPlayed}</span>
+                      {hasLongest && <span className="text-[#e5c26b]">Gran Ruta (+2)</span>}
+                      {hasArmy && <span className="text-[#e5c26b]">Gran Ejército (+2)</span>}
                       {hiddenVP > 0 && (
-                        <span className="text-amber-200">Cartas PV: +{hiddenVP}</span>
+                        <span className="text-amber-200">Cartas PV +{hiddenVP}</span>
                       )}
                     </div>
                   </div>
                 </div>
-                <div className="text-lg font-black text-amber-300">
+                <div className="text-lg font-bold text-[#e5c26b] tabular-nums">
                   {p.totalVictoryPoints} PV
                 </div>
               </div>
@@ -2524,21 +2486,21 @@ export const VictoryModal: React.FC<{
           })}
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+        <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
           <button
             type="button"
             onClick={() => setIsViewingMap(true)}
-            className="flex-1 py-3 rounded-2xl bg-[#1e1610] hover:bg-[#2c2018] border border-[#d4af37]/60 text-amber-200 font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition active:scale-95"
+            className="flex-1 py-3 rounded-xl bg-[#261c14] hover:bg-[#33251a] border border-[#c89b3c]/50 text-amber-200 font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors duration-150"
           >
-            <Map className="w-4 h-4 text-amber-400" />
-            <span>Ver Mapa Final</span>
+            <Map className="w-4 h-4 text-[#c89b3c]" />
+            <span>Ver mapa final</span>
           </button>
           <button
             type="button"
             onClick={onExitToMenu}
-            className="flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-stone-950 font-black text-sm shadow-xl cursor-pointer transition active:scale-95"
+            className="flex-1 py-3 rounded-xl bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-bold text-sm cursor-pointer transition-colors duration-150"
           >
-            Volver al Menú Principal
+            Volver al menú
           </button>
         </div>
       </motion.div>

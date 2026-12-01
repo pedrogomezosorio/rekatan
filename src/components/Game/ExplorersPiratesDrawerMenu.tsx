@@ -99,13 +99,13 @@ export const ExplorersPiratesDrawerMenu: React.FC<ExplorersPiratesDrawerMenuProp
   const options: DrawerOptionSpec[] = [
     {
       id: 'HARBOR_CITY',
-      title: 'Ciudad Portuaria (+2 PV)',
+      title: 'Ciudad portuaria (+2 PV)',
       subtitle: 'Mejora un poblado costero y añade dársena para barcos y carga',
       remainingLabel: `${pep.harborCitiesLeft} disp.`,
       icon: (
         <img
           src={getEPHarborCityToken(me.color)}
-          alt="Ciudad Portuaria"
+          alt="Ciudad portuaria"
           className="w-7 h-7 rounded-full object-cover shadow"
         />
       ),
@@ -122,8 +122,8 @@ export const ExplorersPiratesDrawerMenu: React.FC<ExplorersPiratesDrawerMenuProp
     },
     {
       id: 'BUILD_SHIP',
-      title: 'Botar Barco en Ciudad Portuaria',
-      subtitle: 'Haz clic en una travesía marítima junto a tu Ciudad Portuaria',
+      title: 'Botar barco en ciudad portuaria',
+      subtitle: 'Elige una travesía marítima junto a tu ciudad portuaria',
       remainingLabel: `${pep.shipsLeft} en reserva`,
       icon: (
         <img
@@ -145,8 +145,8 @@ export const ExplorersPiratesDrawerMenu: React.FC<ExplorersPiratesDrawerMenuProp
     },
     {
       id: 'BUILD_SETTLER',
-      title: 'Reclutar Colono',
-      subtitle: 'Se embarca en tu Ciudad Portuaria o Barco para fundar poblados',
+      title: 'Reclutar colono',
+      subtitle: 'Se embarca en tu ciudad portuaria o barco para fundar poblados',
       remainingLabel: `${pep.settlersLeft} disp.`,
       icon: (
         <img
@@ -168,8 +168,8 @@ export const ExplorersPiratesDrawerMenu: React.FC<ExplorersPiratesDrawerMenuProp
     },
     {
       id: 'BUILD_UNIT',
-      title: 'Reclutar Unidad (Guerrero / Mercader)',
-      subtitle: 'Conquista Guaridas Piratas o comercia en Aldeas de Especias',
+      title: 'Reclutar unidad (guerrero o mercader)',
+      subtitle: 'Conquista guaridas piratas o comercia en aldeas de especias',
       remainingLabel: `${pep.unitsLeft} disp.`,
       icon: (
         <img
@@ -191,7 +191,7 @@ export const ExplorersPiratesDrawerMenu: React.FC<ExplorersPiratesDrawerMenuProp
     },
     {
       id: 'MOVE_FLEET',
-      title: 'Mover Barcos y Explorar en el Mapa',
+      title: 'Mover barcos y explorar en el mapa',
       subtitle: 'Selecciona un barco en el mapa para navegar, descubrir o fundar',
       remainingLabel: `${myShips.filter((s) => s.mpRemaining > 0).length}/${myShips.length} barcos`,
       icon: <Compass className="w-6 h-6 text-amber-300" />,
@@ -207,18 +207,18 @@ export const ExplorersPiratesDrawerMenu: React.FC<ExplorersPiratesDrawerMenuProp
       ? [
           {
             id: 'ROLL_FISH',
-            title: 'Buscar Banco de Peces (1 Dado)',
-            subtitle: 'Tira 1 dado para hacer aparecer peces en alta mar (1x/turno)',
+            title: 'Buscar banco de peces (1 dado)',
+            subtitle: 'Tira 1 dado para hacer aparecer peces en alta mar (1 por turno)',
             remainingLabel: ep.hasRolledFishThisTurn ? 'Ya lanzado' : 'Disponible',
             icon: (
               <img
                 src={EP_TOKEN_ASSETS.FISH_SHOAL}
-                alt="Banco de Peces"
+                alt="Banco de peces"
                 className="w-7 h-7 rounded-full object-cover shadow"
               />
             ),
             cost: {},
-            badgeLabel: '1d6 🐟',
+            badgeLabel: '1 dado',
             canExecute: canActMain && !ep.hasRolledFishThisTurn,
             onTrigger: () => {
               onRollFishShoal();
@@ -232,8 +232,8 @@ export const ExplorersPiratesDrawerMenu: React.FC<ExplorersPiratesDrawerMenuProp
       ? [
           {
             id: 'PLACE_PIRATE',
-            title: 'Posicionar Barco Pirata',
-            subtitle: 'Coloca el Barco Pirata en un hexágono de mar y exige tributo',
+            title: 'Posicionar barco pirata',
+            subtitle: 'Coloca el barco pirata en un hexágono de mar y exige tributo',
             remainingLabel: ep.activePirateShip ? 'En mar' : 'Disponible',
             icon: <Anchor className="w-5 h-5 text-red-400" />,
             cost: {},
@@ -248,8 +248,8 @@ export const ExplorersPiratesDrawerMenu: React.FC<ExplorersPiratesDrawerMenuProp
       : []),
     {
       id: 'EP_MODAL',
-      title: 'Misiones, Bodegas y Mercado de Oro',
-      subtitle: 'Gestiona carga, descarga en el Consejo y compra recursos por 2 oros',
+      title: 'Misiones, bodegas y mercado de oro',
+      subtitle: 'Gestiona carga, entregas al Consejo y compras por 2 oros',
       remainingLabel: `${pep.goldCoins} oros`,
       icon: <Coins className="w-5 h-5 text-[#d4af37]" />,
       cost: {},
@@ -264,10 +264,10 @@ export const ExplorersPiratesDrawerMenu: React.FC<ExplorersPiratesDrawerMenuProp
 
   if (activeMode !== null) {
     const modeLabels: Record<NonNullable<ActiveExplorersBoardMode>, string> = {
-      UPGRADE_HARBOR_CITY: 'Ciudad Portuaria',
-      BUILD_EP_SHIP: 'Botar Barco',
-      MOVE_EP_SHIP: 'Navegar Flota',
-      PLACE_PIRATE_SHIP: 'Colocar Barco Pirata',
+      UPGRADE_HARBOR_CITY: 'Ciudad portuaria',
+      BUILD_EP_SHIP: 'Botar barco',
+      MOVE_EP_SHIP: 'Navegar flota',
+      PLACE_PIRATE_SHIP: 'Colocar barco pirata',
     };
     return (
       <div className="relative flex items-center w-full">
@@ -304,14 +304,14 @@ export const ExplorersPiratesDrawerMenu: React.FC<ExplorersPiratesDrawerMenuProp
             />
             <motion.div
               key="explorers-pirates-drawer"
-              initial={isMobile ? { opacity: 0, x: -10, scale: 0.96 } : { opacity: 0, y: 18, scale: 0.97 }}
-              animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-              exit={isMobile ? { opacity: 0, x: -8, scale: 0.96 } : { opacity: 0, y: 12, scale: 0.97 }}
-              transition={{ duration: 0.16, ease: 'easeOut' }}
+              initial={isMobile ? { opacity: 0, x: -6 } : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              exit={isMobile ? { opacity: 0, x: -6 } : { opacity: 0, y: 8 }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
               className={
                 isMobile
-                  ? 'mobile-right-drawer absolute bottom-0 left-[calc(100%+8px)] z-50 rounded-xl bg-[#18110c] border border-[#c89b3c]/80 p-2 shadow-[0_14px_36px_rgba(8,5,3,0.95)] space-y-1.5 cursor-default opacity-100'
-                  : 'tablet-drawer absolute bottom-[calc(100%+10px)] left-0 z-50 w-[340px] sm:w-[420px] rounded-2xl bg-[#18110c] border border-[#c89b3c]/70 p-4 shadow-[0_18px_48px_rgba(8,5,3,0.92)] space-y-3 cursor-default opacity-100'
+                  ? 'mobile-right-drawer absolute bottom-0 left-[calc(100%+8px)] z-50 rounded-xl bg-[#18110c] border border-[#c89b3c]/80 p-2 shadow-2xl space-y-1.5 cursor-default opacity-100'
+                  : 'tablet-drawer absolute bottom-[calc(100%+10px)] left-0 z-50 w-[340px] sm:w-[420px] rounded-2xl bg-[#18110c] border border-[#c89b3c]/70 p-4 shadow-2xl space-y-3 cursor-default opacity-100'
               }
               style={
                 isMobile
@@ -417,12 +417,12 @@ export const ExplorersPiratesDrawerMenu: React.FC<ExplorersPiratesDrawerMenuProp
           isMobile
             ? 'h-[32px] px-2 text-[10px] leading-none whitespace-nowrap'
             : 'px-3 py-2 text-xs'
-        } rounded-lg border font-bold flex items-center justify-between gap-1.5 transition-colors cursor-pointer active:scale-98 opacity-100 ${
+        } rounded-lg border font-bold flex items-center justify-between gap-1.5 transition-colors cursor-pointer opacity-100 ${
           isOpen
             ? 'bg-[#362618] border-[#d4af37] text-amber-100'
             : 'bg-[#241a12] hover:bg-[#2f2217] border-[#c89b3c]/50 text-amber-200 shadow'
         }`}
-        title="Flota, Colonos, Unidades y Exploración Marítima"
+        title="Flota, colonos, unidades y exploración marítima"
       >
         <span className="flex items-center gap-1.5 min-w-0">
           <img

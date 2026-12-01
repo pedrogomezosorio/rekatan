@@ -106,14 +106,14 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
 
   const mobileMbSummary =
     mb.scenario === 'FISHERMEN_OF_CATAN'
-      ? `🐟${totalFish}`
+      ? `${totalFish} peces`
       : mb.scenario === 'RIVERS_OF_CATAN'
-      ? `🪙${pb.goldCoins}`
-      : mb.scenario === 'THE_CARAVANS'
-      ? `🐪${mb.camelsRemaining}`
-      : mb.scenario === 'BARBARIAN_ATTACK'
-      ? `⚔${pb.prisonersCount} · 🪙${pb.goldCoins}`
-      : `Nv.${pb.wagonLevel} · 🪙${pb.goldCoins}`;
+        ? `${pb.goldCoins} oro`
+        : mb.scenario === 'THE_CARAVANS'
+          ? `${mb.camelsRemaining} cam.`
+          : mb.scenario === 'BARBARIAN_ATTACK'
+            ? `${pb.prisonersCount} pris. · ${pb.goldCoins} oro`
+            : `Nv.${pb.wagonLevel} · ${pb.goldCoins} oro`;
 
   return (
     <>
@@ -121,218 +121,218 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
-          className="mobile-expansion-hud fixed z-30 h-8 px-2.5 rounded-xl border border-[#d4af37]/75 bg-[#160f0a]/96 text-amber-100 shadow-xl pointer-events-auto flex items-center gap-1.5 text-[10.5px] font-black cursor-pointer active:scale-95"
+          className="mobile-expansion-hud fixed z-30 h-8 px-2.5 rounded-lg border border-[#c89b3c]/70 bg-[#160f0a] text-amber-100 shadow-lg pointer-events-auto flex items-center gap-1.5 text-[10.5px] font-bold cursor-pointer"
           title="Abrir Mercaderes y Bárbaros"
         >
-          <Swords className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <Swords className="w-3.5 h-3.5 text-[#c89b3c] shrink-0" />
           <span>M&amp;B</span>
-          <span className="font-mono text-amber-300">{mobileMbSummary}</span>
+          <span className="font-mono text-amber-300 tabular-nums">{mobileMbSummary}</span>
         </button>
       ) : (
-      /* Bottom-Left HUD Box (Exact same slot and visual style as CitiesKnightsPanel) */
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => setIsModalOpen(true)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setIsModalOpen(true);
-          }
-        }}
-        className="cities-knights-hud absolute bottom-3 left-[215px] sm:left-[240px] z-30 w-[240px] sm:w-[265px] rounded-2xl border border-[#d4af37]/60 hover:border-amber-400 bg-[#160f0a] hover:bg-[#1d140d] p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.95)] text-stone-100 pointer-events-auto cursor-pointer transition-all group opacity-100"
-        title="Haz clic para abrir el menú completo de Mercaderes y Bárbaros"
-      >
-        <div className="flex justify-between items-center w-full text-xs font-black text-amber-200 group-hover:text-amber-100 transition">
-          <span className="flex items-center gap-1.5 truncate">
-            <Swords className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span className="truncate">Mercaderes y Bárbaros</span>
-          </span>
-          <span className="px-1.5 py-0.2 rounded bg-amber-500/20 group-hover:bg-amber-500/35 text-amber-300 font-mono text-[10px]">
-            ＋
-          </span>
-        </div>
-
-        <div className="ck-hud-details mt-1.5 space-y-1.5">
-          <div className="flex items-center justify-between text-[10px] font-bold text-amber-300/90 bg-black/40 px-2 py-1 rounded-lg border border-amber-500/20">
-            <span className="truncate">{scenarioSpec.title}</span>
-            <span className="text-amber-100 font-mono shrink-0 ml-1">{scenarioSpec.badge}</span>
+        /* Bottom-Left HUD Box (Exact same slot and visual style as CitiesKnightsPanel) */
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => setIsModalOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setIsModalOpen(true);
+            }
+          }}
+          className="cities-knights-hud absolute bottom-3 left-[215px] sm:left-[240px] z-30 w-[240px] sm:w-[265px] rounded-xl border border-[#c89b3c]/50 hover:border-[#d6aa4b] bg-[#160f0a] hover:bg-[#1e150e] p-2.5 shadow-xl text-stone-100 pointer-events-auto cursor-pointer transition-colors group opacity-100"
+          title="Abrir menú de Mercaderes y Bárbaros"
+        >
+          <div className="flex justify-between items-center w-full text-xs font-bold text-amber-200 group-hover:text-amber-100 transition-colors">
+            <span className="flex items-center gap-1.5 truncate">
+              <Swords className="w-3.5 h-3.5 text-[#c89b3c] shrink-0" />
+              <span className="truncate">Mercaderes y Bárbaros</span>
+            </span>
+            <span className="px-1.5 py-0.5 rounded bg-[#261c14] group-hover:bg-[#33261b] text-amber-200 font-mono text-[10px]">
+              +
+            </span>
           </div>
 
-          {mb.scenario === 'FISHERMEN_OF_CATAN' && (
-            <div className="flex items-center justify-between text-[10px] text-stone-200">
-              <span className="flex items-center gap-1.5 font-bold text-sky-300">
-                <img
-                  src={MB_TOKEN_ASSETS.FISH}
-                  alt="Pescado"
-                  className="w-4 h-4 rounded-full object-cover shadow"
-                  draggable={false}
-                />
-                <span>
-                  {totalFish} Pescados ({pb.fishTokens.length}/7)
-                </span>
-              </span>
-              {pb.hasOldBoot && (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-950 border border-red-500/50 text-red-200 font-black">
+          <div className="ck-hud-details mt-1.5 space-y-1.5">
+            <div className="flex items-center justify-between text-[10px] font-semibold text-amber-300/90 bg-[#120d09] px-2 py-1 rounded-lg border border-[#33261b]">
+              <span className="truncate">{scenarioSpec.title}</span>
+              <span className="text-amber-100 font-mono shrink-0 ml-1">{scenarioSpec.badge}</span>
+            </div>
+
+            {mb.scenario === 'FISHERMEN_OF_CATAN' && (
+              <div className="flex items-center justify-between text-[10px] text-stone-200">
+                <span className="flex items-center gap-1.5 font-semibold text-sky-300">
                   <img
-                    src={MB_TOKEN_ASSETS.OLD_BOOT}
-                    alt="Bota vieja"
+                    src={MB_TOKEN_ASSETS.FISH}
+                    alt="Pescado"
+                    className="w-4 h-4 rounded-full object-cover shadow"
+                    draggable={false}
+                  />
+                  <span>
+                    {totalFish} pescados ({pb.fishTokens.length}/7)
+                  </span>
+                </span>
+                {pb.hasOldBoot && (
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#2a1212] border border-red-500/50 text-red-200 font-bold">
+                    <img
+                      src={MB_TOKEN_ASSETS.OLD_BOOT}
+                      alt="Bota vieja"
+                      className="w-3.5 h-3.5 rounded-full object-cover"
+                      draggable={false}
+                    />
+                    <span>+1 PV</span>
+                  </span>
+                )}
+              </div>
+            )}
+
+            {mb.scenario === 'RIVERS_OF_CATAN' && (
+              <div className="flex items-center justify-between gap-1.5 text-[10px] text-stone-200">
+                <span className="font-semibold text-amber-300 tabular-nums">
+                  {pb.goldCoins} oros · {3 - pb.bridgesLeft}/3 puentes
+                </span>
+                {pb.isWealthiestSettler ? (
+                  <img
+                    src={MB_TOKEN_ASSETS.WEALTHIEST_SETTLER}
+                    alt="Colono más rico (+1 PV)"
+                    className="h-6 rounded border border-emerald-400/70 shadow shrink-0"
+                    draggable={false}
+                  />
+                ) : pb.isPoorestSettler ? (
+                  <img
+                    src={MB_TOKEN_ASSETS.POOREST_SETTLER}
+                    alt="Colono pobre (-2 PV)"
+                    className="h-6 rounded border border-red-400/70 shadow shrink-0"
+                    draggable={false}
+                  />
+                ) : null}
+              </div>
+            )}
+
+            {mb.scenario === 'THE_CARAVANS' && (
+              <div className="flex items-center justify-between text-[10px] text-stone-200">
+                <span className="flex items-center gap-1.5 font-semibold text-amber-300">
+                  <img
+                    src={MB_TOKEN_ASSETS.CAMEL}
+                    alt="Camello"
+                    className="w-4 h-4 rounded-full object-cover shadow"
+                    draggable={false}
+                  />
+                  <span>{mb.camelEdgeIds.length} camellos</span>
+                </span>
+                <span className="text-stone-400">Reserva: {mb.camelsRemaining}</span>
+              </div>
+            )}
+
+            {mb.scenario === 'BARBARIAN_ATTACK' && (
+              <div className="flex items-center justify-between text-[10px] text-stone-200">
+                <span className="flex items-center gap-1 font-semibold text-amber-300">
+                  <img
+                    src={MB_TOKEN_ASSETS.BARBARIAN}
+                    alt="Bárbaros"
+                    className="w-4 h-4 rounded-full object-cover shadow"
+                    draggable={false}
+                  />
+                  <span>
+                    {pb.prisonersCount} pris. (+{Math.floor(pb.prisonersCount / 2)} PV) · {pb.goldCoins}
+                  </span>
+                  <img
+                    src={pb.goldCoins >= 5 ? MB_TOKEN_ASSETS.GOLD_COIN_5 : MB_TOKEN_ASSETS.GOLD_COIN_1}
+                    alt="Oro"
                     className="w-3.5 h-3.5 rounded-full object-cover"
                     draggable={false}
                   />
-                  <span>+1 PV</span>
                 </span>
-              )}
-            </div>
-          )}
-
-          {mb.scenario === 'RIVERS_OF_CATAN' && (
-            <div className="flex items-center justify-between gap-1.5 text-[10px] text-stone-200">
-              <span className="font-bold text-amber-300">
-                🪙 {pb.goldCoins} Oros · 🌉 {3 - pb.bridgesLeft}/3 Puentes
-              </span>
-              {pb.isWealthiestSettler ? (
-                <img
-                  src={MB_TOKEN_ASSETS.WEALTHIEST_SETTLER}
-                  alt="Colono más rico (+1 PV)"
-                  className="h-6 rounded border border-emerald-400/70 shadow shrink-0"
-                  draggable={false}
-                />
-              ) : pb.isPoorestSettler ? (
-                <img
-                  src={MB_TOKEN_ASSETS.POOREST_SETTLER}
-                  alt="Colono pobre (-2 PV)"
-                  className="h-6 rounded border border-red-400/70 shadow shrink-0"
-                  draggable={false}
-                />
-              ) : null}
-            </div>
-          )}
-
-          {mb.scenario === 'THE_CARAVANS' && (
-            <div className="flex items-center justify-between text-[10px] text-stone-200">
-              <span className="flex items-center gap-1.5 font-bold text-amber-300">
-                <img
-                  src={MB_TOKEN_ASSETS.CAMEL}
-                  alt="Camello"
-                  className="w-4 h-4 rounded-full object-cover shadow"
-                  draggable={false}
-                />
-                <span>{mb.camelEdgeIds.length} Camellos</span>
-              </span>
-              <span className="text-stone-400">Reserva: {mb.camelsRemaining}</span>
-            </div>
-          )}
-
-          {mb.scenario === 'BARBARIAN_ATTACK' && (
-            <div className="flex items-center justify-between text-[10px] text-stone-200">
-              <span className="flex items-center gap-1 font-bold text-amber-300">
-                <img
-                  src={MB_TOKEN_ASSETS.BARBARIAN}
-                  alt="Bárbaros"
-                  className="w-4 h-4 rounded-full object-cover shadow"
-                  draggable={false}
-                />
-                <span>
-                  {pb.prisonersCount} Pris. (+{Math.floor(pb.prisonersCount / 2)} PV) · {pb.goldCoins}
+                <span className="text-red-300 font-semibold">
+                  {mb.conqueredHexIds.length} conq.
                 </span>
-                <img
-                  src={pb.goldCoins >= 5 ? MB_TOKEN_ASSETS.GOLD_COIN_5 : MB_TOKEN_ASSETS.GOLD_COIN_1}
-                  alt="Oro"
-                  className="w-3.5 h-3.5 rounded-full object-cover"
-                  draggable={false}
-                />
-              </span>
-              <span className="text-red-300 font-bold">
-                {mb.conqueredHexIds.length} Conq.
-              </span>
-            </div>
-          )}
-
-          {mb.scenario === 'TRADERS_AND_BARBARIANS' && (
-            <div className="flex items-center justify-between gap-2 text-[10px] text-stone-200">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <img
-                  src={getWagonCardImage(pb.wagonLevel, me.color)}
-                  alt={`Carromato Nivel ${pb.wagonLevel}`}
-                  className="w-6 h-9 rounded object-cover border border-amber-400/60 shadow shrink-0"
-                  draggable={false}
-                />
-                {pb.activeCommodityTile && (
-                  <img
-                    src={getCommodityTokenImage(pb.activeCommodityTile)}
-                    alt={COMMODITY_DELIVERY_META[pb.activeCommodityTile].name}
-                    className="w-5 h-5 rounded-full object-cover border border-white/50 shadow shrink-0"
-                    draggable={false}
-                  />
-                )}
-                <span className="font-bold text-amber-300 truncate">
-                  Nv.{pb.wagonLevel} ({pb.wagonMpRemaining} PM) · {pb.goldCoins}
-                </span>
-                <img
-                  src={pb.goldCoins >= 5 ? MB_TOKEN_ASSETS.GOLD_COIN_5 : MB_TOKEN_ASSETS.GOLD_COIN_1}
-                  alt="Oro"
-                  className="w-3.5 h-3.5 rounded-full object-cover shrink-0"
-                  draggable={false}
-                />
               </div>
-              <span className="text-emerald-300 font-black shrink-0">
-                📦 {pb.deliveredCommoditiesCount}
-              </span>
-            </div>
-          )}
+            )}
 
-          {(mb.variants.harborMaster || mb.variants.catanForTwo) && (
-            <div className="flex items-center justify-between gap-1.5 text-[10px] pt-1 border-t border-white/10">
-              {mb.variants.harborMaster && (
-                <span className="inline-flex items-center gap-1 text-sky-200 font-bold truncate">
+            {mb.scenario === 'TRADERS_AND_BARBARIANS' && (
+              <div className="flex items-center justify-between gap-2 text-[10px] text-stone-200">
+                <div className="flex items-center gap-1.5 min-w-0">
                   <img
-                    src={MB_CARD_ASSETS.HARBOR_MASTER}
-                    alt="Capitán del puerto"
-                    className="w-4 h-5 rounded object-cover border border-sky-400/60 shrink-0"
+                    src={getWagonCardImage(pb.wagonLevel, me.color)}
+                    alt={`Carromato nivel ${pb.wagonLevel}`}
+                    className="w-6 h-9 rounded object-cover border border-[#c89b3c]/60 shadow shrink-0"
                     draggable={false}
                   />
-                  <span className="truncate">
-                    {mb.harborMasterPlayerId === me.id
-                      ? 'Capitán (+2 PV)'
-                      : `Puerto: ${pb.harborPoints} pts`}
+                  {pb.activeCommodityTile && (
+                    <img
+                      src={getCommodityTokenImage(pb.activeCommodityTile)}
+                      alt={COMMODITY_DELIVERY_META[pb.activeCommodityTile].name}
+                      className="w-5 h-5 rounded-full object-cover border border-white/50 shadow shrink-0"
+                      draggable={false}
+                    />
+                  )}
+                  <span className="font-semibold text-amber-300 truncate">
+                    Nv.{pb.wagonLevel} ({pb.wagonMpRemaining} PM) · {pb.goldCoins}
                   </span>
-                </span>
-              )}
-              {mb.variants.catanForTwo && (
-                <span className="inline-flex items-center gap-1 text-amber-200 font-bold shrink-0">
                   <img
-                    src={MB_TOKEN_ASSETS.TRADE_TOKEN}
-                    alt="Fichas de comercio"
-                    className="w-4 h-4 rounded-full object-cover shrink-0"
+                    src={pb.goldCoins >= 5 ? MB_TOKEN_ASSETS.GOLD_COIN_5 : MB_TOKEN_ASSETS.GOLD_COIN_1}
+                    alt="Oro"
+                    className="w-3.5 h-3.5 rounded-full object-cover shrink-0"
                     draggable={false}
                   />
-                  <span>{pb.tradeTokens} fichas</span>
-                </span>
-              )}
-            </div>
-          )}
-
-          {mb.currentEventCard && (
-            <div className="flex items-center gap-2 text-[10px] pt-1.5 border-t border-white/10 text-amber-200">
-              <img
-                src={getCatanEventCardImage(mb.currentEventCard)}
-                alt={mb.currentEventCard.title}
-                className="w-7 h-10 rounded object-cover border border-amber-400/60 shrink-0 shadow"
-                draggable={false}
-              />
-              <div className="min-w-0">
-                <div className="truncate font-black text-amber-100">
-                  {mb.currentEventCard.numberToken} · {mb.currentEventCard.title}
                 </div>
-                <div className="text-[9px] text-stone-400 truncate">
-                  Mazo eventos: {mb.eventDeck.length} cartas
+                <span className="text-emerald-300 font-bold shrink-0 tabular-nums">
+                  {pb.deliveredCommoditiesCount} entr.
+                </span>
+              </div>
+            )}
+
+            {(mb.variants.harborMaster || mb.variants.catanForTwo) && (
+              <div className="flex items-center justify-between gap-1.5 text-[10px] pt-1 border-t border-[#33261b]">
+                {mb.variants.harborMaster && (
+                  <span className="inline-flex items-center gap-1 text-sky-200 font-semibold truncate">
+                    <img
+                      src={MB_CARD_ASSETS.HARBOR_MASTER}
+                      alt="Capitán del puerto"
+                      className="w-4 h-5 rounded object-cover border border-sky-400/60 shrink-0"
+                      draggable={false}
+                    />
+                    <span className="truncate">
+                      {mb.harborMasterPlayerId === me.id
+                        ? 'Capitán (+2 PV)'
+                        : `Puerto: ${pb.harborPoints} pts`}
+                    </span>
+                  </span>
+                )}
+                {mb.variants.catanForTwo && (
+                  <span className="inline-flex items-center gap-1 text-amber-200 font-semibold shrink-0">
+                    <img
+                      src={MB_TOKEN_ASSETS.TRADE_TOKEN}
+                      alt="Fichas de comercio"
+                      className="w-4 h-4 rounded-full object-cover shrink-0"
+                      draggable={false}
+                    />
+                    <span>{pb.tradeTokens} fichas</span>
+                  </span>
+                )}
+              </div>
+            )}
+
+            {mb.currentEventCard && (
+              <div className="flex items-center gap-2 text-[10px] pt-1.5 border-t border-[#33261b] text-amber-200">
+                <img
+                  src={getCatanEventCardImage(mb.currentEventCard)}
+                  alt={mb.currentEventCard.title}
+                  className="w-7 h-10 rounded object-cover border border-[#c89b3c]/60 shrink-0 shadow"
+                  draggable={false}
+                />
+                <div className="min-w-0">
+                  <div className="truncate font-bold text-amber-100">
+                    {mb.currentEventCard.numberToken} · {mb.currentEventCard.title}
+                  </div>
+                  <div className="text-[9px] text-stone-400 truncate">
+                    Mazo eventos: {mb.eventDeck.length} cartas
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
-      </div>
       )}
 
       {/* Main Mercaderes y Bárbaros Modal (Visually identical style to CitiesKnightsPanel Modal, ZERO select dropdowns) */}
@@ -343,21 +343,21 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border-2 border-[#d4af37] bg-[#160f0a] p-5 text-stone-100 shadow-[0_25px_80px_rgba(0,0,0,0.95)] space-y-5 cursor-default opacity-100"
+            className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#c89b3c]/70 bg-[#160f0a] p-5 text-stone-100 shadow-2xl space-y-5 cursor-default opacity-100"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#d4af37]/30 pb-3">
+            <div className="flex items-center justify-between border-b border-[#33261b] pb-3">
               <div>
-                <h2 className="font-display text-lg sm:text-xl font-black text-amber-300 flex items-center gap-2">
-                  <Swords className="w-5 h-5 text-amber-400" />
-                  <span>Mercaderes y Bárbaros — {scenarioSpec.title}</span>
+                <h2 className="font-display text-lg sm:text-xl font-bold text-amber-200 flex items-center gap-2">
+                  <Swords className="w-5 h-5 text-[#c89b3c]" />
+                  <span>Mercaderes y Bárbaros · {scenarioSpec.title}</span>
                 </h2>
                 <p className="text-xs text-stone-400 mt-0.5">{scenarioSpec.specialVPRule}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="rounded-xl border border-stone-700 bg-stone-900 px-3 py-1.5 text-xs font-bold text-stone-300 hover:bg-stone-800 cursor-pointer"
+                className="rounded-lg border border-[#3a2c20] bg-[#261c14] px-3 py-1.5 text-xs font-semibold text-stone-200 hover:bg-[#33261b] transition-colors cursor-pointer"
               >
                 Cerrar
               </button>
@@ -365,13 +365,13 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
 
             {/* 1. Terremoto: Reparar carretera dañada si existe */}
             {pb.damagedRoadEdgeIds.length > 0 && (
-              <div className="p-3.5 rounded-2xl bg-red-950 border-2 border-red-500/70 flex items-center justify-between gap-3">
+              <div className="p-3.5 rounded-xl bg-[#2a1212] border border-red-500/60 flex items-center justify-between gap-3">
                 <div>
-                  <div className="text-xs font-black text-red-200 uppercase">
-                    🌋 Carretera Dañada por Terremoto
+                  <div className="text-xs font-bold text-red-200">
+                    Carretera dañada por terremoto
                   </div>
                   <p className="text-[11px] text-red-100/90 mt-0.5">
-                    Debes reparar tu carretera dañada (1 Madera + 1 Arcilla) antes de poder construir nuevas carreteras.
+                    Repara tu carretera dañada (1 madera y 1 arcilla) antes de construir nuevas carreteras.
                   </p>
                 </div>
                 <button
@@ -387,9 +387,9 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                       edgeId: pb.damagedRoadEdgeIds[0],
                     })
                   }
-                  className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-stone-800 disabled:text-stone-500 text-stone-950 font-black text-xs cursor-pointer shrink-0"
+                  className="px-3.5 py-2 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] disabled:bg-stone-800 disabled:text-stone-500 text-stone-950 font-bold text-xs cursor-pointer shrink-0 transition-colors"
                 >
-                  Reparar (1🪵 1🧱)
+                  Reparar (1 madera, 1 arcilla)
                 </button>
               </div>
             )}
@@ -397,11 +397,11 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
             {/* 2. Escenario 1: LOS PESCADORES DE CATÁN */}
             {mb.scenario === 'FISHERMEN_OF_CATAN' && (
               <div className="space-y-4">
-                <div className="p-4 rounded-2xl bg-[#1f1610] border border-[#d4af37]/40 space-y-3">
+                <div className="p-4 rounded-xl bg-[#1c140e] border border-[#3a2c20] space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
-                    <span className="text-xs font-black uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-sky-300 flex items-center gap-1.5">
                       <Fish className="w-4 h-4" />
-                      <span>Tus Fichas de Pescado ({pb.fishTokens.length}/7 fichas · Total: {totalFish} peces)</span>
+                      <span>Tus fichas de pescado ({pb.fishTokens.length}/7 · {totalFish} peces)</span>
                     </span>
                     <div className="flex items-center gap-2">
                       <span className="text-[11px] text-stone-400">
@@ -410,9 +410,9 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowFishCostsCard((v) => !v)}
-                        className="px-2.5 py-1 rounded-lg bg-sky-950 hover:bg-sky-900 border border-sky-400/50 text-[10.5px] font-bold text-sky-200 cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-[#142838] hover:bg-[#1b364c] border border-sky-400/45 text-[10.5px] font-semibold text-sky-200 transition-colors cursor-pointer"
                       >
-                        {showFishCostsCard ? 'Ocultar Tarjeta' : 'Tarjeta de Costes'}
+                        {showFishCostsCard ? 'Ocultar tarjeta' : 'Tarjeta de costes'}
                       </button>
                     </div>
                   </div>
@@ -422,13 +422,13 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                       <img
                         src={MB_CARD_ASSETS.FISH_COSTS_FRONT}
                         alt="Tarjeta oficial de costes de Pescadores de Catán"
-                        className="w-40 sm:w-44 rounded-xl border border-sky-400/60 shadow-xl"
+                        className="w-40 sm:w-44 rounded-xl border border-sky-400/60 shadow-lg"
                         draggable={false}
                       />
                       <img
                         src={MB_CARD_ASSETS.FISH_COSTS_BACK}
                         alt="Pescadores de Catán"
-                        className="w-40 sm:w-44 rounded-xl border border-sky-400/60 shadow-xl"
+                        className="w-40 sm:w-44 rounded-xl border border-sky-400/60 shadow-lg"
                         draggable={false}
                       />
                     </div>
@@ -443,12 +443,12 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                       {pb.fishTokens.map((tok) => (
                         <div
                           key={tok.id}
-                          className="relative px-2.5 py-1.5 rounded-2xl bg-sky-950/90 border border-sky-400/60 text-sky-100 font-black text-xs flex items-center gap-2 shadow-md"
+                          className="relative px-2.5 py-1.5 rounded-xl bg-[#142838] border border-sky-400/50 text-sky-100 font-bold text-xs flex items-center gap-2"
                         >
                           <img
                             src={MB_TOKEN_ASSETS.FISH}
                             alt={`Ficha de ${tok.fishCount} pescado(s)`}
-                            className="w-8 h-8 rounded-full object-cover border border-sky-300/70 shadow"
+                            className="w-8 h-8 rounded-full object-cover border border-sky-300/70"
                             draggable={false}
                           />
                           <div className="flex flex-col leading-tight">
@@ -463,12 +463,12 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                   )}
 
                   {/* Acciones de Pescado con Cajitas Visuales (Cero Selectores) */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-white/10">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-[#33261b]">
                     {/* 2 Pescados: Retirar ladrón */}
-                    <div className="p-3 rounded-xl bg-[#140e0a] border border-stone-800 flex flex-col justify-between gap-2">
+                    <div className="p-3 rounded-xl bg-[#140e0a] border border-[#2a2017] flex flex-col justify-between gap-2">
                       <div>
-                        <div className="text-xs font-black text-amber-200">
-                          2 Pescados — Retirar el Ladrón del tablero
+                        <div className="text-xs font-bold text-amber-200">
+                          Retirar el ladrón del tablero (2 pescados)
                         </div>
                         <p className="text-[11px] text-stone-400">
                           El ladrón abandona Catán hasta que vuelva a salir un 7.
@@ -483,17 +483,17 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                             tokenIds: pickFishTokenIds(2),
                           })
                         }
-                        className="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:bg-stone-900 disabled:text-stone-600 text-stone-950 font-black text-xs cursor-pointer"
+                        className="w-full py-2 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] disabled:bg-stone-900 disabled:text-stone-600 text-stone-950 font-bold text-xs transition-colors cursor-pointer"
                       >
-                        Retirar Ladrón (2 🐟)
+                        Retirar ladrón (2 pescados)
                       </button>
                     </div>
 
                     {/* 5 Pescados: Carretera gratis en el mapa */}
-                    <div className="p-3 rounded-xl bg-[#140e0a] border border-stone-800 flex flex-col justify-between gap-2">
+                    <div className="p-3 rounded-xl bg-[#140e0a] border border-[#2a2017] flex flex-col justify-between gap-2">
                       <div>
-                        <div className="text-xs font-black text-amber-200">
-                          5 Pescados — Construir 1 Carretera Gratis
+                        <div className="text-xs font-bold text-amber-200">
+                          Construir 1 carretera gratis (5 pescados)
                         </div>
                         <p className="text-[11px] text-stone-400">
                           Resalta en el mapa los caminos disponibles para colocarla con un clic.
@@ -506,16 +506,16 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                           setIsModalOpen(false);
                           onStartBoardMode('FISH_FREE_ROAD');
                         }}
-                        className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-stone-900 disabled:text-stone-600 text-stone-950 font-black text-xs cursor-pointer"
+                        className="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-stone-900 disabled:text-stone-600 text-stone-950 font-bold text-xs transition-colors cursor-pointer"
                       >
-                        Elegir Camino en el Mapa (5 🐟)
+                        Elegir camino en el mapa (5 pescados)
                       </button>
                     </div>
 
                     {/* 4 Pescados: Tomar recurso de la banca (Cajitas de recursos) */}
-                    <div className="p-3 rounded-xl bg-[#140e0a] border border-stone-800 space-y-2">
-                      <div className="text-xs font-black text-amber-200">
-                        4 Pescados — Tomar 1 Materia Prima de la Banca
+                    <div className="p-3 rounded-xl bg-[#140e0a] border border-[#2a2017] space-y-2">
+                      <div className="text-xs font-bold text-amber-200">
+                        Tomar 1 materia prima de la banca (4 pescados)
                       </div>
                       <div className="grid grid-cols-5 gap-1.5">
                         {ALL_RESOURCES.map((res) => {
@@ -525,13 +525,13 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                               key={res}
                               type="button"
                               onClick={() => setSelectedFishResource(res)}
-                              className={`p-1.5 rounded-xl border flex flex-col items-center gap-0.5 cursor-pointer transition ${active
-                                ? 'bg-amber-500/25 border-amber-400 text-amber-100 scale-105'
-                                : 'bg-stone-900 border-stone-800 text-stone-400 hover:border-stone-600'
+                              className={`p-1.5 rounded-lg border flex flex-col items-center gap-0.5 cursor-pointer transition-colors ${active
+                                ? 'bg-[#2c2013] border-[#c89b3c] text-amber-100'
+                                : 'bg-[#1a130d] border-[#2e2319] text-stone-400 hover:border-[#523e2c]'
                                 }`}
                             >
                               <ResourceIcon resource={res} size={18} />
-                              <span className="text-[9px] font-bold">
+                              <span className="text-[9px] font-semibold">
                                 {RESOURCE_META[res].shortName}
                               </span>
                             </button>
@@ -552,16 +552,16 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                             resource: selectedFishResource,
                           })
                         }
-                        className="w-full py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:bg-stone-900 disabled:text-stone-600 text-stone-950 font-black text-xs cursor-pointer"
+                        className="w-full py-2 rounded-lg bg-[#245c7a] hover:bg-[#2c6e91] disabled:bg-stone-900 disabled:text-stone-600 text-white font-bold text-xs transition-colors cursor-pointer"
                       >
-                        Tomar {RESOURCE_META[selectedFishResource].name} (4 🐟)
+                        Tomar {RESOURCE_META[selectedFishResource].name} (4 pescados)
                       </button>
                     </div>
 
                     {/* 3 Pescados: Robar 1 recurso a un rival (Cajitas de jugadores) */}
-                    <div className="p-3 rounded-xl bg-[#140e0a] border border-stone-800 space-y-2">
-                      <div className="text-xs font-black text-amber-200">
-                        3 Pescados — Robar 1 Materia Prima al azar a un Rival
+                    <div className="p-3 rounded-xl bg-[#140e0a] border border-[#2a2017] space-y-2">
+                      <div className="text-xs font-bold text-amber-200">
+                        Robar 1 materia prima al azar (3 pescados)
                       </div>
                       <div className="grid grid-cols-2 gap-1.5">
                         {s.players
@@ -578,14 +578,14 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                                 type="button"
                                 disabled={count === 0}
                                 onClick={() => setSelectedStealTargetId(rival.id)}
-                                className={`p-2 rounded-xl border text-left text-xs font-bold flex items-center justify-between cursor-pointer ${isSelected
-                                  ? 'bg-amber-500/25 border-amber-400 text-amber-100'
-                                  : 'bg-stone-900 border-stone-800 text-stone-300 disabled:opacity-40'
+                                className={`p-2 rounded-lg border text-left text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${isSelected
+                                  ? 'bg-[#2c2013] border-[#c89b3c] text-amber-100'
+                                  : 'bg-[#1a130d] border-[#2e2319] text-stone-300 disabled:opacity-40'
                                   }`}
                               >
                                 <span className="truncate">{rival.name}</span>
-                                <span className="font-mono text-[10px] text-amber-300">
-                                  {count} 🃏
+                                <span className="font-mono text-[10px] text-amber-300 tabular-nums">
+                                  {count} cartas
                                 </span>
                               </button>
                             );
@@ -602,25 +602,25 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                             targetPlayerId: selectedStealTargetId,
                           });
                         }}
-                        className="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-stone-900 disabled:text-stone-600 text-stone-950 font-black text-xs cursor-pointer"
+                        className="w-full py-2 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] disabled:bg-stone-900 disabled:text-stone-600 text-stone-950 font-bold text-xs transition-colors cursor-pointer"
                       >
-                        Robar Carta (3 🐟)
+                        Robar carta (3 pescados)
                       </button>
                     </div>
                   </div>
 
                   {/* Entregar la Bota Vieja si la posee */}
                   {pb.hasOldBoot && (
-                    <div className="p-3 rounded-xl bg-red-950 border border-red-500/60 flex items-start gap-3">
+                    <div className="p-3 rounded-xl bg-[#2a1212] border border-red-500/60 flex items-start gap-3">
                       <img
                         src={MB_TOKEN_ASSETS.OLD_BOOT}
                         alt="La Bota vieja"
-                        className="w-14 h-14 rounded-full object-cover border-2 border-red-400/70 shadow-lg shrink-0"
+                        className="w-14 h-14 rounded-full object-cover border border-red-400/70 shrink-0"
                         draggable={false}
                       />
                       <div className="space-y-2 flex-1">
-                        <div className="text-xs font-black text-red-200">
-                          Posees la «Bota vieja» (Necesitas +1 PV adicional para ganar). Entrégasela a un jugador con tantos o más PV que tú:
+                        <div className="text-xs font-bold text-red-200">
+                          Tienes la Bota vieja (+1 PV extra para ganar). Entrégasela a un rival con los mismos o más PV:
                         </div>
                         <div className="flex flex-wrap gap-2">
                           {s.players
@@ -640,7 +640,7 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                                     targetPlayerId: cand.id,
                                   })
                                 }
-                                className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs cursor-pointer"
+                                className="px-3 py-1.5 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-stone-950 font-bold text-xs transition-colors cursor-pointer"
                               >
                                 Entregar a {cand.name} ({cand.publicVictoryPoints} PV)
                               </button>
@@ -655,24 +655,22 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
 
             {/* 3. Comercio de Oro (Ríos de Catán, Ataque de los Bárbaros, Mercaderes y Bárbaros) */}
             {scenarioSpec.usesGold && (
-              <div className="p-4 rounded-2xl bg-[#1f1610] border border-[#d4af37]/40 space-y-3">
+              <div className="p-4 rounded-xl bg-[#1c140e] border border-[#3a2c20] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-black uppercase tracking-wider text-amber-300 flex items-center gap-2">
+                  <span className="text-xs font-bold text-amber-200 flex items-center gap-2">
                     <img
                       src={pb.goldCoins >= 5 ? MB_TOKEN_ASSETS.GOLD_COIN_5 : MB_TOKEN_ASSETS.GOLD_COIN_1}
                       alt="Moneda de oro"
-                      className="w-5 h-5 rounded-full object-cover shadow"
+                      className="w-5 h-5 rounded-full object-cover"
                       draggable={false}
                     />
                     <span>
-                      Tesorería y Mercado de Oro ({pb.goldCoins} monedas · Compras este turno:{' '}
-                      {pb.goldPurchasesThisTurn}/2)
+                      Tesorería y mercado de oro ({pb.goldCoins} monedas · compras: {pb.goldPurchasesThisTurn}/2)
                     </span>
                   </span>
                 </div>
                 <p className="text-[11px] text-stone-300">
-                  Haz clic en cualquier cajita de materia prima para comprarla inmediatamente por{' '}
-                  <strong>2 monedas de oro</strong> (máximo 2 compras por turno):
+                  Pulsa una materia prima para comprarla por <strong>2 monedas de oro</strong> (máximo 2 compras por turno).
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                   {ALL_RESOURCES.map((res) => {
@@ -689,15 +687,15 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                         onClick={() =>
                           dispatchAction({ type: 'MB_BUY_RESOURCE_WITH_GOLD', resource: res })
                         }
-                        className={`p-2.5 rounded-2xl border-2 flex flex-col items-center gap-1 transition ${canBuy
-                          ? 'bg-[#2a1d13] hover:bg-[#382719] border-[#d4af37] text-amber-100 cursor-pointer'
-                          : 'bg-[#120c08] border-stone-800 text-stone-500 cursor-not-allowed'
+                        className={`p-2.5 rounded-xl border flex flex-col items-center gap-1 transition-colors ${canBuy
+                          ? 'bg-[#2a1d13] hover:bg-[#382719] border-[#c89b3c] text-amber-100 cursor-pointer'
+                          : 'bg-[#120c08] border-[#2a2017] text-stone-500 cursor-not-allowed'
                           }`}
                       >
                         <ResourceIcon resource={res} size={24} />
-                        <span className="text-xs font-black">{RESOURCE_META[res].name}</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-bold">
-                          2 🪙 → +1
+                        <span className="text-xs font-semibold">{RESOURCE_META[res].name}</span>
+                        <span className="text-[10px] px-2 py-0.5 rounded bg-[#21170e] text-amber-300 font-mono font-semibold tabular-nums">
+                          2 oros → +1
                         </span>
                       </button>
                     );
@@ -705,23 +703,23 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                 </div>
 
                 {/* Ranking de Oro entre todos los jugadores (con losetas oficiales Colono más rico / Colono pobre en Los Ríos) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 pt-2 border-t border-white/10">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 pt-2 border-t border-[#33261b]">
                   {s.players.map((pl) => {
                     const pGold = pl.barbarians?.goldCoins || 0;
                     return (
                       <div
                         key={pl.id}
-                        className="p-2 rounded-xl bg-[#140e0a] border border-stone-800 flex items-center justify-between gap-2 text-xs"
+                        className="p-2 rounded-lg bg-[#140e0a] border border-[#2a2017] flex items-center justify-between gap-2 text-xs"
                       >
                         <div className="min-w-0">
-                          <div className="font-bold truncate">{pl.name}</div>
-                          <div className="font-mono font-black text-amber-300">{pGold} 🪙</div>
+                          <div className="font-semibold truncate">{pl.name}</div>
+                          <div className="font-mono font-bold text-amber-300 tabular-nums">{pGold} oros</div>
                         </div>
                         {pl.barbarians?.isWealthiestSettler && (
                           <img
                             src={MB_TOKEN_ASSETS.WEALTHIEST_SETTLER}
                             alt="Colono más rico (+1 PV)"
-                            className="h-9 rounded border border-emerald-400/70 shadow shrink-0"
+                            className="h-9 rounded border border-emerald-400/70 shrink-0"
                             draggable={false}
                           />
                         )}
@@ -729,7 +727,7 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                           <img
                             src={MB_TOKEN_ASSETS.POOREST_SETTLER}
                             alt="Colono pobre (-2 PV)"
-                            className="h-9 rounded border border-red-400/70 shadow shrink-0"
+                            className="h-9 rounded border border-red-400/70 shrink-0"
                             draggable={false}
                           />
                         )}
@@ -742,27 +740,27 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
 
             {/* 4. Escenario 3: LA RUTA DE LAS CARAVANAS */}
             {mb.scenario === 'THE_CARAVANS' && (
-              <div className="p-4 rounded-2xl bg-[#1f1610] border border-[#d4af37]/40 space-y-3">
+              <div className="p-4 rounded-xl bg-[#1c140e] border border-[#3a2c20] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-black uppercase tracking-wider text-amber-300">
-                    🐪 Caravanas del Oasis ({mb.camelEdgeIds.length} colocados · {mb.camelsRemaining} en reserva)
+                  <span className="text-xs font-bold text-amber-200">
+                    Caravanas del oasis ({mb.camelEdgeIds.length} colocados · {mb.camelsRemaining} en reserva)
                   </span>
                 </div>
                 <p className="text-xs text-stone-300">
-                  Selecciona cuántas cartas de Lana o Trigo deseas aportar a la votación y luego haz clic directamente en el camino iluminado del mapa donde colocar el camello:
+                  Elige cuántas cartas de lana o trigo aportas a la votación y selecciona el camino iluminado del mapa donde colocar el camello.
                 </p>
                 <div className="flex flex-wrap items-center gap-4">
-                  <div className="flex items-center gap-2 bg-[#140e0a] p-2.5 rounded-xl border border-stone-800">
+                  <div className="flex items-center gap-2 bg-[#140e0a] p-2.5 rounded-xl border border-[#2a2017]">
                     <ResourceIcon resource="SHEEP" size={20} />
-                    <span className="text-xs font-bold">Lana ({me.resources.SHEEP || 0}):</span>
+                    <span className="text-xs font-semibold">Lana ({me.resources.SHEEP || 0}):</span>
                     <button
                       type="button"
                       onClick={() => setCamelBidSheep((n) => Math.max(0, n - 1))}
-                      className="px-2 py-0.5 rounded bg-stone-800 font-black cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-[#261c14] hover:bg-[#33261b] font-bold cursor-pointer"
                     >
                       -
                     </button>
-                    <span className="font-mono font-black text-amber-300 w-5 text-center">
+                    <span className="font-mono font-bold text-amber-300 w-5 text-center tabular-nums">
                       {camelBidSheep}
                     </span>
                     <button
@@ -770,23 +768,23 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                       onClick={() =>
                         setCamelBidSheep((n) => Math.min(me.resources.SHEEP || 0, n + 1))
                       }
-                      className="px-2 py-0.5 rounded bg-stone-800 font-black cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-[#261c14] hover:bg-[#33261b] font-bold cursor-pointer"
                     >
                       +
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-2 bg-[#140e0a] p-2.5 rounded-xl border border-stone-800">
+                  <div className="flex items-center gap-2 bg-[#140e0a] p-2.5 rounded-xl border border-[#2a2017]">
                     <ResourceIcon resource="WHEAT" size={20} />
-                    <span className="text-xs font-bold">Trigo ({me.resources.WHEAT || 0}):</span>
+                    <span className="text-xs font-semibold">Trigo ({me.resources.WHEAT || 0}):</span>
                     <button
                       type="button"
                       onClick={() => setCamelBidWheat((n) => Math.max(0, n - 1))}
-                      className="px-2 py-0.5 rounded bg-stone-800 font-black cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-[#261c14] hover:bg-[#33261b] font-bold cursor-pointer"
                     >
                       -
                     </button>
-                    <span className="font-mono font-black text-amber-300 w-5 text-center">
+                    <span className="font-mono font-bold text-amber-300 w-5 text-center tabular-nums">
                       {camelBidWheat}
                     </span>
                     <button
@@ -794,7 +792,7 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                       onClick={() =>
                         setCamelBidWheat((n) => Math.min(me.resources.WHEAT || 0, n + 1))
                       }
-                      className="px-2 py-0.5 rounded bg-stone-800 font-black cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-[#261c14] hover:bg-[#33261b] font-bold cursor-pointer"
                     >
                       +
                     </button>
@@ -820,26 +818,26 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
 
             {/* 5. Escenario 5: MERCADERES Y BÁRBAROS (CARROMATOS Y MERCANCÍAS) */}
             {mb.scenario === 'TRADERS_AND_BARBARIANS' && (
-              <div className="p-4 rounded-2xl bg-[#1f1610] border border-[#d4af37]/40 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-black uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+              <div className="p-4 rounded-xl bg-[#1c140e] border border-[#3a2c20] space-y-3">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <span className="text-xs font-bold text-amber-200 flex items-center gap-1.5">
                     <Truck className="w-4 h-4" />
                     <span>
-                      Tu Carromato: {WAGON_LEVELS[pb.wagonLevel].title} ({pb.wagonMpRemaining} PM restantes)
+                      Tu carromato: {WAGON_LEVELS[pb.wagonLevel].title} ({pb.wagonMpRemaining} PM restantes)
                     </span>
                   </span>
-                  <span className="text-xs font-black text-emerald-300">
+                  <span className="text-xs font-bold text-emerald-300 tabular-nums">
                     Entregas completadas: {pb.deliveredCommoditiesCount} (+{pb.deliveredCommoditiesCount} PV)
                   </span>
                 </div>
 
                 {pb.activeCommodityTile ? (
-                  <div className="p-3 rounded-xl bg-amber-950/60 border border-amber-400/60 flex items-center justify-between gap-3">
+                  <div className="p-3 rounded-xl bg-[#261b11] border border-[#c89b3c]/60 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <img
                         src={getCommodityTokenImage(pb.activeCommodityTile)}
                         alt={COMMODITY_DELIVERY_META[pb.activeCommodityTile].name}
-                        className="w-12 h-12 rounded-full object-cover border-2 border-amber-300/80 shadow-lg shrink-0"
+                        className="w-12 h-12 rounded-full object-cover border border-[#c89b3c] shrink-0"
                         draggable={false}
                       />
                       <img
@@ -847,16 +845,15 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                           COMMODITY_DELIVERY_META[pb.activeCommodityTile].targetDestination
                         )}
                         alt={COMMODITY_DELIVERY_META[pb.activeCommodityTile].targetName}
-                        className="w-11 h-11 rounded-full object-cover border border-amber-400/60 shadow shrink-0 hidden sm:block"
+                        className="w-11 h-11 rounded-full object-cover border border-[#c89b3c]/60 shrink-0 hidden sm:block"
                         draggable={false}
                       />
                       <div>
-                        <div className="text-xs font-black text-amber-200">
-                          Mercancía actual a bordo:{' '}
-                          {COMMODITY_DELIVERY_META[pb.activeCommodityTile].name}
+                        <div className="text-xs font-bold text-amber-200">
+                          Mercancía a bordo: {COMMODITY_DELIVERY_META[pb.activeCommodityTile].name}
                         </div>
                         <p className="text-[11px] text-amber-100/80">
-                          Lleva tu carromato hasta:{' '}
+                          Lleva tu carromato hasta{' '}
                           <strong>
                             {COMMODITY_DELIVERY_META[pb.activeCommodityTile].targetName}
                           </strong>{' '}
@@ -871,14 +868,14 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                         setIsModalOpen(false);
                         onStartBoardMode('MOVE_WAGON');
                       }}
-                      className="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:bg-stone-800 disabled:text-stone-500 text-stone-950 font-black text-xs cursor-pointer"
+                      className="px-3.5 py-2 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] disabled:bg-stone-800 disabled:text-stone-500 text-stone-950 font-bold text-xs transition-colors cursor-pointer"
                     >
-                      Mover en el Mapa
+                      Mover en el mapa
                     </button>
                   </div>
                 ) : (
                   <p className="text-xs text-stone-300">
-                    Mueve tu carromato a cualquiera de los Hexágonos de Destino (Castillo, Cantera de Mármol o Fábrica de Vidrio) para recoger tu primer encargo de mercancía.
+                    Mueve tu carromato a cualquiera de los hexágonos de destino (Castillo, Cantera de Mármol o Fábrica de Vidrio) para recoger tu primer encargo de mercancía.
                   </p>
                 )}
 
@@ -901,29 +898,29 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                     return (
                       <div
                         key={lvl}
-                        className={`p-2 rounded-2xl border-2 text-center space-y-1.5 flex flex-col items-center justify-between transition ${isCurrent
-                          ? 'bg-amber-500/20 border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.28)]'
+                        className={`p-2 rounded-xl border text-center space-y-1.5 flex flex-col items-center justify-between transition-colors ${isCurrent
+                          ? 'bg-[#2a1e12] border-[#c89b3c]'
                           : isUnlocked
-                            ? 'bg-emerald-950/35 border-emerald-500/50'
-                            : 'bg-[#120c08] border-stone-800'
+                            ? 'bg-[#12261b] border-emerald-500/50'
+                            : 'bg-[#120c08] border-[#2a2017]'
                           }`}
                       >
                         <div className="relative w-full">
                           <img
                             src={cardSrc}
-                            alt={`Carromato Nivel ${lvl}`}
-                            className={`w-full rounded-xl object-cover shadow-lg ${!isUnlocked ? 'opacity-85' : ''
+                            alt={`Carromato nivel ${lvl}`}
+                            className={`w-full rounded-lg object-cover ${!isUnlocked ? 'opacity-85' : ''
                               }`}
                             draggable={false}
                           />
                           {isCurrent && (
-                            <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-amber-400 text-stone-950 text-[9px] font-black shadow">
-                              ACTUAL
+                            <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-[#c89b3c] text-stone-950 text-[9px] font-bold">
+                              Actual
                             </span>
                           )}
                         </div>
-                        <div className="text-[10.5px] font-bold text-amber-300 leading-tight">
-                          Nv.{lvl} · {spec.movementPoints} PM · +{spec.goldReward} 🪙
+                        <div className="text-[10.5px] font-semibold text-amber-200 leading-tight tabular-nums">
+                          Nv.{lvl} · {spec.movementPoints} PM · +{spec.goldReward} oro
                           {lvl === 5 && <span className="text-emerald-300"> · +1 PV</span>}
                         </div>
                         {isNextUpgrade && (
@@ -931,9 +928,9 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                             type="button"
                             disabled={!canAffordUpgrade}
                             onClick={() => dispatchAction({ type: 'MB_UPGRADE_WAGON' })}
-                            className="w-full py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:bg-stone-800 disabled:text-stone-500 text-stone-950 font-black text-[10px] cursor-pointer"
+                            className="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-stone-800 disabled:text-stone-500 text-stone-950 font-bold text-[10px] transition-colors cursor-pointer"
                           >
-                            Mejorar Nv.{lvl}
+                            Mejorar a Nv.{lvl}
                           </button>
                         )}
                       </div>
@@ -942,10 +939,10 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                 </div>
 
                 {/* Cartas de Desarrollo oficiales de Mercaderes y Bárbaros */}
-                <div className="pt-3 border-t border-white/10 space-y-2.5">
+                <div className="pt-3 border-t border-[#33261b] space-y-2.5">
                   <div className="flex items-center justify-between flex-wrap gap-2">
-                    <span className="text-xs font-black uppercase tracking-wider text-amber-300">
-                      Cartas de Desarrollo — Mercaderes y Bárbaros ({mb.scenarioDevDeck.length} en mazo)
+                    <span className="text-xs font-bold text-amber-200">
+                      Cartas de desarrollo ({mb.scenarioDevDeck.length} en mazo)
                     </span>
                     {pb.scenarioDevCards.some((c) => c.type === 'TB_KNIGHT' && !c.played) && (
                       <button
@@ -955,9 +952,9 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                           setIsModalOpen(false);
                           onStartBoardMode('MOVE_EDGE_BARBARIAN');
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-[#245c7a] hover:bg-[#2d6f94] disabled:bg-stone-800 disabled:text-stone-500 text-white font-bold text-xs cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-[#245c7a] hover:bg-[#2d6f94] disabled:bg-stone-800 disabled:text-stone-500 text-white font-semibold text-xs transition-colors cursor-pointer"
                       >
-                        Jugar Caballero Escolta (mover bárbaro)
+                        Jugar caballero escolta (mover bárbaro)
                       </button>
                     )}
                     {pb.wagonVertexId &&
@@ -978,7 +975,7 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                               });
                             }
                           }}
-                          className="px-3 py-1.5 rounded-lg bg-[#9e2b25] hover:bg-[#b5352e] disabled:bg-stone-800 disabled:text-stone-500 text-white font-bold text-xs cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-[#9e2b25] hover:bg-[#b5352e] disabled:bg-stone-800 disabled:text-stone-500 text-white font-semibold text-xs transition-colors cursor-pointer"
                         >
                           Expulsar bárbaro junto al carromato (4+)
                         </button>
@@ -993,20 +990,20 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                         (me.resources.ORE || 0) < (BUILDING_COSTS.DEV_CARD.ORE || 1)
                       }
                       onClick={() => dispatchAction({ type: 'MB_BUY_SCENARIO_DEV_CARD' })}
-                      className="px-3 py-1.5 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4c] disabled:bg-stone-800 disabled:text-stone-500 text-stone-950 font-bold text-xs cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4c] disabled:bg-stone-800 disabled:text-stone-500 text-stone-950 font-bold text-xs transition-colors cursor-pointer"
                     >
                       Comprar carta de caravana
                     </button>
                   </div>
                   <div className="grid grid-cols-3 sm:grid-cols-7 gap-2 items-start">
-                    <div className="rounded-xl bg-[#140e0a] border border-amber-500/40 p-1 flex flex-col items-center gap-1">
+                    <div className="rounded-lg bg-[#140e0a] border border-[#c89b3c]/40 p-1 flex flex-col items-center gap-1">
                       <img
                         src={MB_CARD_ASSETS.TB_DEV_BACK}
                         alt="Mazo Mercaderes y Bárbaros"
-                        className="w-full rounded-lg shadow"
+                        className="w-full rounded-md"
                         draggable={false}
                       />
-                      <span className="text-[9px] font-black text-amber-300">
+                      <span className="text-[9px] font-bold text-amber-300 tabular-nums">
                         Mazo ({mb.scenarioDevDeck.length})
                       </span>
                     </div>
@@ -1024,15 +1021,15 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                       return (
                         <div
                           key={item.type}
-                          className="rounded-xl bg-[#140e0a] border border-stone-800 p-1 flex flex-col items-center gap-1"
+                          className="rounded-lg bg-[#140e0a] border border-[#2a2017] p-1 flex flex-col items-center gap-1"
                         >
                           <img
                             src={getBarbariansDevCardImage(item.type)}
                             alt={item.label}
-                            className="w-full rounded-lg shadow"
+                            className="w-full rounded-md"
                             draggable={false}
                           />
-                          <span className="text-[9px] font-bold text-stone-300 truncate max-w-full">
+                          <span className="text-[9px] font-semibold text-stone-300 truncate max-w-full">
                             {item.label}
                             {cnt > 0 ? ` (${cnt})` : ''}
                           </span>
@@ -1046,11 +1043,11 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
 
             {/* 5b. Escenario 4: EL ATAQUE DE LOS BÁRBAROS (CARTAS DE DESARROLLO OFICIALES) */}
             {mb.scenario === 'BARBARIAN_ATTACK' && (
-              <div className="p-4 rounded-2xl bg-[#1f1610] border border-[#d4af37]/40 space-y-3">
+              <div className="p-4 rounded-xl bg-[#1c140e] border border-[#3a2c20] space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                  <span className="text-xs font-black uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
-                    <Swords className="w-4 h-4 text-amber-400" />
-                    <span>Cartas de Desarrollo — El Ataque de los Bárbaros</span>
+                  <span className="text-xs font-bold text-amber-200 flex items-center gap-1.5">
+                    <Swords className="w-4 h-4 text-[#c89b3c]" />
+                    <span>Cartas de desarrollo · El ataque de los bárbaros</span>
                   </span>
                   <button
                     type="button"
@@ -1062,27 +1059,27 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                       (me.resources.ORE || 0) < (BUILDING_COSTS.DEV_CARD.ORE || 1)
                     }
                     onClick={() => dispatchAction({ type: 'MB_BUY_SCENARIO_DEV_CARD' })}
-                    className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-stone-800 disabled:text-stone-500 text-stone-950 font-black text-xs cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] disabled:bg-stone-800 disabled:text-stone-500 text-stone-950 font-bold text-xs transition-colors cursor-pointer"
                   >
-                    Comprar Carta (1🐑 1🌾 1⛰️) · Quedan {mb.scenarioDevDeck.length}
+                    Comprar carta (quedan {mb.scenarioDevDeck.length})
                   </button>
                 </div>
 
                 <div className="flex flex-wrap items-start gap-3">
                   {/* Dorso oficial del mazo */}
                   <div className="flex flex-col items-center gap-1 shrink-0">
-                    <div className="relative w-24 rounded-xl overflow-hidden border-2 border-[#d4af37]/70 shadow-lg">
+                    <div className="relative w-24 rounded-lg overflow-hidden border border-[#c89b3c]/70">
                       <img
                         src={MB_CARD_ASSETS.DEV_BACK}
                         alt="Dorso El ataque de los Bárbaros"
                         className="w-full h-auto block"
                         draggable={false}
                       />
-                      <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/85 text-amber-300 font-mono text-[10px] font-black border border-amber-400/50">
+                      <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/85 text-amber-300 font-mono text-[10px] font-bold border border-[#c89b3c]/50">
                         {mb.scenarioDevDeck.length}
                       </span>
                     </div>
-                    <span className="text-[10px] font-bold text-stone-400">Mazo oficial</span>
+                    <span className="text-[10px] font-semibold text-stone-400">Mazo oficial</span>
                   </div>
 
                   {/* Galería oficial de las 4 cartas del escenario (y cartas jugadas/en mano del jugador) */}
@@ -1104,19 +1101,19 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                       return (
                         <div
                           key={cardInfo.type}
-                          className="rounded-xl bg-[#140e0a] border border-stone-700/80 p-1.5 flex flex-col items-center gap-1 shadow"
+                          className="rounded-lg bg-[#140e0a] border border-[#33261b] p-1.5 flex flex-col items-center gap-1"
                         >
                           <img
                             src={getBarbariansDevCardImage(cardInfo.type)}
                             alt={cardInfo.label}
-                            className="w-full rounded-lg object-cover shadow"
+                            className="w-full rounded-md object-cover"
                             draggable={false}
                           />
-                          <div className="text-[10px] font-bold text-amber-200 text-center leading-tight">
+                          <div className="text-[10px] font-semibold text-amber-200 text-center leading-tight">
                             {cardInfo.label}
                           </div>
                           {(heldCount > 0 || playedCount > 0) && (
-                            <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-mono font-bold">
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#261c14] text-amber-300 font-mono font-semibold">
                               {heldCount > 0 ? `En mano: ${heldCount}` : `Jugadas: ${playedCount}`}
                             </span>
                           )}
@@ -1128,8 +1125,8 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
 
                 {/* Reubicación de bárbaro costero (Traición) */}
                 {mb.coastalHexIds.some((hid) => (mb.hexBarbarians[hid] || 0) > 0) && (
-                  <div className="pt-3 border-t border-white/10 space-y-2">
-                    <div className="text-[11px] font-bold text-amber-200">
+                  <div className="pt-3 border-t border-[#33261b] space-y-2">
+                    <div className="text-[11px] font-semibold text-amber-200">
                       Reubicar bárbaro costero (Traición)
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -1143,9 +1140,9 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                               key={`from-${hid}`}
                               type="button"
                               onClick={() => setTreasonFromHex(hid)}
-                              className={`px-2 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${active
+                              className={`px-2 py-1 rounded-md border text-[11px] font-semibold transition-colors cursor-pointer ${active
                                 ? 'bg-[#c89b3c] border-[#f1d98c] text-stone-950'
-                                : 'bg-[#140e0a] border-stone-700 text-stone-300'
+                                : 'bg-[#140e0a] border-[#3a2c20] text-stone-300'
                                 }`}
                             >
                               Origen {h?.numberToken ?? hid} ({mb.hexBarbarians[hid]} bárb.)
@@ -1164,9 +1161,9 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                                 key={`to-${hid}`}
                                 type="button"
                                 onClick={() => setTreasonToHex(hid)}
-                                className={`px-2 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${active
+                                className={`px-2 py-1 rounded-md border text-[11px] font-semibold transition-colors cursor-pointer ${active
                                   ? 'bg-emerald-600 border-emerald-300 text-white'
-                                  : 'bg-[#140e0a] border-stone-700 text-stone-300'
+                                  : 'bg-[#140e0a] border-[#3a2c20] text-stone-300'
                                   }`}
                               >
                                 → Destino {h?.numberToken ?? hid}
@@ -1186,7 +1183,7 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                             setTreasonFromHex('');
                             setTreasonToHex('');
                           }}
-                          className="px-3 py-1 rounded-md bg-[#9e2b25] hover:bg-[#b5352e] disabled:opacity-40 text-white text-xs font-bold cursor-pointer"
+                          className="px-3 py-1 rounded-md bg-[#9e2b25] hover:bg-[#b5352e] disabled:opacity-40 text-white text-xs font-bold transition-colors cursor-pointer"
                         >
                           Mover bárbaro
                         </button>
@@ -1199,39 +1196,39 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
 
             {/* 5c. Variante Oficial: EVENTOS EN CATÁN (CARTAS ILUSTRADAS) */}
             {mb.variants.catanEventsDeck && (
-              <div className="p-4 rounded-2xl bg-[#1f1610] border border-[#d4af37]/40 space-y-3">
+              <div className="p-4 rounded-xl bg-[#1c140e] border border-[#3a2c20] space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                  <span className="text-xs font-black uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-amber-400" />
-                    <span>Eventos en Catán (Mazo Oficial · {mb.eventDeck.length} cartas restantes)</span>
+                  <span className="text-xs font-bold text-amber-200 flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-[#c89b3c]" />
+                    <span>Eventos en Catán ({mb.eventDeck.length} cartas restantes)</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowEventRulesCard((v) => !v)}
-                    className="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-[11px] font-bold text-amber-200 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-[#261c14] hover:bg-[#33261b] border border-[#3a2c20] text-[11px] font-semibold text-amber-200 transition-colors cursor-pointer"
                   >
-                    {showEventRulesCard ? 'Ocultar Resumen' : 'Ver Carta de Reglas'}
+                    {showEventRulesCard ? 'Ocultar resumen' : 'Ver carta de reglas'}
                   </button>
                 </div>
 
                 <div className="flex flex-wrap items-start gap-4">
                   {/* Carta activa del turno actual */}
                   {mb.currentEventCard ? (
-                    <div className="flex items-start gap-3 bg-[#140e0a] p-2.5 rounded-2xl border border-amber-500/40 flex-1 min-w-[260px]">
+                    <div className="flex items-start gap-3 bg-[#140e0a] p-2.5 rounded-xl border border-[#c89b3c]/40 flex-1 min-w-[260px]">
                       <img
                         src={getCatanEventCardImage(mb.currentEventCard)}
                         alt={mb.currentEventCard.title}
-                        className="w-28 sm:w-32 rounded-xl border border-amber-400/60 shadow-xl shrink-0"
+                        className="w-28 sm:w-32 rounded-lg border border-[#c89b3c]/60 shrink-0"
                         draggable={false}
                       />
                       <div className="space-y-1.5">
-                        <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px] font-black">
+                        <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#261c14] border border-[#c89b3c]/45 text-amber-200 text-[10px] font-semibold">
                           <span>Tirada equivalente: {mb.currentEventCard.numberToken}</span>
                           <span>
                             ({mb.currentEventCard.dicePair[0]} + {mb.currentEventCard.dicePair[1]})
                           </span>
                         </div>
-                        <div className="text-sm font-black text-amber-100">
+                        <div className="text-sm font-bold text-amber-100">
                           {mb.currentEventCard.title}
                         </div>
                         <p className="text-xs text-stone-300 leading-snug">
@@ -1240,15 +1237,15 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                       </div>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-3 bg-[#140e0a] p-3 rounded-2xl border border-stone-800 flex-1 min-w-[240px]">
+                    <div className="flex items-center gap-3 bg-[#140e0a] p-3 rounded-xl border border-[#2a2017] flex-1 min-w-[240px]">
                       <img
                         src={MB_CARD_ASSETS.EVENT_BACK}
                         alt="Eventos en Catán"
-                        className="w-20 rounded-xl border border-amber-500/40 shadow"
+                        className="w-20 rounded-lg border border-[#c89b3c]/40"
                         draggable={false}
                       />
                       <p className="text-xs text-stone-300">
-                        Al pulsar «Lanzar Dados» en cada turno se robará automáticamente la siguiente carta del mazo oficial de <strong>Eventos en Catán</strong>.
+                        Al pulsar «Lanzar dados» en cada turno se robará la siguiente carta del mazo de <strong>Eventos en Catán</strong>.
                       </p>
                     </div>
                   )}
@@ -1256,25 +1253,25 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                   {/* Dorso del mazo restante + opcional resumen de reglas */}
                   <div className="flex items-start gap-3 shrink-0">
                     <div className="flex flex-col items-center gap-1">
-                      <div className="relative w-20 rounded-xl overflow-hidden border border-[#d4af37]/60 shadow-lg">
+                      <div className="relative w-20 rounded-lg overflow-hidden border border-[#c89b3c]/60">
                         <img
                           src={MB_CARD_ASSETS.EVENT_BACK}
                           alt="Mazo Eventos en Catán"
                           className="w-full h-auto block"
                           draggable={false}
                         />
-                        <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/85 text-amber-300 font-mono text-[10px] font-black">
+                        <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/85 text-amber-300 font-mono text-[10px] font-bold">
                           {mb.eventDeck.length}
                         </span>
                       </div>
-                      <span className="text-[10px] text-stone-400 font-bold">Mazo</span>
+                      <span className="text-[10px] text-stone-400 font-semibold">Mazo</span>
                     </div>
 
                     {showEventRulesCard && (
                       <img
                         src={MB_CARD_ASSETS.EVENT_RULES}
-                        alt="Eventos en Catán: Resumen de reglas"
-                        className="w-36 rounded-xl border border-amber-400/50 shadow-xl"
+                        alt="Eventos en Catán: resumen de reglas"
+                        className="w-36 rounded-lg border border-[#c89b3c]/50"
                         draggable={false}
                       />
                     )}
@@ -1287,20 +1284,20 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
             {(mb.variants.harborMaster || mb.variants.catanForTwo) && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {mb.variants.harborMaster && (
-                  <div className="p-4 rounded-2xl bg-[#1f1610] border border-sky-500/40 flex items-start gap-3">
+                  <div className="p-4 rounded-xl bg-[#1c140e] border border-sky-500/40 flex items-start gap-3">
                     <img
                       src={MB_CARD_ASSETS.HARBOR_MASTER}
                       alt="Capitán del puerto (2 PV)"
-                      className="w-24 rounded-xl border border-amber-400/70 shadow-xl shrink-0"
+                      className="w-24 rounded-lg border border-[#c89b3c]/70 shrink-0"
                       draggable={false}
                     />
                     <div className="space-y-1.5 flex-1">
-                      <div className="text-xs font-black uppercase tracking-wider text-sky-300">
-                        Capitán del Puerto (+2 PV)
+                      <div className="text-xs font-bold text-sky-300">
+                        Capitán del puerto (+2 PV)
                       </div>
                       <p className="text-[11px] text-stone-300">
                         {mb.harborMasterPlayerId
-                          ? `Poseedor actual: ${s.players.find((p) => p.id === mb.harborMasterPlayerId)?.name || '—'
+                          ? `Poseedor actual: ${s.players.find((p) => p.id === mb.harborMasterPlayerId)?.name || 'Ninguno'
                           }`
                           : 'Nadie ha alcanzado aún los 3 puntos de puerto (1 por poblado costero en puerto, 2 por ciudad).'}
                       </p>
@@ -1308,9 +1305,9 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                         {s.players.map((pl) => (
                           <span
                             key={pl.id}
-                            className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border ${mb.harborMasterPlayerId === pl.id
-                              ? 'bg-sky-900/60 border-sky-400 text-sky-100'
-                              : 'bg-[#140e0a] border-stone-800 text-stone-300'
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border ${mb.harborMasterPlayerId === pl.id
+                              ? 'bg-[#142838] border-sky-400 text-sky-100'
+                              : 'bg-[#140e0a] border-[#2a2017] text-stone-300'
                               }`}
                           >
                             {pl.name}: {pl.barbarians?.harborPoints || 0} pts
@@ -1322,26 +1319,26 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                 )}
 
                 {mb.variants.catanForTwo && (
-                  <div className="p-4 rounded-2xl bg-[#1f1610] border border-amber-500/40 flex items-start gap-3">
+                  <div className="p-4 rounded-xl bg-[#1c140e] border border-[#c89b3c]/40 flex items-start gap-3">
                     <img
                       src={MB_TOKEN_ASSETS.TRADE_TOKEN}
-                      alt="Ficha de Comercio (Catán para Dos)"
-                      className="w-16 h-16 rounded-full object-cover border-2 border-amber-400/70 shadow-xl shrink-0"
+                      alt="Ficha de comercio (Catán para dos)"
+                      className="w-16 h-16 rounded-full object-cover border border-[#c89b3c]/70 shrink-0"
                       draggable={false}
                     />
                     <div className="space-y-1.5 flex-1">
-                      <div className="text-xs font-black uppercase tracking-wider text-amber-300">
-                        Catán para Dos · Tus Fichas de Comercio: {pb.tradeTokens}
+                      <div className="text-xs font-bold text-amber-200">
+                        Catán para dos · Fichas de comercio: {pb.tradeTokens}
                       </div>
                       <p className="text-[11px] text-stone-300">
-                        Gasta 1 ficha (o 2 si vas empatado/por delante) para intercambiar a ciegas con tu rival o retirar al Ladrón al desierto.
+                        Gasta 1 ficha (o 2 si vas empatado o por delante) para intercambiar a ciegas con tu rival o retirar al ladrón al desierto.
                       </p>
                       <div className="flex flex-wrap gap-2 pt-1">
                         <button
                           type="button"
                           disabled={!isMyMainTurn || pb.tradeTokens < 1 || !s.board.robberHexId}
                           onClick={() => dispatchAction({ type: 'MB_TRADE_TOKEN_DISMISS_ROBBER' })}
-                          className="px-3 py-1.5 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4c] disabled:bg-stone-800 disabled:text-stone-500 text-stone-950 font-bold text-xs cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4c] disabled:bg-stone-800 disabled:text-stone-500 text-stone-950 font-bold text-xs transition-colors cursor-pointer"
                         >
                           Retirar ladrón
                         </button>
@@ -1357,9 +1354,9 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                                     type="button"
                                     disabled={(me.resources[res] || 0) < 1}
                                     onClick={() => setSwapResource(res)}
-                                    className={`p-1 rounded-md border cursor-pointer disabled:opacity-30 ${swapResource === res
+                                    className={`p-1 rounded-md border transition-colors cursor-pointer disabled:opacity-30 ${swapResource === res
                                       ? 'border-[#c89b3c] bg-[#2a1f16]'
-                                      : 'border-stone-800 bg-[#140e0a]'
+                                      : 'border-[#2a2017] bg-[#140e0a]'
                                       }`}
                                     title={`Ofrecer ${RESOURCE_META[res].name}`}
                                   >
@@ -1381,7 +1378,7 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                                     },
                                   });
                                 }}
-                                className="px-3 py-1.5 rounded-lg bg-[#245c7a] hover:bg-[#2d6f94] disabled:bg-stone-800 disabled:text-stone-500 text-white font-bold text-xs cursor-pointer"
+                                className="px-3 py-1.5 rounded-lg bg-[#245c7a] hover:bg-[#2d6f94] disabled:bg-stone-800 disabled:text-stone-500 text-white font-semibold text-xs transition-colors cursor-pointer"
                               >
                                 Intercambio forzado (1 carta)
                               </button>
@@ -1395,9 +1392,9 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
                             !me.devCards.some((c) => c.type === 'KNIGHT' && !c.played)
                           }
                           onClick={() => dispatchAction({ type: 'MB_DISCARD_KNIGHT_FOR_TOKENS' })}
-                          className="px-3 py-1.5 rounded-lg bg-[#231912] hover:bg-[#312317] border border-[#c89b3c]/40 disabled:opacity-40 text-amber-100 font-bold text-xs cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-[#231912] hover:bg-[#312317] border border-[#c89b3c]/40 disabled:opacity-40 text-amber-100 font-semibold text-xs transition-colors cursor-pointer"
                         >
-                          Descartar Caballero (+2 fichas)
+                          Descartar caballero (+2 fichas)
                         </button>
                       </div>
                     </div>
@@ -1407,9 +1404,9 @@ export const BarbariansPanel: React.FC<BarbariansPanelProps> = ({
             )}
 
             {/* 6. Variantes activas y Reglas del escenario */}
-            <div className="p-4 rounded-2xl bg-[#140e0a] border border-stone-800 space-y-2">
-              <div className="text-xs font-black uppercase tracking-wider text-amber-300">
-                📜 Reglas Oficiales de este Escenario
+            <div className="p-4 rounded-xl bg-[#140e0a] border border-[#2a2017] space-y-2">
+              <div className="text-xs font-bold text-amber-200">
+                Reglas del escenario
               </div>
               <ul className="space-y-1 text-xs text-stone-300 list-disc pl-4">
                 {scenarioSpec.rulesSummary.map((rule, idx) => (

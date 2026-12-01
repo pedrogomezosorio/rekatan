@@ -271,8 +271,8 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
         enqueueCentralAlert({
           id: `ALERT_KNIGHT_${ev.nonce}`,
           kind: 'KNIGHT_PLAYED',
-          title: 'Carta de Caballero en Juego',
-          subtitle: `${actorName} ha desplegado un Caballero y toma el control del Ladrón.`,
+          title: 'Caballero en juego',
+          subtitle: `${actorName} ha jugado un caballero y mueve al ladrón.`,
           actorName,
           cardImage: DEV_CARD_IMAGE_PATHS.KNIGHT,
         });
@@ -282,10 +282,10 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
         enqueueCentralAlert({
           id: `ALERT_MONOPOLY_${ev.nonce}`,
           kind: 'MONOPOLY_PLAYED',
-          title: 'Monopolio en Juego',
-          subtitle: `${actorName} ha usado Monopolio con ${resName} (${stolenCount} carta${
+          title: 'Monopolio',
+          subtitle: `${actorName} ha reclamado ${resName} (${stolenCount} carta${
             stolenCount === 1 ? '' : 's'
-          } confiscada${stolenCount === 1 ? '' : 's'}).`,
+          }).`,
           actorName,
           cardImage: DEV_CARD_IMAGE_PATHS.MONOPOLY,
           resources: [ev.monopolyResource],
@@ -299,8 +299,8 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
         enqueueCentralAlert({
           id: `ALERT_PLENTY_${ev.nonce}`,
           kind: 'YEAR_OF_PLENTY_PLAYED',
-          title: 'Progreso: Año de la Abundancia',
-          subtitle: `${actorName} usó Progreso y tomó ${RESOURCE_META[r1].name} y ${RESOURCE_META[r2].name}.`,
+          title: 'Año de la abundancia',
+          subtitle: `${actorName} ha tomado ${RESOURCE_META[r1].name} y ${RESOURCE_META[r2].name}.`,
           actorName,
           cardImage: DEV_CARD_IMAGE_PATHS.YEAR_OF_PLENTY,
           resources: [r1, r2],
@@ -309,8 +309,8 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
         enqueueCentralAlert({
           id: `ALERT_ROADS_${ev.nonce}`,
           kind: 'ROAD_BUILDING_PLAYED',
-          title: 'Progreso: Construcción de Carreteras',
-          subtitle: `${actorName} usó Progreso de Carreteras para colocar hasta 2 carreteras gratis.`,
+          title: 'Construcción de carreteras',
+          subtitle: `${actorName} puede colocar hasta 2 carreteras gratis.`,
           actorName,
           cardImage: DEV_CARD_IMAGE_PATHS.ROAD_BUILDING,
         });
@@ -355,10 +355,10 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
       enqueueCentralAlert({
         id: `ALERT_ROBBER_${ev.nonce}`,
         kind: 'ROBBER_ON_MY_HEX',
-        title: 'El Ladrón Bloquea tu Terreno',
+        title: 'El ladrón bloquea tu terreno',
         subtitle: mover
-          ? `${mover.name} ha colocado el Ladrón sobre tu hexágono de ${terrainLabel}.`
-          : `Tu hexágono de ${terrainLabel} ha sido bloqueado por el Ladrón.`,
+          ? `${mover.name} ha colocado el ladrón sobre tu hexágono de ${terrainLabel}.`
+          : `Tu hexágono de ${terrainLabel} ha sido bloqueado por el ladrón.`,
         actorName: mover?.name,
       });
     }
@@ -673,25 +673,21 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
             <div
               className={`relative flex flex-col items-center justify-center ${
                 isMobile
-                  ? 'px-5 py-3.5 rounded-2xl border-2 max-w-[82vw] opacity-100'
-                  : 'px-10 sm:px-14 py-7 rounded-3xl border-4 backdrop-blur-xl'
-              } shadow-[0_25px_80px_rgba(0,0,0,0.95)] ${
+                  ? 'px-5 py-3.5 rounded-2xl border max-w-[82vw] opacity-100'
+                  : 'px-10 sm:px-14 py-7 rounded-2xl border-2'
+              } shadow-2xl ${
                 activeDiceStage.isSeven
-                  ? isMobile
-                    ? 'bg-[#260707] border-red-500'
-                    : 'bg-[#2b0808]/92 border-red-500'
-                  : isMobile
-                  ? 'bg-[#160f0a] border-[#d4af37]'
-                  : 'bg-[#1a110a]/94 border-[#d4af37]'
+                  ? 'bg-[#260707] border-red-500'
+                  : 'bg-[#160f0a] border-[#c89b3c]'
               }`}
             >
               {!isMobile && (
-                <span className="text-xs sm:text-sm font-black uppercase tracking-[0.32em] text-amber-300/90 mb-3">
+                <span className="text-xs font-semibold tracking-wider text-amber-200/90 mb-3">
                   {activeDiceStage.stage === 'SPINNING'
-                    ? 'Lanzando Dados...'
+                    ? 'Lanzando dados…'
                     : activeDiceStage.isSeven
-                    ? 'Activación del Ladrón'
-                    : 'Resultado de los Dados'}
+                    ? 'Activación del ladrón'
+                    : 'Resultado de los dados'}
                 </span>
               )}
 
@@ -701,21 +697,21 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
                   <div className="flex items-center gap-4 sm:gap-6">
                     <div className="flex items-center gap-3 sm:gap-4">
                       <DieFace value={activeDiceStage.displayDice[0]} isRolling={true} isRedDie={Boolean(activeDiceStage.displayEventDie || activeDiceStage.finalEventDie)} />
-                      <span className="text-2xl sm:text-3xl font-black text-amber-400 animate-pulse">+</span>
+                      <span className="text-2xl sm:text-3xl font-bold text-[#e5c26b]">+</span>
                       <DieFace value={activeDiceStage.displayDice[1]} isRolling={true} />
                     </div>
                     {Boolean(activeDiceStage.displayEventDie || activeDiceStage.finalEventDie) && (
                       <>
-                        <div className="h-10 w-0.5 bg-amber-500/30" />
+                        <div className="h-10 w-0.5 bg-[#c89b3c]/30" />
                         <EventDieFace event={activeDiceStage.displayEventDie || 'BARBARIAN'} isRolling={true} />
                       </>
                     )}
                   </div>
                   {!isMobile && (
-                    <div className="mt-6 text-xs sm:text-sm font-bold text-amber-200/90 animate-pulse">
+                    <div className="mt-6 text-xs sm:text-sm font-medium text-amber-200/90">
                       {Boolean(activeDiceStage.displayEventDie || activeDiceStage.finalEventDie)
-                        ? 'Rodando los 3 dados sobre la mesa...'
-                        : 'Rodando los dados sobre la mesa...'}
+                        ? 'Rodando los 3 dados…'
+                        : 'Rodando los dados…'}
                     </div>
                   )}
                 </div>
@@ -723,16 +719,16 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
                 <>
                   {/* Large Numeric Result in Absolute Center */}
                   <motion.div
-                    initial={{ scale: 0.35, opacity: 0 }}
-                    animate={{ scale: [0.35, 1.15, 1], opacity: 1 }}
-                    transition={{ duration: 0.6, ease: 'easeOut' }}
+                    initial={{ scale: 0.6, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.28, ease: 'easeOut' }}
                     className={`${
                       isMobile ? 'text-5xl' : 'text-7xl sm:text-8xl'
-                    } font-black font-serif leading-none tracking-tight drop-shadow-[0_12px_32px_rgba(0,0,0,0.98)] ${
+                    } font-bold font-serif leading-none tracking-tight tabular-nums ${
                       activeDiceStage.isSeven
                         ? 'text-red-400'
                         : activeDiceStage.totalSum === 6 || activeDiceStage.totalSum === 8
-                        ? 'text-amber-300'
+                        ? 'text-[#e5c26b]'
                         : 'text-amber-100'
                     }`}
                   >
@@ -743,15 +739,15 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
                   <div className={`flex items-center gap-3 sm:gap-6 ${isMobile ? 'mt-1.5 scale-[0.74] origin-center -my-1.5' : 'mt-4'}`}>
                     <div className="flex items-center gap-3 sm:gap-4">
                       <DieFace value={activeDiceStage.finalDice[0]} isRolling={false} isRedDie={Boolean(activeDiceStage.finalEventDie)} />
-                      <span className="text-2xl font-black text-amber-400/80">+</span>
+                      <span className="text-2xl font-bold text-[#c89b3c]">+</span>
                       <DieFace value={activeDiceStage.finalDice[1]} isRolling={false} />
                     </div>
                     {activeDiceStage.finalEventDie && (
                       <>
-                        <div className="h-10 w-0.5 bg-amber-500/30" />
+                        <div className="h-10 w-0.5 bg-[#c89b3c]/30" />
                         <div className="flex flex-col items-center gap-1">
                           <EventDieFace event={activeDiceStage.finalEventDie} isRolling={false} />
-                          <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">
+                          <span className="text-[10px] font-semibold text-amber-200">
                             {activeDiceStage.finalEventDie === 'BARBARIAN' ? 'Bárbaros' : BRANCH_META[activeDiceStage.finalEventDie].name}
                           </span>
                         </div>
@@ -762,26 +758,26 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
                   {(!isMobile || activeDiceStage.isSeven || activeDiceStage.finalEventDie) && (
                     <div
                       className={`${
-                        isMobile ? 'mt-2 text-[10px] px-3 py-0.5' : 'mt-5 text-xs sm:text-sm px-5 py-1.5'
-                      } font-extrabold uppercase tracking-wider rounded-full ${
+                        isMobile ? 'mt-2 text-[10px] px-3 py-0.5' : 'mt-5 text-xs sm:text-sm px-4 py-1.5'
+                      } font-semibold rounded-full ${
                         activeDiceStage.isSeven
-                          ? 'bg-red-700/90 text-red-50 border border-red-400/50'
-                          : 'bg-amber-500/20 text-amber-200 border border-amber-400/40'
+                          ? 'bg-red-800 text-red-50 border border-red-400/50'
+                          : 'bg-[#2a1f14] text-amber-200 border border-[#c89b3c]/40'
                       }`}
                     >
                       {activeDiceStage.isSeven
                         ? isMobile
-                          ? '¡Ladrón!'
-                          : 'Salió un 7 — El Ladrón entra en acción'
+                          ? 'Ladrón'
+                          : 'Salió un 7. El ladrón entra en acción.'
                         : activeDiceStage.finalEventDie === 'BARBARIAN'
                         ? isMobile
                           ? 'Bárbaros'
-                          : 'Avance bárbaro hacia las costas de Catán'
+                          : 'Los bárbaros avanzan hacia Catán.'
                         : activeDiceStage.finalEventDie
                         ? isMobile
                           ? BRANCH_META[activeDiceStage.finalEventDie].name
-                          : `Acontecimiento: Ciudad de ${BRANCH_META[activeDiceStage.finalEventDie].name}`
-                        : 'Recolección de recursos...'}
+                          : `Ciudad de ${BRANCH_META[activeDiceStage.finalEventDie].name}`
+                        : 'Recolección de recursos'}
                     </div>
                   )}
                 </>
@@ -796,11 +792,11 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
         {isMobile && mobileGainToast && (
           <motion.div
             key={mobileGainToast.id}
-            initial={{ opacity: 0, y: -8, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.94 }}
-            transition={{ duration: 0.2 }}
-            className="fixed left-1/2 -translate-x-1/2 z-30 pointer-events-none flex items-center gap-1.5 px-2.5 h-7 rounded-full bg-[#160f0a]/92 border border-[#d4af37]/50 shadow-lg"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
+            className="fixed left-1/2 -translate-x-1/2 z-30 pointer-events-none flex items-center gap-1.5 px-2.5 h-7 rounded-full bg-[#160f0a] border border-[#c89b3c]/50 shadow-lg"
             style={{
               top: 'max(7px, env(safe-area-inset-top))',
               maxWidth: 'calc(100vw - 210px)',
@@ -815,7 +811,7 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
                 {entry.items.slice(0, 4).map((it) => (
                   <span
                     key={it.resource}
-                    className="inline-flex items-center gap-0.5 text-[10px] font-black text-amber-100 tabular-nums"
+                    className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-100 tabular-nums"
                   >
                     <span>+{it.amount}</span>
                     <ResourceIcon resource={it.resource} size={12} />
@@ -858,98 +854,77 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
           const branch = centralAlert.branch;
           const theme = isRed
             ? {
-                backdrop:
-                  'bg-[radial-gradient(circle_at_center,rgba(127,29,29,0.62)_0%,rgba(28,5,5,0.86)_100%)]',
-                cardBox:
-                  'bg-gradient-to-b from-[#330a0a]/98 via-[#1f0606]/98 to-[#0e0202]/98 border-red-500 shadow-[0_0_100px_rgba(220,38,38,0.9)]',
-                imgBorder: 'border-amber-400/80',
-                iconBox: 'bg-red-950 border-red-400 text-red-200',
-                kicker: 'text-red-300/90',
+                cardBox: 'bg-[#210a0a] border-red-500/70',
+                imgBorder: 'border-[#c89b3c]/70',
+                iconColor: 'text-red-300',
                 title: 'text-red-50',
-                subtitle: 'text-red-200/95',
-                pill: 'bg-black/65 border-amber-400/70 text-amber-100',
-                btn: 'bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white border border-red-400/60 shadow-red-950/80',
+                subtitle: 'text-red-100/90',
+                pill: 'bg-[#140707] border-[#c89b3c]/50 text-amber-100',
+                btn: 'bg-red-700 hover:bg-red-600 text-white',
               }
             : branch === 'SCIENCE'
             ? {
-                backdrop:
-                  'bg-[radial-gradient(circle_at_center,rgba(22,163,74,0.48)_0%,rgba(5,28,14,0.86)_100%)]',
-                cardBox:
-                  'bg-gradient-to-b from-[#0b3b21]/98 via-[#072615]/98 to-[#03130a]/98 border-emerald-400 shadow-[0_0_95px_rgba(16,185,129,0.82)]',
-                imgBorder: 'border-emerald-300/90',
-                iconBox: 'bg-emerald-950 border-emerald-400 text-emerald-200',
-                kicker: 'text-emerald-300/95',
+                cardBox: 'bg-[#0b2617] border-emerald-500/70',
+                imgBorder: 'border-emerald-400/70',
+                iconColor: 'text-emerald-300',
                 title: 'text-emerald-50',
-                subtitle: 'text-emerald-100/95',
-                pill: 'bg-emerald-950/85 border-emerald-300/80 text-emerald-100',
-                btn: 'bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-stone-950 border border-emerald-300/80 shadow-emerald-950/80',
+                subtitle: 'text-emerald-100/90',
+                pill: 'bg-[#071a10] border-emerald-400/50 text-emerald-100',
+                btn: 'bg-emerald-600 hover:bg-emerald-500 text-stone-950',
               }
             : branch === 'TRADE'
             ? {
-                backdrop:
-                  'bg-[radial-gradient(circle_at_center,rgba(234,179,8,0.48)_0%,rgba(36,24,4,0.86)_100%)]',
-                cardBox:
-                  'bg-gradient-to-b from-[#422d08]/98 via-[#291b04]/98 to-[#140d02]/98 border-amber-400 shadow-[0_0_95px_rgba(245,158,11,0.85)]',
-                imgBorder: 'border-amber-200/90',
-                iconBox: 'bg-amber-950 border-amber-400 text-amber-200',
-                kicker: 'text-amber-300/95',
+                cardBox: 'bg-[#261b0b] border-[#c89b3c]',
+                imgBorder: 'border-[#e5c26b]/70',
+                iconColor: 'text-[#e5c26b]',
                 title: 'text-amber-50',
-                subtitle: 'text-amber-100/95',
-                pill: 'bg-amber-950/85 border-amber-300/80 text-amber-100',
-                btn: 'bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-stone-950 border border-amber-200/80 shadow-amber-950/80',
+                subtitle: 'text-amber-100/90',
+                pill: 'bg-[#181107] border-[#c89b3c]/50 text-amber-100',
+                btn: 'bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08]',
               }
             : {
-                backdrop:
-                  'bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.45)_0%,rgba(10,24,48,0.86)_100%)]',
-                cardBox:
-                  'bg-gradient-to-b from-[#13325c]/98 via-[#0b1f3b]/98 to-[#061121]/98 border-sky-400 shadow-[0_0_95px_rgba(56,189,248,0.8)]',
-                imgBorder: 'border-sky-200/90',
-                iconBox: 'bg-sky-900/90 border-sky-300 text-sky-200',
-                kicker: 'text-sky-300/95',
+                cardBox: 'bg-[#0d1f36] border-sky-400/70',
+                imgBorder: 'border-sky-300/70',
+                iconColor: 'text-sky-300',
                 title: 'text-sky-50',
-                subtitle: 'text-sky-100/95',
-                pill: 'bg-sky-950/85 border-sky-300/80 text-sky-100',
-                btn: 'bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white border border-sky-300/60 shadow-sky-950/80',
+                subtitle: 'text-sky-100/90',
+                pill: 'bg-[#081524] border-sky-400/50 text-sky-100',
+                btn: 'bg-sky-600 hover:bg-sky-500 text-white',
               };
 
           return (
             <motion.div
               key={centralAlert.id}
               initial={{ opacity: 0 }}
-              animate={{
-                opacity: 1,
-                x: lowEndPcMode ? 0 : [0, -12, 12, -8, 8, -4, 4, 0],
-                y: lowEndPcMode ? 0 : [0, 6, -6, 4, -4, 2, -2, 0],
-              }}
+              animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.55 }}
-              className={`fixed inset-0 z-50 flex items-center justify-center backdrop-blur-[2px] cursor-pointer pointer-events-auto ${theme.backdrop}`}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 cursor-pointer pointer-events-auto"
               onClick={() => setCentralAlertQueue((prev) => prev.slice(1))}
             >
               <motion.div
-                initial={{ scale: 0.72, y: 24 }}
-                animate={{ scale: 1, y: 0 }}
-                exit={{ scale: 0.88, opacity: 0 }}
-                transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 6 }}
+                transition={{ duration: 0.16, ease: 'easeOut' }}
                 onClick={(e) => e.stopPropagation()}
-                className={`relative flex flex-col items-center text-center max-w-xl mx-4 px-8 sm:px-10 py-7 sm:py-8 rounded-3xl border-4 pointer-events-auto ${theme.cardBox}`}
+                className={`relative flex flex-col items-center text-center max-w-lg mx-4 px-7 sm:px-9 py-6 sm:py-7 rounded-2xl border shadow-2xl pointer-events-auto ${theme.cardBox}`}
               >
-                {/* Instant dismiss button with generous touch target */}
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     setCentralAlertQueue((prev) => prev.slice(1));
                   }}
-                  className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 p-2.5 sm:p-2 rounded-2xl bg-black/70 hover:bg-black/90 text-stone-200 hover:text-white transition cursor-pointer border border-white/20 shadow-xl active:scale-95 pointer-events-auto"
+                  className="absolute top-3 right-3 z-30 p-2 rounded-lg bg-black/50 hover:bg-black/70 text-stone-200 hover:text-white transition-colors duration-150 cursor-pointer border border-white/15 pointer-events-auto"
                   title="Cerrar aviso"
                   aria-label="Cerrar aviso"
                 >
-                  <X className="w-5 h-5 stroke-[2.5]" />
+                  <X className="w-4 h-4" />
                 </button>
                 {centralAlert.cardImage ? (
                   <div
-                    className={`w-24 h-36 rounded-xl overflow-hidden border-2 shadow-[0_12px_30px_rgba(0,0,0,0.9)] mb-4 ${theme.imgBorder}`}
+                    className={`w-24 h-36 rounded-xl overflow-hidden border shadow-lg mb-4 ${theme.imgBorder}`}
                   >
                     <img
                       src={centralAlert.cardImage}
@@ -958,9 +933,7 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
                     />
                   </div>
                 ) : (
-                  <div
-                    className={`w-16 h-16 rounded-2xl border-2 flex items-center justify-center mb-4 shadow-lg ${theme.iconBox}`}
-                  >
+                  <div className={`mb-3 ${theme.iconColor}`}>
                     {centralAlert.kind === 'KNIGHT_PLAYED' ? (
                       <Swords className="w-9 h-9" />
                     ) : (
@@ -969,36 +942,21 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
                   </div>
                 )}
 
-                <span
-                  className={`text-[11px] font-black uppercase tracking-[0.28em] mb-1 ${theme.kicker}`}
-                >
-                  {centralAlert.kind === 'ROBBER_ON_MY_HEX'
-                    ? 'Alerta Crítica de Partida'
-                    : centralAlert.kind === 'KNIGHT_PLAYED'
-                    ? 'Carta de Caballero en Juego'
-                    : branch
-                    ? `Carta de Progreso • ${BRANCH_META[branch].name}`
-                    : 'Carta de Progreso Jugada'}
-                </span>
-                <h2
-                  className={`text-2xl sm:text-4xl font-black font-serif tracking-wide drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)] ${theme.title}`}
-                >
+                <h2 className={`text-xl sm:text-3xl font-bold font-serif ${theme.title}`}>
                   {centralAlert.title}
                 </h2>
-                <p
-                  className={`text-sm sm:text-base font-semibold mt-2.5 max-w-md leading-relaxed ${theme.subtitle}`}
-                >
+                <p className={`text-sm font-medium mt-2 max-w-md leading-relaxed ${theme.subtitle}`}>
                   {centralAlert.subtitle}
                 </p>
 
                 {centralAlert.resources && centralAlert.resources.length > 0 && (
-                  <div className="mt-4 flex items-center justify-center gap-2.5 flex-wrap">
+                  <div className="mt-4 flex items-center justify-center gap-2 flex-wrap">
                     {centralAlert.resources.map((res, i) => (
                       <span
                         key={`${res}_${i}`}
-                        className={`px-3.5 py-1.5 rounded-2xl border-2 text-xs sm:text-sm font-black inline-flex items-center gap-2 shadow-lg ${theme.pill}`}
+                        className={`px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold inline-flex items-center gap-2 ${theme.pill}`}
                       >
-                        <ResourceIcon resource={res} size={20} />
+                        <ResourceIcon resource={res} size={18} />
                         <span>{RESOURCE_META[res].name}</span>
                       </span>
                     ))}
@@ -1011,7 +969,7 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
                     e.stopPropagation();
                     setCentralAlertQueue((prev) => prev.slice(1));
                   }}
-                  className={`mt-5 px-8 py-2.5 rounded-2xl font-black text-xs sm:text-sm uppercase tracking-wider transition cursor-pointer shadow-lg active:scale-95 pointer-events-auto ${theme.btn}`}
+                  className={`mt-5 px-7 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-colors duration-150 cursor-pointer pointer-events-auto ${theme.btn}`}
                 >
                   Entendido
                 </button>
@@ -1026,34 +984,33 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
         {activeDiscards.length > 0 && (
           <motion.div
             key={`discards-${lastSeenNonceRef.current}`}
-            initial={{ opacity: 0, y: 40, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -30, scale: 0.9 }}
-            className="absolute top-44 left-1/2 -translate-x-1/2 flex flex-col gap-2 bg-red-950/95 border-2 border-red-500/80 px-5 py-4 rounded-2xl shadow-2xl max-w-md w-full"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+            className="absolute top-44 left-1/2 -translate-x-1/2 flex flex-col gap-2 bg-[#210a0a] border border-red-500/65 px-5 py-4 rounded-xl shadow-xl max-w-md w-full"
           >
-            <div className="text-xs font-extrabold uppercase tracking-wider text-red-300 text-center">
+            <div className="text-xs font-semibold text-red-200 text-center">
               {activeDiscards[0]?.mode === 'RANDOM'
-                ? 'Descarte Aleatorio Automático (>7 cartas)'
-                : 'Cartas Descartadas al salir 7'}
+                ? 'Descarte automático (>7 cartas)'
+                : 'Cartas descartadas al salir 7'}
             </div>
             {activeDiscards.map((d) => (
               <div
                 key={d.id}
-                className="flex items-center justify-between bg-slate-900/80 px-3 py-2 rounded-xl border border-red-500/30"
+                className="flex items-center justify-between bg-[#140707] px-3 py-2 rounded-lg border border-red-500/25"
               >
-                <span className="text-xs font-bold text-slate-100">{d.playerName} perdió:</span>
+                <span className="text-xs font-semibold text-stone-100">{d.playerName}</span>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {(Object.entries(d.discarded) as Array<[ResourceType, number]>).map(
                     ([res, count]) =>
                       count > 0 && (
-                        <motion.span
+                        <span
                           key={res}
-                          initial={{ scale: 1.3, rotate: -8 }}
-                          animate={{ scale: 1, rotate: 0 }}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-red-900/70 text-red-100 text-xs font-bold border border-red-400/40"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#2e1417] text-red-100 text-xs font-semibold border border-red-400/35 tabular-nums"
                         >
                           -{count} <ResourceIcon resource={res} size={14} />
-                        </motion.span>
+                        </span>
                       )
                   )}
                 </div>
@@ -1068,21 +1025,22 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
         {activeSteal && (
           <motion.div
             key={activeSteal.id}
-            initial={{ opacity: 0, scale: 0.6, y: 30 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: -20 }}
-            className="absolute bottom-36 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-[#1c0909]/95 border-2 border-red-500/80 px-5 py-3 rounded-2xl shadow-2xl"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
+            className="absolute bottom-36 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-[#1c0909] border border-red-500/65 px-5 py-3 rounded-xl shadow-xl"
           >
-            <ShieldAlert className="w-6 h-6 text-red-400 shrink-0" />
+            <ShieldAlert className="w-5 h-5 text-red-400 shrink-0" />
             <div className="text-xs sm:text-sm">
-              <div className="font-bold text-red-100">
+              <div className="font-semibold text-red-100">
                 {gameState.players.find((p) => p.id === activeSteal.thiefId)?.name || 'Un jugador'} robó 1 carta a{' '}
                 {gameState.players.find((p) => p.id === activeSteal.victimId)?.name || 'otro jugador'}
               </div>
               {(currentPlayerId === activeSteal.thiefId ||
                 currentPlayerId === activeSteal.victimId) && activeSteal.resource && (
-                <div className="flex items-center gap-1.5 text-amber-300 font-semibold mt-0.5">
-                  <span>Recurso robado:</span>
+                <div className="flex items-center gap-1.5 text-[#e5c26b] font-medium mt-0.5">
+                  <span>Recurso robado</span>
                   <ResourceIcon resource={activeSteal.resource} size={15} />
                   <span>{RESOURCE_META[activeSteal.resource]?.name || activeSteal.resource}</span>
                 </div>
@@ -1179,7 +1137,7 @@ const ResourceDistributionFlightCard: React.FC<{
           times: [0, 0.22, 0.48, 0.9, 1],
           ease: 'easeInOut',
         }}
-        className="fixed -translate-x-1/2 -translate-y-1/2 flex items-center gap-3 p-2.5 pr-4 rounded-xl border-2 bg-[#16100b] shadow-2xl"
+        className="fixed -translate-x-1/2 -translate-y-1/2 flex items-center gap-3 p-2.5 pr-4 rounded-xl border bg-[#16100b] shadow-xl"
         style={{ borderColor: playerColor }}
       >
         <div className="relative w-12 aspect-[2/3] drop-shadow-md shrink-0">
@@ -1188,13 +1146,13 @@ const ResourceDistributionFlightCard: React.FC<{
             alt={meta.name}
             className="w-full h-full object-contain"
           />
-          <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-stone-950/90 text-amber-300 font-mono text-[10px] font-black border border-amber-400/50">
+          <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-stone-950/90 text-[#e5c26b] font-mono text-[10px] font-bold border border-[#c89b3c]/50">
             +{flight.amount}
           </span>
         </div>
 
         <div className="flex flex-col">
-          <div className="flex items-center gap-1.5 text-sm font-black text-amber-100">
+          <div className="flex items-center gap-1.5 text-sm font-bold text-amber-100 tabular-nums">
             <ResourceIcon resource={flight.resource} size={16} />
             <span>
               +{flight.amount} {meta.name}
@@ -1205,13 +1163,13 @@ const ResourceDistributionFlightCard: React.FC<{
               className="w-2.5 h-2.5 rounded-full border border-white/40 shrink-0"
               style={{ backgroundColor: playerColor }}
             />
-            <span className="text-xs font-extrabold text-amber-300">
-              Hacia {player?.name || 'Jugador'}
+            <span className="text-xs font-semibold text-[#e5c26b]">
+              Para {player?.name || 'Jugador'}
             </span>
           </div>
           {flight.totalSteps > 1 && (
-            <span className="text-[10px] font-bold text-stone-400 mt-0.5">
-              Envío {flight.stepNumber} de {flight.totalSteps}
+            <span className="text-[10px] font-medium text-stone-400 mt-0.5 tabular-nums">
+              {flight.stepNumber} de {flight.totalSteps}
             </span>
           )}
         </div>
@@ -1239,9 +1197,9 @@ const DieFace: React.FC<{ value: number; isRolling?: boolean; isRedDie?: boolean
       }
       className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl ${
         isRedDie
-          ? 'bg-gradient-to-br from-red-600 via-rose-700 to-red-900 border-4 border-amber-400 text-white'
-          : 'bg-gradient-to-br from-[#fffbeb] via-[#fef3c7] to-[#fde68a] border-4 border-[#b45309] text-stone-900'
-      } shadow-[0_8px_25px_rgba(0,0,0,0.85)] flex items-center justify-center text-3xl sm:text-4xl font-black font-serif select-none`}
+          ? 'bg-[#b91c1c] border-2 border-[#e5c26b] text-white'
+          : 'bg-[#fef3c7] border-2 border-[#b45309] text-stone-900'
+      } shadow-lg flex items-center justify-center text-3xl sm:text-4xl font-bold font-serif select-none`}
     >
       {value}
     </motion.div>
@@ -1272,8 +1230,8 @@ const EventDieFace: React.FC<{ event: EventDie; isRolling?: boolean }> = ({ even
           ? { duration: 0.28, repeat: Infinity, ease: 'linear' }
           : { duration: 0.5, type: 'spring', stiffness: 220, damping: 16 }
       }
-      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl ${meta.bg} border-4 ${meta.border} shadow-[0_8px_25px_rgba(0,0,0,0.85)] flex flex-col items-center justify-center p-2 select-none relative`}
-      title={`Dado de Acontecimientos: ${meta.name}`}
+      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl ${meta.bg} border-2 ${meta.border} shadow-lg flex flex-col items-center justify-center p-2 select-none relative`}
+      title={`Dado de acontecimientos: ${meta.name}`}
     >
       <img src={meta.img} alt={meta.name} className="w-10 h-10 sm:w-12 sm:h-12 object-contain" />
     </motion.div>
@@ -1285,7 +1243,7 @@ const DevCardPurchaseFlightCard: React.FC<{
   gameState: GameState;
 }> = ({ flight, gameState }) => {
   const buyer = gameState.players.find((p) => p.id === flight.buyerPlayerId);
-  const buyerColor = buyer ? PLAYER_COLORS[buyer.color]?.primary : '#fbbf24';
+  const buyerColor = buyer ? PLAYER_COLORS[buyer.color]?.primary : '#c89b3c';
 
   const midX = flight.startX + (flight.endX - flight.startX) * 0.45;
   const midY = Math.min(flight.startY, flight.endY) - 50;
@@ -1297,8 +1255,8 @@ const DevCardPurchaseFlightCard: React.FC<{
         initial={{ opacity: 0, scale: 0.6 }}
         animate={{ opacity: [0, 0.9, 0], scale: [0.7, 1.4, 1.6] }}
         transition={{ duration: 1.2, ease: 'easeOut' }}
-        style={{ left: flight.startX, top: flight.startY, borderColor: '#d4af37' }}
-        className="fixed -translate-x-1/2 -translate-y-1/2 w-20 h-28 rounded-xl border-4 pointer-events-none"
+        style={{ left: flight.startX, top: flight.startY, borderColor: '#c89b3c' }}
+        className="fixed -translate-x-1/2 -translate-y-1/2 w-20 h-28 rounded-xl border-2 pointer-events-none"
       />
 
       {/* Target Buyer Casillero Aura */}
@@ -1307,7 +1265,7 @@ const DevCardPurchaseFlightCard: React.FC<{
         animate={{ opacity: [0, 0.4, 0.95, 0], scale: [0.9, 1.02, 1.08, 1] }}
         transition={{ duration: 2.8, times: [0, 0.5, 0.88, 1], ease: 'easeInOut' }}
         style={{ left: flight.endX, top: flight.endY, borderColor: buyerColor }}
-        className={`fixed -translate-x-1/2 -translate-y-1/2 w-56 h-16 rounded-2xl border-2 pointer-events-none shadow-[0_0_25px_rgba(251,191,36,0.6)] ${
+        className={`fixed -translate-x-1/2 -translate-y-1/2 w-56 h-16 rounded-xl border-2 pointer-events-none ${
           gameState.players.length > 4 ? 'tablet-flight-glow' : 'tablet-flight-glow-detailed'
         }`}
       />
@@ -1333,17 +1291,17 @@ const DevCardPurchaseFlightCard: React.FC<{
           times: [0, 0.2, 0.5, 0.88, 1],
           ease: 'easeInOut',
         }}
-        className="fixed -translate-x-1/2 -translate-y-1/2 flex flex-col items-center p-2 rounded-2xl border-2 bg-[#120c08]/95 shadow-[0_20px_50px_rgba(0,0,0,0.95)]"
+        className="fixed -translate-x-1/2 -translate-y-1/2 flex flex-col items-center p-2 rounded-xl border bg-[#120c08] shadow-xl"
         style={{ borderColor: buyerColor }}
       >
-        <div className="w-16 h-24 rounded-xl overflow-hidden border border-amber-300/80 shadow-lg relative bg-stone-900">
+        <div className="w-16 h-24 rounded-lg overflow-hidden border border-[#c89b3c]/75 shadow relative bg-stone-900">
           <img
             src={flight.cardImage || CARD_BACK_PATHS.development}
-            alt={flight.cardLabel || "Carta de Desarrollo"}
+            alt={flight.cardLabel || 'Carta de desarrollo'}
             className="w-full h-full object-cover"
           />
         </div>
-        <span className="text-[10px] font-black text-amber-300 mt-1 uppercase tracking-wider text-center max-w-[140px] truncate">
+        <span className="text-[10px] font-semibold text-amber-200 mt-1 text-center max-w-[140px] truncate">
           {flight.cardLabel || `Para ${flight.buyerPlayerName}`}
         </span>
       </motion.div>
