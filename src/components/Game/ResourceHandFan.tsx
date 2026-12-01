@@ -127,7 +127,7 @@ export const ResourceHandFan: React.FC<ResourceHandFanProps> = ({
   return (
     <div
       ref={fanContainerRef}
-      className={`relative flex flex-col items-center justify-end select-none overflow-visible transition-all duration-300 ${
+      className={`relative flex flex-col items-center justify-end select-none overflow-visible ${
         isExpandedTouch ? 'z-40' : 'z-20'
       }`}
       onMouseEnter={() => setIsFanHovered(true)}
@@ -135,7 +135,7 @@ export const ResourceHandFan: React.FC<ResourceHandFanProps> = ({
         setIsFanHovered(false);
         setHoveredIndex(null);
       }}
-      onClick={(e) => {
+      onClick={() => {
         // Toggle touch expansion when tapping on the fan container
         if (!isExpandedTouch) {
           setIsExpandedTouch(true);
@@ -145,13 +145,14 @@ export const ResourceHandFan: React.FC<ResourceHandFanProps> = ({
       {/* Tablet-friendly Expanded Indicator Banner */}
       {isExpandedTouch && (
         <motion.div
-          initial={{ opacity: 0, y: 10, scale: 0.9 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 5 }}
-          className="absolute -top-10 px-3 py-1 rounded-full bg-black/85 backdrop-blur-md border border-[#d4af37]/60 text-amber-200 text-[11px] font-black shadow-2xl flex items-center gap-1.5 pointer-events-none"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 4 }}
+          transition={{ duration: 0.15, ease: 'easeOut' }}
+          className="absolute -top-10 px-3 py-1 rounded-full bg-[#160f0a] border border-[#c89b3c]/60 text-amber-200 text-[11px] font-semibold shadow-lg flex items-center gap-1.5 pointer-events-none"
         >
-          <span>Mazo Ampliado ({totalCards} cartas)</span>
-          <span className="text-[9px] text-stone-400 font-semibold">• Toca el mapa para cerrar</span>
+          <span>Mano ({totalCards} cartas)</span>
+          <span className="text-[10px] text-stone-400 font-normal">· Toca fuera para cerrar</span>
         </motion.div>
       )}
 
@@ -245,9 +246,9 @@ export const ResourceHandFan: React.FC<ResourceHandFanProps> = ({
                 }}
                 className={`absolute bottom-0.5 w-[68px] sm:w-[76px] aspect-[2/3] rounded-[9px] drop-shadow-[0_10px_12px_rgba(0,0,0,0.9)] cursor-pointer transition-shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200 ${
                   isCardHovered
-                    ? 'ring-2 ring-amber-300 shadow-[0_16px_34px_rgba(251,191,36,0.45)]'
+                    ? 'ring-2 ring-[#e5c26b] shadow-xl'
                     : isExpandedTouch
-                    ? 'ring-1.5 ring-amber-400/80 shadow-[0_14px_30px_rgba(0,0,0,0.95)]'
+                    ? 'ring-1 ring-[#c89b3c] shadow-lg'
                     : 'ring-1 ring-black/60'
                 }`}
               >
@@ -261,14 +262,14 @@ export const ResourceHandFan: React.FC<ResourceHandFanProps> = ({
 
                 {/* Stack Multiplier Badge (only if >15 cards in hand) */}
                 {card.stackCount > 1 && (
-                  <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded-md bg-stone-950/90 border border-amber-400 text-amber-300 font-mono text-[10px] font-black shadow-md">
+                  <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded-md bg-stone-950/90 border border-[#c89b3c] text-amber-200 font-mono text-[10px] font-bold">
                     x{card.stackCount}
                   </span>
                 )}
 
                 {/* Tooltip Badge on Hover or Touch Expansion (Resource Name + Active Port Ratio) */}
                 {(isCardHovered || isExpandedTouch) && (
-                  <div className="absolute inset-x-1 bottom-1 flex items-center justify-center gap-1 py-0.5 px-1 rounded bg-stone-950/90 border border-amber-400/60 text-[9px] font-black text-amber-200 shadow-lg">
+                  <div className="absolute inset-x-1 bottom-1 flex items-center justify-center gap-1 py-0.5 px-1 rounded bg-stone-950/90 border border-[#c89b3c]/60 text-[9px] font-semibold text-amber-200">
                     <span className="truncate">{meta.name}</span>
                     {portRatio < 4 && (
                       <span className="text-emerald-300 shrink-0">Puerto {portRatio}:1</span>

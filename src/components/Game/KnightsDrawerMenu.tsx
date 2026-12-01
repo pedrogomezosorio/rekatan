@@ -64,7 +64,7 @@ export const KnightsDrawerMenu: React.FC<KnightsDrawerMenuProps> = ({
   const options: KnightOptionSpec[] = [
     {
       id: 'RECRUIT_KNIGHT',
-      title: isMobile ? 'Colocar' : 'Colocar Caballero',
+      title: isMobile ? 'Colocar' : 'Colocar caballero',
       subtitle: 'Recluta un caballero de fuerza 1 en un cruce libre de tus caminos',
       remainingLabel: `${freeRank1Count} en reserva`,
       icon: <Swords className="w-4 h-4 md:w-5 md:h-5 text-amber-300" />,
@@ -77,9 +77,9 @@ export const KnightsDrawerMenu: React.FC<KnightsDrawerMenuProps> = ({
     },
     {
       id: 'PROMOTE_KNIGHT',
-      title: isMobile ? 'Ascender' : 'Ascender Caballero',
+      title: isMobile ? 'Ascender' : 'Ascender caballero',
       subtitle: 'Aumenta el rango y la fuerza (+1 defensa) de un caballero propio',
-      remainingLabel: 'Coste: mineral + oveja',
+      remainingLabel: 'Mineral y oveja',
       icon: <ShieldAlert className="w-4 h-4 md:w-5 md:h-5 text-yellow-300" />,
       cost: { ORE: 1, SHEEP: 1 },
       canExecute: canPromoteNow,
@@ -90,9 +90,9 @@ export const KnightsDrawerMenu: React.FC<KnightsDrawerMenuProps> = ({
     },
     {
       id: 'ACTIVATE_KNIGHT',
-      title: isMobile ? 'Activar' : 'Activar Caballero',
-      subtitle: 'Prepara un caballero inactivo para defender Catán y realizar acciones',
-      remainingLabel: 'Coste: 1 trigo',
+      title: isMobile ? 'Activar' : 'Activar caballero',
+      subtitle: 'Prepara un caballero inactivo para defender Catán y actuar',
+      remainingLabel: '1 trigo',
       icon: <Sparkles className="w-4 h-4 md:w-5 md:h-5 text-emerald-300" />,
       cost: { WHEAT: 1 },
       canExecute: canActivateNow,
@@ -103,11 +103,11 @@ export const KnightsDrawerMenu: React.FC<KnightsDrawerMenuProps> = ({
     },
     {
       id: 'EXPEL_ROBBER',
-      title: isMobile ? 'Expulsar' : 'Expulsar Ladrón',
+      title: isMobile ? 'Expulsar' : 'Expulsar ladrón',
       subtitle: canExpelNow
-        ? 'Usa un caballero activo contiguo al hexágono del Ladrón para desplazarlo'
-        : 'Requiere un caballero activo (de un turno anterior) contiguo al Ladrón o Pirata',
-      remainingLabel: 'Sin coste de cartas',
+        ? 'Usa un caballero activo contiguo al ladrón para desplazarlo'
+        : 'Requiere un caballero activo de un turno anterior junto al ladrón o pirata',
+      remainingLabel: 'Sin coste',
       icon: <Footprints className="w-4 h-4 md:w-5 md:h-5 text-red-400" />,
       cost: {},
       canExecute: canExpelNow,
@@ -118,9 +118,9 @@ export const KnightsDrawerMenu: React.FC<KnightsDrawerMenuProps> = ({
     },
     {
       id: 'MOVE_KNIGHT_FROM',
-      title: isMobile ? 'Mover' : 'Mover / Desplazar',
+      title: isMobile ? 'Mover' : 'Mover o desplazar',
       subtitle: 'Reubica un caballero activo o desplaza a un caballero rival más débil',
-      remainingLabel: 'Sin coste de cartas',
+      remainingLabel: 'Sin coste',
       icon: <Swords className="w-4 h-4 md:w-5 md:h-5 text-sky-400" />,
       cost: {},
       canExecute: canMoveNow,
@@ -133,11 +133,11 @@ export const KnightsDrawerMenu: React.FC<KnightsDrawerMenuProps> = ({
 
   if (activeKnightMode) {
     const modeNames: Record<NonNullable<ActiveKnightMode>, string> = {
-      RECRUIT_KNIGHT: 'Colocar Caballero',
-      PROMOTE_KNIGHT: 'Ascender Caballero',
-      ACTIVATE_KNIGHT: 'Activar Caballero',
-      EXPEL_ROBBER: 'Expulsar Ladrón',
-      MOVE_KNIGHT_FROM: 'Mover Caballero',
+      RECRUIT_KNIGHT: 'Colocar caballero',
+      PROMOTE_KNIGHT: 'Ascender caballero',
+      ACTIVATE_KNIGHT: 'Activar caballero',
+      EXPEL_ROBBER: 'Expulsar ladrón',
+      MOVE_KNIGHT_FROM: 'Mover caballero',
     };
 
     return (
@@ -173,14 +173,14 @@ export const KnightsDrawerMenu: React.FC<KnightsDrawerMenuProps> = ({
             />
             <motion.div
               key="knights-drawer"
-              initial={isMobile ? { opacity: 0, x: -10, scale: 0.96 } : { opacity: 0, y: 18, scale: 0.97 }}
-              animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-              exit={isMobile ? { opacity: 0, x: -8, scale: 0.96 } : { opacity: 0, y: 12, scale: 0.97 }}
-              transition={{ duration: 0.16, ease: 'easeOut' }}
+              initial={isMobile ? { opacity: 0, x: -6 } : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              exit={isMobile ? { opacity: 0, x: -6 } : { opacity: 0, y: 8 }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
               className={
                 isMobile
-                  ? 'mobile-right-drawer absolute bottom-0 left-[calc(100%+8px)] z-50 rounded-xl bg-[#18110c] border border-[#c89b3c]/80 p-2 shadow-[0_14px_36px_rgba(8,5,3,0.95)] space-y-1.5 cursor-default opacity-100'
-                  : 'tablet-drawer absolute bottom-[calc(100%+10px)] left-0 z-50 w-[340px] sm:w-[420px] rounded-2xl bg-[#18110c] border border-[#c89b3c]/70 p-4 shadow-[0_18px_48px_rgba(8,5,3,0.92)] space-y-3 cursor-default opacity-100'
+                  ? 'mobile-right-drawer absolute bottom-0 left-[calc(100%+8px)] z-50 rounded-xl bg-[#18110c] border border-[#c89b3c]/80 p-2 shadow-2xl space-y-1.5 cursor-default opacity-100'
+                  : 'tablet-drawer absolute bottom-[calc(100%+10px)] left-0 z-50 w-[340px] sm:w-[420px] rounded-2xl bg-[#18110c] border border-[#c89b3c]/70 p-4 shadow-2xl space-y-3 cursor-default opacity-100'
               }
               style={
                 isMobile
@@ -279,12 +279,12 @@ export const KnightsDrawerMenu: React.FC<KnightsDrawerMenuProps> = ({
           isMobile
             ? 'h-[32px] px-2 text-[10px] leading-none whitespace-nowrap'
             : 'px-3 py-2 text-xs'
-        } rounded-lg border font-bold flex items-center justify-between gap-1.5 transition-colors cursor-pointer active:scale-98 opacity-100 ${
+        } rounded-lg border font-bold flex items-center justify-between gap-1.5 transition-colors cursor-pointer opacity-100 ${
           isOpen
             ? 'bg-[#362618] border-[#d4af37] text-amber-100'
             : 'bg-[#241a12] hover:bg-[#2f2217] border-[#c89b3c]/50 text-amber-200 shadow'
         }`}
-        title="Acciones de Caballeros: Colocar, Ascender, Activar, Expulsar Ladrón y Mover"
+        title="Acciones de caballeros: colocar, ascender, activar, expulsar ladrón y mover"
       >
         <span className="flex items-center gap-1.5 min-w-0">
           <Swords className={`${isMobile ? 'w-3 h-3' : 'w-3.5 h-3.5'} text-[#d4af37] shrink-0`} />

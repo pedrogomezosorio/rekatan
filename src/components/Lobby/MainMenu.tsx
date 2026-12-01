@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   Check,
   Compass,
   Crown,
   Globe,
   LogIn,
-  Monitor,
   PlusCircle,
-  Sparkles,
+  SlidersHorizontal,
   Users,
   Wifi,
   WifiOff,
@@ -66,7 +64,7 @@ export const MainMenu: React.FC = () => {
   if (isMobile) {
     return (
       <div
-        className="mobile-main-menu relative h-[100dvh] w-full overflow-hidden bg-[#06111e] text-slate-100 flex flex-col justify-between"
+        className="mobile-main-menu relative h-[100dvh] w-full overflow-hidden bg-[#110c08] text-stone-100 flex flex-col justify-between"
         style={{
           paddingTop: 'max(10px, env(safe-area-inset-top))',
           paddingBottom: 'max(10px, env(safe-area-inset-bottom))',
@@ -74,20 +72,18 @@ export const MainMenu: React.FC = () => {
           paddingRight: 'max(12px, env(safe-area-inset-right))',
         }}
       >
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#1a183b] via-[#5c2512]/45 to-[#051829]" />
-
-        {/* Compact Top Bar: Small Logo + Connection Dot */}
+        {/* Compact Top Bar: Small Logo + Connection Status */}
         <div className="relative z-10 flex items-center justify-between gap-2 shrink-0 pb-1">
-          <h1 className="font-display text-xl font-extrabold tracking-widest text-amber-300">
+          <h1 className="font-display text-xl font-bold tracking-widest text-[#e5c26b]">
             CATAN
           </h1>
           <button
             type="button"
             onClick={() => setShowServerConfig((v) => !v)}
-            className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full border cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full border cursor-pointer transition-colors duration-150 ${
               connected
-                ? 'bg-emerald-950/70 border-emerald-500/40 text-emerald-300'
-                : 'bg-amber-950/80 border-amber-400/60 text-amber-200 animate-pulse'
+                ? 'bg-[#12261b] border-emerald-500/40 text-emerald-300'
+                : 'bg-[#2a1c0e] border-[#c89b3c]/60 text-[#f0d084]'
             }`}
           >
             {connected ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
@@ -98,35 +94,39 @@ export const MainMenu: React.FC = () => {
         {/* Main Compact Zero-Scroll Content (adapts to Portrait 1-col & Landscape 2-col) */}
         <div className="mobile-main-grid relative z-10 flex-1 min-h-0 flex flex-col justify-center gap-2.5 max-w-md w-full mx-auto">
           {/* Profile Card: Name + Emblem + Color */}
-          <div className="p-3 rounded-2xl bg-slate-900/92 border border-amber-500/35 shadow-xl space-y-2.5">
+          <div className="p-3 rounded-xl bg-[#1a130d] border border-[#c89b3c]/25 shadow-lg space-y-2.5">
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-amber-200/80 mb-1">
+              <label
+                htmlFor="mobile-player-name"
+                className="block text-[11px] font-medium text-[#c9bba9] mb-1"
+              >
                 Nombre
               </label>
               <input
+                id="mobile-player-name"
                 type="text"
                 maxLength={33}
                 value={playerName}
                 onChange={(e) => setPlayerName(e.target.value)}
-                placeholder="Tu nombre..."
-                className="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-slate-100 font-semibold text-base"
+                placeholder="Ana"
+                className="w-full px-3 py-1.5 rounded-lg bg-[#120d09] border border-[#3a2c20] focus:border-[#c89b3c] focus:outline-none text-stone-100 font-medium text-base"
               />
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-amber-200/80 mb-1">
+              <span className="block text-[11px] font-medium text-[#c9bba9] mb-1">
                 Emblema
-              </label>
+              </span>
               <div className="grid grid-cols-8 gap-1">
                 {AVATAR_LIST.map((av) => (
                   <button
                     key={av}
                     type="button"
                     onClick={() => setPlayerAvatar(av)}
-                    className={`h-8 rounded-lg flex items-center justify-center text-sm transition cursor-pointer overflow-hidden p-0.5 ${
+                    className={`h-8 rounded-lg flex items-center justify-center text-sm transition-colors duration-150 cursor-pointer overflow-hidden p-0.5 ${
                       playerAvatar === av
-                        ? 'bg-amber-500/30 border-2 border-amber-400 scale-105'
-                        : 'bg-slate-800/80 border border-slate-700/80'
+                        ? 'bg-[#c89b3c]/20 border border-[#c89b3c] ring-1 ring-[#c89b3c]/50'
+                        : 'bg-[#241b13] border border-[#3a2c20]'
                     }`}
                   >
                     <AvatarIcon avatar={av} className="w-5 h-5" />
@@ -136,9 +136,9 @@ export const MainMenu: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-amber-200/80 mb-1">
+              <span className="block text-[11px] font-medium text-[#c9bba9] mb-1">
                 Color
-              </label>
+              </span>
               <div className="grid grid-cols-6 gap-1.5">
                 {(Object.keys(PLAYER_COLORS) as PlayerColor[]).map((colorKey) => {
                   const cfg = PLAYER_COLORS[colorKey];
@@ -149,20 +149,20 @@ export const MainMenu: React.FC = () => {
                       type="button"
                       onClick={() => setPlayerColor(colorKey)}
                       aria-label={cfg.name}
-                      className={`h-9 rounded-xl border flex items-center justify-center transition cursor-pointer ${
+                      className={`h-9 rounded-lg border flex items-center justify-center transition-colors duration-150 cursor-pointer ${
                         selected
-                          ? 'bg-slate-800 border-amber-400 ring-2 ring-amber-400/40'
-                          : 'bg-slate-950/70 border-slate-800'
+                          ? 'bg-[#281e15] border-[#c89b3c] ring-1 ring-[#c89b3c]/40'
+                          : 'bg-[#120d09] border-[#33261b]'
                       }`}
                     >
                       <span
-                        className="w-5 h-5 rounded-full border-2 flex items-center justify-center shadow-sm"
+                        className="w-5 h-5 rounded-full border flex items-center justify-center"
                         style={{
                           backgroundColor: cfg.primary,
                           borderColor: cfg.stroke,
                         }}
                       >
-                        {selected && <Check className="w-3 h-3 text-white drop-shadow" />}
+                        {selected && <Check className="w-3 h-3 text-white" />}
                       </span>
                     </button>
                   );
@@ -172,28 +172,32 @@ export const MainMenu: React.FC = () => {
           </div>
 
           {/* Room Actions Card: Create Room + Join Code */}
-          <div className="p-3 rounded-2xl bg-slate-900/92 border border-amber-500/35 shadow-xl space-y-2">
+          <div className="p-3 rounded-xl bg-[#1a130d] border border-[#c89b3c]/25 shadow-lg space-y-2">
             <button
               type="button"
               onClick={handleCreate}
-              className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 active:scale-98 text-slate-950 font-black text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Crear sala</span>
             </button>
 
             <form onSubmit={handleJoin} className="flex items-center gap-2">
+              <label htmlFor="mobile-room-code" className="sr-only">
+                Código de sala
+              </label>
               <input
+                id="mobile-room-code"
                 type="text"
                 maxLength={6}
                 value={joinCodeInput}
                 onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
-                placeholder="CÓDIGO"
-                className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none text-center font-mono text-base font-extrabold tracking-widest uppercase text-sky-200"
+                placeholder="CAT42X"
+                className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-[#120d09] border border-[#3a2c20] focus:border-[#4b9bc4] focus:outline-none text-center font-mono text-base font-semibold tracking-widest uppercase text-sky-200"
               />
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-sky-600 active:scale-98 text-white font-bold text-sm shadow-lg flex items-center gap-1.5 shrink-0 cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-[#245c7a] hover:bg-[#2c6e91] text-white font-semibold text-sm flex items-center gap-1.5 shrink-0 transition-colors duration-150 cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 <span>Unirse</span>
@@ -212,28 +216,32 @@ export const MainMenu: React.FC = () => {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm p-4 rounded-2xl bg-slate-950 border border-amber-500/50 space-y-2.5 shadow-2xl"
+              className="w-full max-w-sm p-4 rounded-xl bg-[#1a130d] border border-[#c89b3c]/35 space-y-2.5 shadow-xl"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-[#e5c26b] flex items-center gap-1.5">
                   <Globe className="w-4 h-4" />
-                  Servidor Host
+                  Servidor de partida
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowServerConfig(false)}
-                  className="text-xs text-slate-400 px-2 py-0.5 rounded bg-slate-900"
+                  className="text-xs text-stone-400 hover:text-stone-200 px-2 py-0.5 rounded-md bg-[#261c14] transition-colors duration-150"
                 >
                   Cerrar
                 </button>
               </div>
               <div className="flex gap-2">
+                <label htmlFor="mobile-server-url" className="sr-only">
+                  Dirección del servidor
+                </label>
                 <input
+                  id="mobile-server-url"
                   type="text"
                   value={customUrlInput}
                   onChange={(e) => setCustomUrlInput(e.target.value)}
                   placeholder="https://...ngrok-free.dev"
-                  className="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono text-amber-100"
+                  className="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-[#120d09] border border-[#3a2c20] text-sm font-mono text-amber-100"
                 />
                 <button
                   type="button"
@@ -241,7 +249,7 @@ export const MainMenu: React.FC = () => {
                     updateServerUrl(customUrlInput);
                     setShowServerConfig(false);
                   }}
-                  className="px-3 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs shrink-0"
+                  className="px-3 py-2 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-semibold text-xs shrink-0 transition-colors duration-150"
                 >
                   Conectar
                 </button>
@@ -254,148 +262,95 @@ export const MainMenu: React.FC = () => {
   }
 
   return (
-    <div className="relative min-h-screen min-h-[100dvh] w-full flex items-center justify-center p-3 sm:p-4 overflow-y-auto bg-[#040d1a]">
-      {/* ANIMATED CINEMATIC LANDSCAPE BACKGROUND (SUNSET OVER CATAN ISLAND) */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {/* Golden Sunset Sky Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#1e1b4b] via-[#7c2d12]/55 to-[#041829]" />
-
-        {/* Animated Glowing Sun */}
-        <motion.div
-          animate={{ scale: [1, 1.06, 1], opacity: [0.75, 0.92, 0.75] }}
-          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-12 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full bg-gradient-to-b from-amber-300 via-orange-500 to-transparent blur-3xl opacity-75"
-        />
-
-        {/* Animated Drifting Clouds & Mountain Silhouettes SVG */}
-        <svg
-          viewBox="0 0 1440 800"
-          preserveAspectRatio="xMidYMax slice"
-          className="absolute inset-0 w-full h-full opacity-55"
-        >
-          {/* Distant Island Mountains */}
-          <polygon
-            points="120,560 340,320 560,560"
-            fill="#1e293b"
-          />
-          <polygon
-            points="380,560 690,240 980,560"
-            fill="#0f172a"
-          />
-          <polygon
-            points="780,560 1060,310 1320,560"
-            fill="#1e293b"
-          />
-          {/* Ocean Horizon */}
-          <rect x="0" y="555" width="1440" height="250" fill="#062238" />
-        </svg>
-
-        {/* Hexagonal Grid Shimmer Overlay */}
-        <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#f59e0b_1px,transparent_1px)] [background-size:28px_28px]" />
-      </div>
-
-      {/* Main Glassmorphic Tabletop Container */}
-      <motion.div
-        initial={{ opacity: 0, y: 24, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.45 }}
-        className="relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-slate-900/90 backdrop-blur-2xl border-2 border-amber-500/35 rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,0.85)] overflow-hidden"
-      >
-        {/* Left Hero / Branding Column */}
-        <div className="lg:col-span-5 p-8 flex flex-col justify-between bg-gradient-to-br from-amber-950/75 via-slate-900/95 to-sky-950/80 border-b lg:border-b-0 lg:border-r border-amber-500/25">
+    <div className="relative min-h-screen min-h-[100dvh] w-full flex items-center justify-center p-4 overflow-y-auto bg-[#110c08] text-stone-100">
+      {/* Main Tabletop Container */}
+      <div className="relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-[#1a130d] border border-[#c89b3c]/25 rounded-2xl shadow-xl overflow-hidden">
+        {/* Left Branding Column */}
+        <div className="lg:col-span-5 p-8 flex flex-col justify-between bg-[#140e09] border-b lg:border-b-0 lg:border-r border-[#33261b]">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-semibold mb-4">
-              <Monitor className="w-3.5 h-3.5" />
-              <span>Edición Desktop & Tabletop 3D</span>
-            </div>
-
-            <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-500 drop-shadow">
+            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-wide text-[#e5c26b]">
               CATAN
             </h1>
-            <p className="text-sm text-amber-100/85 font-medium mt-1">
+            <p className="text-sm text-[#c9bba9] mt-2 leading-relaxed">
               Un proyecto hecho con fines lúdicos y educativos en honor al gran juego de mesa, creado por gomesixio.
             </p>
 
-            <div className="mt-6 space-y-3.5 text-xs text-slate-300">
+            <div className="mt-6 space-y-3 text-xs text-stone-300 leading-relaxed">
               <div className="flex items-start gap-2.5">
-                <Compass className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <Compass className="w-4 h-4 text-[#c89b3c] shrink-0 mt-0.5" />
+                <span>Tablero con losetas ilustradas y partidas de 2 a 6 jugadores.</span>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <Crown className="w-4 h-4 text-[#c89b3c] shrink-0 mt-0.5" />
                 <span>
-                  <strong className="text-slate-100">Losetas 3D con Texturas Reales:</strong> Bisel de
-                  cartón prensado, sombras proyectadas, Ladrón encapuchado con impacto sísmico y
-                  físicas de dados y cartas.
+                  Incluye <em>Navegantes</em>, <em>Ciudades y Caballeros</em>,{' '}
+                  <em>Mercaderes y Bárbaros</em>, <em>Piratas y Exploradores</em> y editor de mapas.
                 </span>
               </div>
               <div className="flex items-start gap-2.5">
-                <Crown className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <SlidersHorizontal className="w-4 h-4 text-[#c89b3c] shrink-0 mt-0.5" />
                 <span>
-                  <strong className="text-slate-100">Expansiones y Editor Libre:</strong> Soporte
-                  completo para <em>Navegantes</em>, <em>Ciudades y Caballeros</em>,{' '}
-                  <em>Mercaderes y Bárbaros</em> y <em>Piratas y Exploradores</em> (2–4 y 5–6
-                  jugadores), más editor manual de tablero.
-                </span>
-              </div>
-              <div className="flex items-start gap-2.5">
-                <Sparkles className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <span>
-                  <strong className="text-slate-100">6 Reglas de la Casa (House Rules):</strong>{' '}
-                  Distancia reducida (1 arista), límite de 1 infraestructura, exclusividad
-                  Comerciar/Quemar y Castigo del 7 automático.
+                  Reglas de la casa configurables, temporizador de turno y partidas en línea.
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="mt-8 pt-4 border-t border-slate-800/90 space-y-3">
+          <div className="mt-8 pt-4 border-t border-[#2b2017] space-y-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400 flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-amber-400" />
-                <span>Servidor de Partida:</span>
+              <span className="text-stone-400 flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5 text-[#c89b3c]" />
+                <span>Servidor</span>
               </span>
               <button
                 type="button"
                 onClick={() => setShowServerConfig(!showServerConfig)}
-                className={`inline-flex items-center gap-1.5 font-semibold text-xs px-2.5 py-1 rounded-lg border transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 font-semibold text-xs px-2.5 py-1 rounded-lg border transition-colors duration-150 cursor-pointer ${
                   connected
-                    ? 'text-emerald-400 bg-emerald-950/40 border-emerald-500/30 hover:border-emerald-500/60'
-                    : 'text-amber-300 bg-amber-950/50 border-amber-500/40 hover:border-amber-400 animate-pulse'
+                    ? 'text-emerald-300 bg-[#12261b] border-emerald-500/30 hover:border-emerald-500/60'
+                    : 'text-[#f0d084] bg-[#2a1c0e] border-[#c89b3c]/50 hover:border-[#c89b3c]'
                 }`}
-                title="Configurar dirección del host"
+                title="Configurar dirección del servidor"
               >
                 {connected ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
-                <span>{connected ? 'Conectado' : 'Sin Conexión • Ajustar'}</span>
+                <span>{connected ? 'Conectado' : 'Sin conexión'}</span>
               </button>
             </div>
 
             {/* Server Configuration Drawer */}
             {(showServerConfig || !connected) && (
-              <div className="p-3 rounded-xl bg-slate-950/90 border border-amber-500/35 text-xs space-y-2 shadow-inner">
-                <div className="flex items-center gap-1.5 text-amber-300 font-bold">
+              <div className="p-3 rounded-xl bg-[#110c08] border border-[#3a2c20] text-xs space-y-2">
+                <div className="flex items-center gap-1.5 text-[#e5c26b] font-semibold">
                   <Globe className="w-3.5 h-3.5" />
-                  <span>Enlace del Servidor Host</span>
+                  <span>Dirección del servidor</span>
                 </div>
-                <p className="text-[11px] text-slate-300 leading-snug">
-                  Si tu compañero es el host o juegas en remoto, pega aquí su URL de ngrok (o IP local):
+                <p className="text-[11px] text-stone-400 leading-snug">
+                  Pega la URL o IP local del anfitrión si juegas en remoto.
                 </p>
                 <div className="flex gap-2">
+                  <label htmlFor="desktop-server-url" className="sr-only">
+                    Dirección del servidor
+                  </label>
                   <input
+                    id="desktop-server-url"
                     type="text"
                     value={customUrlInput}
                     onChange={(e) => setCustomUrlInput(e.target.value)}
                     placeholder="https://...ngrok-free.dev"
-                    className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-amber-100 focus:outline-none focus:border-amber-400"
+                    className="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1a130d] border border-[#3a2c20] text-xs font-mono text-amber-100 focus:outline-none focus:border-[#c89b3c]"
                   />
                   <button
                     type="button"
                     onClick={() => updateServerUrl(customUrlInput)}
-                    className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1 transition cursor-pointer shrink-0"
+                    className="px-3 py-1.5 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-semibold text-xs flex items-center gap-1 transition-colors duration-150 cursor-pointer shrink-0"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>Conectar</span>
                   </button>
                 </div>
-                <div className="text-[10px] text-slate-400 flex items-center justify-between pt-1">
+                <div className="text-[10px] text-stone-400 flex items-center justify-between pt-1">
                   <span className="truncate max-w-[170px]" title={serverUrl}>
-                    Destino: <span className="text-slate-200 font-mono">{serverUrl}</span>
+                    Actual <span className="text-stone-200 font-mono">{serverUrl}</span>
                   </span>
                   <button
                     type="button"
@@ -403,9 +358,9 @@ export const MainMenu: React.FC = () => {
                       setCustomUrlInput('http://localhost:3000');
                       updateServerUrl('http://localhost:3000');
                     }}
-                    className="text-amber-400/90 hover:underline cursor-pointer ml-2"
+                    className="text-[#e5c26b] hover:underline cursor-pointer ml-2"
                   >
-                    Host Local
+                    Usar servidor local
                   </button>
                 </div>
               </div>
@@ -415,41 +370,43 @@ export const MainMenu: React.FC = () => {
 
         {/* Right Form Column */}
         <div className="lg:col-span-7 p-8 space-y-6">
-          {/* 1. Player Identity */}
+          {/* Player Identity */}
           <div className="space-y-4">
-            <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-              <span>1. Tu Perfil de Colono</span>
-            </h2>
+            <h2 className="text-lg font-bold text-stone-100">Perfil</h2>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                Nombre del Jugador
+              <label
+                htmlFor="desktop-player-name"
+                className="block text-xs font-medium text-[#c9bba9] mb-1.5"
+              >
+                Nombre
               </label>
               <input
+                id="desktop-player-name"
                 type="text"
                 maxLength={33}
                 value={playerName}
                 onChange={(e) => setPlayerName(e.target.value)}
-                placeholder="Ej. Lord Catan..."
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-500 focus:outline-none text-slate-100 font-medium text-sm"
+                placeholder="Ana"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#120d09] border border-[#3a2c20] focus:border-[#c89b3c] focus:outline-none text-stone-100 font-medium text-sm"
               />
             </div>
 
             {/* Avatar Selector */}
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                Selecciona tu Emblema
-              </label>
+              <span className="block text-xs font-medium text-[#c9bba9] mb-1.5">
+                Emblema
+              </span>
               <div className="flex items-center gap-1.5 flex-wrap">
                 {AVATAR_LIST.map((av) => (
                   <button
                     key={av}
                     type="button"
                     onClick={() => setPlayerAvatar(av)}
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg transition cursor-pointer overflow-hidden p-1 ${
+                    className={`w-10 h-10 rounded-lg flex items-center justify-center text-lg transition-colors duration-150 cursor-pointer overflow-hidden p-1 ${
                       playerAvatar === av
-                        ? 'bg-amber-500/25 border-2 border-amber-400 scale-105 shadow-md'
-                        : 'bg-slate-800/70 border border-slate-700 hover:bg-slate-800'
+                        ? 'bg-[#c89b3c]/20 border border-[#c89b3c] ring-1 ring-[#c89b3c]/50'
+                        : 'bg-[#241b13] border border-[#3a2c20] hover:border-[#5c4633]'
                     }`}
                   >
                     <AvatarIcon avatar={av} className="w-7 h-7" />
@@ -460,9 +417,9 @@ export const MainMenu: React.FC = () => {
 
             {/* Color Selector */}
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                Color de Piezas de Madera
-              </label>
+              <span className="block text-xs font-medium text-[#c9bba9] mb-1.5">
+                Color
+              </span>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                 {(Object.keys(PLAYER_COLORS) as PlayerColor[]).map((colorKey) => {
                   const cfg = PLAYER_COLORS[colorKey];
@@ -472,20 +429,20 @@ export const MainMenu: React.FC = () => {
                       key={colorKey}
                       type="button"
                       onClick={() => setPlayerColor(colorKey)}
-                      className={`flex flex-col items-center gap-1 p-2 rounded-xl border transition cursor-pointer ${
+                      className={`flex flex-col items-center gap-1 p-2 rounded-lg border transition-colors duration-150 cursor-pointer ${
                         selected
-                          ? 'bg-slate-800 border-amber-400 ring-2 ring-amber-400/30'
-                          : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+                          ? 'bg-[#281e15] border-[#c89b3c] ring-1 ring-[#c89b3c]/40'
+                          : 'bg-[#140e09] border-[#33261b] hover:border-[#4d3a2a]'
                       }`}
                     >
                       <span
-                        className="w-6 h-6 rounded-full border-2 shadow-sm"
+                        className="w-6 h-6 rounded-full border"
                         style={{
                           backgroundColor: cfg.primary,
                           borderColor: cfg.stroke,
                         }}
                       />
-                      <span className="text-[10px] font-medium text-slate-300 truncate max-w-full">
+                      <span className="text-[10px] font-medium text-stone-300 truncate max-w-full">
                         {cfg.name.split(' ')[0]}
                       </span>
                     </button>
@@ -495,82 +452,85 @@ export const MainMenu: React.FC = () => {
             </div>
           </div>
 
-          <div className="h-px bg-slate-800" />
+          <div className="h-px bg-[#2b2017]" />
 
-          {/* 2. Create or Join Room */}
+          {/* Create or Join Room */}
           <div className="space-y-4">
-            <h2 className="text-lg font-bold text-slate-100">2. Sala Multijugador</h2>
+            <h2 className="text-lg font-bold text-stone-100">Sala</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Create Room Card */}
-              <div className="p-4 rounded-2xl bg-gradient-to-b from-amber-500/15 to-amber-950/25 border border-amber-500/35 flex flex-col justify-between">
+              <div className="p-4 rounded-xl bg-[#221912] border border-[#c89b3c]/30 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-amber-300">Crear Sala (Anfitrión)</h3>
-                  <p className="text-xs text-slate-300 mt-1">
-                    Elige expansiones, tamaño del mapa (3-4J, 5-6J o Editor Libre) y configura las
-                    reglas de la casa.
+                  <h3 className="text-sm font-semibold text-[#e5c26b]">Nueva partida</h3>
+                  <p className="text-xs text-stone-300 mt-1 leading-relaxed">
+                    Configura expansiones, mapa y reglas de la casa.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleCreate}
-                  className="mt-4 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 transition cursor-pointer"
+                  className="mt-4 w-full py-2.5 px-4 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
                 >
                   <PlusCircle className="w-4 h-4" />
-                  <span>Crear Sala</span>
+                  <span>Crear sala</span>
                 </button>
               </div>
 
               {/* Join Room Card */}
               <form
                 onSubmit={handleJoin}
-                className="p-4 rounded-2xl bg-slate-950/75 border border-slate-800 flex flex-col justify-between"
+                className="p-4 rounded-xl bg-[#140e09] border border-[#33261b] flex flex-col justify-between"
               >
                 <div>
-                  <h3 className="text-sm font-bold text-sky-300">Unirse a Sala</h3>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Introduce el código de 6 caracteres de la partida:
-                  </p>
+                  <label
+                    htmlFor="desktop-room-code"
+                    className="block text-sm font-semibold text-sky-300"
+                  >
+                    Código de invitación
+                  </label>
                   <input
+                    id="desktop-room-code"
                     type="text"
                     maxLength={6}
                     value={joinCodeInput}
                     onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
-                    placeholder="EJ: CAT42X"
-                    className="mt-2.5 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-sky-400 focus:outline-none text-center font-mono text-base font-extrabold tracking-widest uppercase text-sky-200"
+                    placeholder="CAT42X"
+                    className="mt-2.5 w-full px-3 py-2 rounded-lg bg-[#1c140e] border border-[#3a2c20] focus:border-[#4b9bc4] focus:outline-none text-center font-mono text-base font-semibold tracking-widest uppercase text-sky-200"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="mt-3 w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition cursor-pointer"
+                  className="mt-3 w-full py-2.5 px-4 rounded-lg bg-[#245c7a] hover:bg-[#2c6e91] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
                 >
                   <LogIn className="w-4 h-4" />
-                  <span>Unirse a Sala</span>
+                  <span>Unirse a la sala</span>
                 </button>
               </form>
             </div>
 
-            {/* 3. Low-End PC Performance Mode Switch */}
-            <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-3">
+            {/* Performance Mode Switch */}
+            <div className="p-3.5 rounded-xl bg-[#140e09] border border-[#33261b] flex items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-bold text-amber-200">
-                  Modo de Animaciones Simplificadas (Bajo Consumo)
+                <div className="text-xs font-semibold text-[#e5c26b]">
+                  Animaciones simplificadas
                 </div>
-                <div className="text-[11px] text-slate-400">
-                  Desactiva efectos pesados de Framer Motion y bloquea el arrastre (Pan) del mapa en (0, 0).
+                <div className="text-[11px] text-stone-400">
+                  Reduce los efectos visuales y fija el tablero centrado.
                 </div>
               </div>
               <button
                 type="button"
                 role="switch"
                 aria-checked={lowEndPcMode}
+                aria-label="Activar animaciones simplificadas"
                 onClick={() => setLowEndPcMode(!lowEndPcMode)}
-                className={`relative w-12 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${
-                  lowEndPcMode ? 'bg-emerald-500' : 'bg-slate-700'
+                className={`relative w-12 h-6 rounded-full transition-colors duration-150 cursor-pointer shrink-0 ${
+                  lowEndPcMode ? 'bg-emerald-600' : 'bg-[#3a2c20]'
                 }`}
               >
                 <span
-                  className={`block w-4 h-4 rounded-full bg-white shadow transform transition-transform ${
+                  className={`block w-4 h-4 rounded-full bg-white shadow transform transition-transform duration-150 ${
                     lowEndPcMode ? 'translate-x-7' : 'translate-x-1'
                   }`}
                 />
@@ -578,7 +538,7 @@ export const MainMenu: React.FC = () => {
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };

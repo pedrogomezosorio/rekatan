@@ -103,12 +103,12 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
     options.push(
       {
         id: 'FISH_ROAD',
-        title: 'Carretera Gratis (5 Pescados)',
-        subtitle: 'Haz clic en un camino iluminado del mapa',
+        title: 'Carretera gratis (5 pescados)',
+        subtitle: 'Elige un camino iluminado en el mapa',
         remainingLabel: `${totalFish} peces`,
         icon: <Route className="w-5 h-5 text-sky-300" />,
         cost: {},
-        badgeLabel: '5 🐟',
+        badgeLabel: '5 peces',
         canExecute: canActMain && totalFish >= 5 && me.roadsLeft > 0,
         onTrigger: () => {
           onSelectMode('FISH_FREE_ROAD');
@@ -117,12 +117,12 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
       },
       {
         id: 'FISH_ROBBER',
-        title: 'Ahuyentar Ladrón (2 Pescados)',
+        title: 'Ahuyentar ladrón (2 pescados)',
         subtitle: 'Retira el ladrón fuera del tablero',
         remainingLabel: state.HasRobberLabel(gameState),
         icon: <Shield className="w-5 h-5 text-amber-300" />,
         cost: {},
-        badgeLabel: '2 🐟',
+        badgeLabel: '2 peces',
         canExecute: canActMain && totalFish >= 2 && Boolean(gameState.board.robberHexId),
         onTrigger: () => {
           onFishRemoveRobber();
@@ -131,12 +131,12 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
       },
       {
         id: 'FISH_DEV',
-        title: 'Desarrollo Gratis (7 Pescados)',
+        title: 'Desarrollo gratis (7 pescados)',
         subtitle: 'Toma 1 carta de desarrollo sin coste',
         remainingLabel: `${gameState.devDeck.length} en mazo`,
         icon: <Sparkles className="w-5 h-5 text-purple-300" />,
         cost: {},
-        badgeLabel: '7 🐟',
+        badgeLabel: '7 peces',
         canExecute: canActMain && totalFish >= 7 && gameState.devDeck.length > 0,
         onTrigger: () => {
           onFishFreeDevCard();
@@ -145,8 +145,8 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
       },
       {
         id: 'FISH_MARKET',
-        title: 'Mercado de Pescado (3 ó 4 Pescados)',
-        subtitle: 'Robar a rival (3), tomar recurso (4) o entregar Bota vieja',
+        title: 'Mercado de pescado (3 o 4)',
+        subtitle: 'Robar a rival (3), tomar recurso (4) o pasar Bota vieja',
         remainingLabel: pb.hasOldBoot ? 'Bota vieja (+1 PV)' : `${pb.fishTokens.length}/7 fichas`,
         icon: (
           <img
@@ -169,8 +169,8 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
     options.push(
       {
         id: 'BRIDGE',
-        title: 'Construir Puente (+3 Oros)',
-        subtitle: 'Haz clic en un paso de puente iluminado sobre el río',
+        title: 'Construir puente (+3 oros)',
+        subtitle: 'Elige un paso de puente iluminado sobre el río',
         remainingLabel: `${pb.bridgesLeft} disp.`,
         icon: (
           <img
@@ -189,8 +189,8 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
       },
       {
         id: 'GOLD_MARKET',
-        title: 'Comercio de Oro (2 Oros → 1 Recurso)',
-        subtitle: 'Compra hasta 2 materias primas por turno con tu oro',
+        title: 'Comercio de oro (2 oros → 1 recurso)',
+        subtitle: 'Compra hasta 2 materias primas por turno con oro',
         remainingLabel: `${pb.goldCoins} oros`,
         icon: (
           <img
@@ -201,7 +201,7 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
           />
         ),
         cost: {},
-        badgeLabel: '2 Oros',
+        badgeLabel: '2 oros',
         canExecute: true,
         onTrigger: () => {
           onToggleOpen();
@@ -213,8 +213,8 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
     options.push(
       {
         id: 'CAMEL_MAP',
-        title: 'Colocar Camello en el Mapa',
-        subtitle: 'Haz clic en un camino iluminado para prolongar la caravana',
+        title: 'Colocar camello en el mapa',
+        subtitle: 'Elige un camino iluminado para prolongar la caravana',
         remainingLabel: `${mb.camelsRemaining} camellos`,
         icon: (
           <img
@@ -225,7 +225,7 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
           />
         ),
         cost: {},
-        badgeLabel: mb.pendingCamelVote ? '¡Activo!' : 'Caravana',
+        badgeLabel: mb.pendingCamelVote ? 'Activo' : 'Caravana',
         canExecute: canActBuild && mb.camelsRemaining > 0,
         onTrigger: () => {
           onSelectMode('PLACE_CAMEL');
@@ -234,8 +234,8 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
       },
       {
         id: 'CAMEL_VOTE_MODAL',
-        title: 'Votación de Caravana (Lana / Trigo)',
-        subtitle: 'Aporta cartas de Lana o Trigo para decidir el rumbo',
+        title: 'Votación de caravana (lana o trigo)',
+        subtitle: 'Aporta cartas de lana o trigo para decidir el rumbo',
         remainingLabel: `${mb.camelEdgeIds.length} en ruta`,
         icon: <Sparkles className="w-5 h-5 text-yellow-300" />,
         cost: {},
@@ -251,8 +251,8 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
     options.push(
       {
         id: 'BA_DEV_CARD',
-        title: 'Comprar Carta de Escenario',
-        subtitle: 'Se juega al instante (Armar Caballero, Prisionero, Traición)',
+        title: 'Comprar carta de escenario',
+        subtitle: 'Se juega al instante (Armar caballero, Prisionero, Traición)',
         remainingLabel: `${mb.scenarioDevDeck.length} en mazo`,
         icon: (
           <img
@@ -272,7 +272,7 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
       },
       {
         id: 'BA_MOVE_KNIGHT',
-        title: 'Mover Caballero en el Mapa',
+        title: 'Mover caballero en el mapa',
         subtitle: 'Selecciona tu caballero y luego el camino de destino',
         remainingLabel: `${Object.values(mb.edgeKnights).filter((k) => k.playerId === me.id && k.mpRemaining > 0)
           .length
@@ -290,8 +290,8 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
       },
       {
         id: 'BA_PLACE_KNIGHT',
-        title: 'Desplegar Caballero en Camino',
-        subtitle: 'Haz clic en un camino iluminado del Castillo',
+        title: 'Desplegar caballero en camino',
+        subtitle: 'Elige un camino iluminado del Castillo',
         remainingLabel: `${pb.knightsReserve} en reserva`,
         icon: <Shield className="w-5 h-5 text-emerald-300" />,
         cost: {},
@@ -304,7 +304,7 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
       },
       {
         id: 'BA_GOLD_MARKET',
-        title: 'Prisioneros y Mercado de Oro',
+        title: 'Prisioneros y mercado de oro',
         subtitle: 'Canjea 2 monedas de oro por 1 materia prima',
         remainingLabel: `${pb.prisonersCount} pris. · ${pb.goldCoins} oros`,
         icon: (
@@ -316,7 +316,7 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
           />
         ),
         cost: {},
-        badgeLabel: '2 Oros',
+        badgeLabel: '2 oros',
         canExecute: true,
         onTrigger: () => {
           onToggleOpen();
@@ -330,8 +330,8 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
     options.push(
       {
         id: 'TB_MOVE_WAGON',
-        title: 'Mover Carromato en el Mapa',
-        subtitle: 'Haz clic en las encrucijadas iluminadas para avanzar',
+        title: 'Mover carromato en el mapa',
+        subtitle: 'Elige una encrucijada iluminada para avanzar',
         remainingLabel: `${pb.wagonMpRemaining} PM disp.`,
         icon: (
           <img
@@ -352,8 +352,8 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
       {
         id: 'TB_UPGRADE_WAGON',
         title: nextWagonSpec
-          ? `Mejorar a Nivel ${nextWagonSpec.level}`
-          : 'Carromato Nivel 5 Máximo (+1 PV)',
+          ? `Mejorar a nivel ${nextWagonSpec.level}`
+          : 'Carromato nivel 5 máximo (+1 PV)',
         subtitle: nextWagonSpec
           ? `${nextWagonSpec.movementPoints} PM y +${nextWagonSpec.goldReward} oros por entrega`
           : 'Velocidad y recompensa máxima alcanzadas',
@@ -379,8 +379,8 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
       },
       {
         id: 'TB_BOOST_WAGON',
-        title: 'Impulsar Carromato (+2 PM)',
-        subtitle: 'Alimenta la caravana con 1 Trigo (máx. 1/turno)',
+        title: 'Impulsar carromato (+2 PM)',
+        subtitle: 'Alimenta la caravana con 1 trigo (1 vez por turno)',
         remainingLabel: pb.wagonBoostedThisTurn ? 'Usado' : 'Disponible',
         icon: <Compass className="w-5 h-5 text-yellow-300" />,
         cost: { WHEAT: 1 },
@@ -392,7 +392,7 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
       },
       {
         id: 'TB_DEV_CARD',
-        title: 'Carta de Desarrollo de Caravana',
+        title: 'Carta de desarrollo de caravana',
         subtitle: 'Caballero escolta, Buen viaje, Carreteras o +1 PV',
         remainingLabel: `${mb.scenarioDevDeck.length} en mazo`,
         icon: (
@@ -416,13 +416,13 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
 
   if (activeMode !== null) {
     const modeLabels: Record<NonNullable<ActiveBarbariansBoardMode>, string> = {
-      FISH_FREE_ROAD: 'Carretera Gratis',
-      PLACE_BRIDGE: 'Construir Puente',
-      PLACE_CAMEL: 'Colocar Camello',
-      PLACE_EDGE_KNIGHT: 'Colocar Caballero',
-      MOVE_EDGE_KNIGHT: 'Mover Caballero',
-      MOVE_WAGON: 'Mover Carromato',
-      MOVE_EDGE_BARBARIAN: 'Mover Bárbaro',
+      FISH_FREE_ROAD: 'Carretera gratis',
+      PLACE_BRIDGE: 'Construir puente',
+      PLACE_CAMEL: 'Colocar camello',
+      PLACE_EDGE_KNIGHT: 'Colocar caballero',
+      MOVE_EDGE_KNIGHT: 'Mover caballero',
+      MOVE_WAGON: 'Mover carromato',
+      MOVE_EDGE_BARBARIAN: 'Mover bárbaro',
     };
     return (
       <div className="relative flex items-center w-full">
@@ -476,14 +476,14 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
             />
             <motion.div
               key="barbarians-drawer"
-              initial={isMobile ? { opacity: 0, x: -10, scale: 0.96 } : { opacity: 0, y: 18, scale: 0.97 }}
-              animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-              exit={isMobile ? { opacity: 0, x: -8, scale: 0.96 } : { opacity: 0, y: 12, scale: 0.97 }}
-              transition={{ duration: 0.16, ease: 'easeOut' }}
+              initial={isMobile ? { opacity: 0, x: -6 } : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              exit={isMobile ? { opacity: 0, x: -6 } : { opacity: 0, y: 8 }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
               className={
                 isMobile
-                  ? 'mobile-right-drawer absolute bottom-0 left-[calc(100%+8px)] z-50 rounded-xl bg-[#18110c] border border-[#c89b3c]/80 p-2 shadow-[0_14px_36px_rgba(8,5,3,0.95)] space-y-1.5 cursor-default opacity-100'
-                  : 'tablet-drawer absolute bottom-[calc(100%+10px)] left-0 z-50 w-[340px] sm:w-[420px] rounded-2xl bg-[#18110c] border border-[#c89b3c]/70 p-4 shadow-[0_18px_48px_rgba(8,5,3,0.92)] space-y-3 cursor-default opacity-100'
+                  ? 'mobile-right-drawer absolute bottom-0 left-[calc(100%+8px)] z-50 rounded-xl bg-[#18110c] border border-[#c89b3c]/80 p-2 shadow-2xl space-y-1.5 cursor-default opacity-100'
+                  : 'tablet-drawer absolute bottom-[calc(100%+10px)] left-0 z-50 w-[340px] sm:w-[420px] rounded-2xl bg-[#18110c] border border-[#c89b3c]/70 p-4 shadow-2xl space-y-3 cursor-default opacity-100'
               }
               style={
                 isMobile
@@ -589,7 +589,7 @@ export const BarbariansDrawerMenu: React.FC<BarbariansDrawerMenuProps> = ({
           isMobile
             ? 'h-[32px] px-2 text-[10px] leading-none whitespace-nowrap'
             : 'px-3 py-2 text-xs'
-        } rounded-lg border font-bold flex items-center justify-between gap-1.5 transition-colors cursor-pointer active:scale-98 opacity-100 ${isOpen
+        } rounded-lg border font-bold flex items-center justify-between gap-1.5 transition-colors cursor-pointer opacity-100 ${isOpen
           ? 'bg-[#362618] border-[#d4af37] text-amber-100'
           : 'bg-[#241a12] hover:bg-[#2f2217] border-[#c89b3c]/50 text-amber-200 shadow'
           }`}

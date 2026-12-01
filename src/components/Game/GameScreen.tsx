@@ -1571,72 +1571,78 @@ export const GameScreen: React.FC = () => {
 
   const getPhaseInstruction = (): string => {
     if (isPausedByHost) {
-      return 'Juego Pausado por el Anfitrión. El temporizador y todas las acciones están congelados.';
+      return 'Partida pausada por el anfitrión.';
     }
     if (phase === 'PAUSED_DISCONNECT') {
-      return 'Partida en pausa esperando la reconexión de un jugador.';
+      return 'Partida en pausa esperando reconexión.';
     }
     if (phase === 'ORDER_ROLL') {
-      return 'Fase de Orden de Turno: Lanzad los dados de iniciativa o confirmad el orden de salida.';
+      return 'Lanzad los dados para decidir el orden de salida.';
     }
     if (!isMyTurn) {
       if (botLiveNotice) {
         return botLiveNotice;
       }
       if (phase === 'WAITING_FOR_DICE') {
-        return `Esperando a que ${activePlayer?.name || 'el jugador activo'} lance los dados...`;
+        return `Esperando a que ${activePlayer?.name || 'el jugador activo'} lance los dados.`;
       }
-      return `Turno en curso de ${activePlayer?.name || 'otro jugador'}...`;
+      return `Turno de ${activePlayer?.name || 'otro jugador'}.`;
     }
     switch (phase) {
       case 'SETUP_SETTLEMENT_1':
-        return 'Colocación Inicial (Ronda 1): Selecciona un vértice disponible para colocar tu 1.º Poblado gratis.';
+        return 'Ronda 1. Elige un vértice para tu primer poblado.';
       case 'SETUP_ROAD_1':
-        return 'Colocación Inicial (Ronda 1): Selecciona una arista contigua para colocar tu 1.ª Carretera gratis.';
+        return 'Ronda 1. Elige una arista contigua para tu primera carretera.';
       case 'SETUP_SETTLEMENT_2':
-        return hasCitiesKnights(config) ? 'Colocación inicial (ronda 2): funda tu ciudad; recibes un recurso básico por terreno adyacente.' : 'Colocación Inicial (Ronda 2): Coloca tu 2.º Poblado (recibirás los recursos de los terrenos adyacentes).';
+        return hasCitiesKnights(config)
+          ? 'Ronda 2. Funda tu ciudad inicial para recibir los recursos adyacentes.'
+          : 'Ronda 2. Coloca tu segundo poblado para recibir los recursos adyacentes.';
       case 'SETUP_ROAD_2':
-        return 'Colocación Inicial (Ronda 2): Coloca tu 2.ª Carretera adyacente.';
+        return 'Ronda 2. Coloca tu segunda carretera adyacente.';
       case 'WAITING_FOR_DICE':
-        return 'Fase Obligatoria de Dados: Lanza los dados en el centro de la pantalla antes de realizar cualquier acción.';
+        return 'Lanza los dados para comenzar el turno.';
       case 'ROBBER_DISCARD':
-        return 'Esperando el descarte obligatorio de cartas; el límite depende de las murallas de cada jugador.';
+        return 'Esperando el descarte de cartas.';
       case 'ROBBER_MOVE':
-        return 'Selecciona cualquier hexágono terrestre (incluso el actual) para posicionar al Ladrón y robar 1 recurso.';
+        return 'Elige un hexágono terrestre para mover al ladrón y robar 1 carta.';
       case 'ROBBER_STEAL':
-        return 'Elige a cuál de los jugadores adyacentes al hexágono deseas robarle 1 carta al azar.';
+        return 'Elige a qué jugador adyacente robarle 1 carta.';
       case 'ROAD_BUILDING_DEV':
-        return `Construcción de Carreteras activa: Coloca ${turn.freeRoadsRemaining} carretera(s) sin coste.`;
-      case 'CK_CHOICE': return 'Ciudades y Caballeros: se está resolviendo una elección del jugador indicado.';
-      case 'SPECIAL_BUILD_PHASE': return 'Construcción especial: puedes construir, mejorar ciudades y reclutar, activar o ascender caballeros. Al terminar, pulsa el botón del panel.';
+        return `Coloca ${turn.freeRoadsRemaining} carretera(s) sin coste.`;
+      case 'CK_CHOICE':
+        return 'Resolviendo una elección pendiente de Ciudades y Caballeros.';
+      case 'SPECIAL_BUILD_PHASE':
+        return 'Fase de construcción especial. Construye o mejora y pulsa al terminar.';
       case 'MAIN_PHASE':
         if (activeKnightMode === 'RECRUIT_KNIGHT')
-          return 'Selecciona una intersección iluminada en tus caminos para colocar tu Caballero básico.';
+          return 'Elige una intersección iluminada para reclutar tu caballero.';
         if (activeKnightMode === 'PROMOTE_KNIGHT')
-          return 'Selecciona uno de tus Caballeros iluminados para ascenderlo de rango.';
+          return 'Elige uno de tus caballeros iluminados para ascenderlo.';
         if (activeKnightMode === 'ACTIVATE_KNIGHT')
-          return 'Selecciona uno de tus Caballeros inactivos iluminados para activarlo.';
+          return 'Elige uno de tus caballeros inactivos para activarlo.';
         if (activeKnightMode === 'EXPEL_ROBBER')
-          return 'Selecciona tu Caballero activo contiguo al Ladrón o Pirata para expulsarlo.';
+          return 'Elige tu caballero activo junto al ladrón o pirata para expulsarlo.';
         if (activeKnightMode === 'MOVE_KNIGHT_FROM')
           return selectedKnightMoveFrom
-            ? 'Paso 2: Selecciona la intersección destino iluminada para mover tu Caballero.'
-            : 'Paso 1: Selecciona el Caballero activo que deseas desplazar.';
+            ? 'Elige la intersección destino para mover tu caballero.'
+            : 'Elige el caballero activo que quieres desplazar.';
         if (isPlacingMerchant)
-          return 'Selecciona un hexágono de recurso iluminado junto a tus poblados/ciudades para situar al Mercader.';
+          return 'Elige un hexágono de recurso junto a tus edificios para situar al mercader.';
         if (activeProgressCard?.type === 'DIPLOMAT')
           return selectedDiplomatEdgeId
-            ? 'Paso 2: Selecciona una arista iluminada para reubicar tu carretera/barco, o pulsa Cancelar.'
-            : 'Selecciona una carretera o barco iluminado con un extremo abierto para retirarlo.';
+            ? 'Elige una arista iluminada para reubicar la pieza o retírala.'
+            : 'Elige una carretera o barco abierto para retirarlo.';
         if (buildMode === 'CITY_WALL')
-          return 'Selecciona una de tus Ciudades iluminadas para construir tu Muralla (+2 cartas seguras).';
+          return 'Elige una de tus ciudades para construir una muralla.';
         if (buildMode === 'ROAD')
-          return 'Selecciona una arista iluminada en el mapa para construir tu Carretera.';
+          return 'Elige una arista iluminada para construir una carretera.';
         if (buildMode === 'SETTLEMENT')
-          return 'Selecciona un vértice iluminado conectado a tu carretera para construir tu Poblado.';
+          return 'Elige un vértice iluminado para construir un poblado.';
         if (buildMode === 'CITY')
-          return 'Selecciona uno de tus Poblados iluminados para mejorarlo a Ciudad.';
-        return hasCitiesKnights(config) ? 'Fase principal: construye, comercia, gestiona tus caballeros y juega progreso.' : 'Fase Principal: Construye, comercia con la Banca/Puertos o con otros colonos, juega Desarrollo o pasa el turno.';
+          return 'Elige uno de tus poblados para mejorarlo a ciudad.';
+        return hasCitiesKnights(config)
+          ? 'Construye, comercia, gestiona tus caballeros o juega progreso.'
+          : 'Construye, comercia, juega desarrollo o pasa el turno.';
       default:
         return '';
     }
@@ -1689,43 +1695,43 @@ export const GameScreen: React.FC = () => {
 
       {/* Top Header Bar (Desktop & Tablet ONLY; Mobile uses clean floating corner controls) */}
       {!isMobile && (
-      <header className="tablet-header h-14 px-4 bg-gradient-to-r from-[#1c130d] via-[#140e09] to-[#1c130d] border-b border-[#d4af37]/35 flex items-center justify-between gap-3 shrink-0 z-30 shadow-xl">
+      <header className="tablet-header h-14 px-4 bg-[#160f0a] border-b border-[#c89b3c]/30 flex items-center justify-between gap-3 shrink-0 z-30 shadow-lg">
         <div className="flex items-center gap-3">
-          <span className="tablet-header-title font-display text-lg font-extrabold text-amber-400 tracking-wider drop-shadow">
+          <span className="tablet-header-title font-display text-lg font-bold text-[#e5c26b] tracking-wider">
             CATAN
           </span>
-          <span className="tablet-header-badge font-mono text-xs px-2.5 py-0.5 rounded-lg bg-[#0d0906] text-amber-300 border border-[#d4af37]/40">
+          <span className="tablet-header-badge font-mono text-xs px-2.5 py-0.5 rounded-lg bg-[#0d0906] text-amber-200 border border-[#c89b3c]/35">
             Sala {gameState.roomCode}
           </span>
           <span className="hidden md:inline-flex text-xs text-stone-400">
-            Meta: <strong className="text-amber-300 ml-1">{config.victoryPointsTarget} PV</strong>
+            Meta <strong className="text-[#e5c26b] ml-1 tabular-nums">{config.victoryPointsTarget} PV</strong>
           </span>
 
           {/* Active Custom House Rules Badges */}
           <div className="hidden 2xl:flex items-center gap-1.5">
             {config.desertInCenter && (
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-[#d4af37]/40 text-amber-200 font-semibold">
-                Desierto Central
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#241a12] border border-[#c89b3c]/35 text-amber-200 font-medium">
+                Desierto central
               </span>
             )}
             {config.minSettlementDistance === 1 && (
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-[#d4af37]/40 text-amber-200 font-semibold">
-                Distancia: 1 arista
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#241a12] border border-[#c89b3c]/35 text-amber-200 font-medium">
+                Distancia 1 arista
               </span>
             )}
             {config.allowInstantDevCards && (
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/50 text-purple-200 font-semibold">
-                Desarrollo Inmediato
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#261933] border border-purple-400/40 text-purple-200 font-medium">
+                Desarrollo inmediato
               </span>
             )}
             {config.turnActionRestriction === 'LEVEL_2_LIMITED' && (
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-[#d4af37]/40 text-amber-200 font-semibold">
-                Nivel 2: 1 Infra + 1 Comercio
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#241a12] border border-[#c89b3c]/35 text-amber-200 font-medium">
+                Nivel 2 limitado
               </span>
             )}
             {config.turnActionRestriction === 'LEVEL_3_STRICT' && (
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-500/20 border border-red-400/50 text-red-200 font-semibold">
-                Nivel 3: Construir O Comerciar
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#2e1417] border border-red-500/45 text-red-200 font-medium">
+                Nivel 3 estricto
               </span>
             )}
           </div>
@@ -1733,12 +1739,12 @@ export const GameScreen: React.FC = () => {
 
         {/* Center Phase Instruction Banner */}
         <div
-          className={`tablet-header-instruction flex-1 max-w-xl px-4 py-1.5 rounded-xl border text-center text-xs font-bold truncate ${
+          className={`tablet-header-instruction flex-1 max-w-xl px-4 py-1.5 rounded-lg border text-center text-xs font-semibold truncate ${
             isPausedByHost
-              ? 'bg-amber-950/80 border-amber-400 text-amber-200'
+              ? 'bg-[#2a1c0e] border-[#c89b3c] text-amber-200'
               : isMyTurn
-              ? 'bg-amber-500/15 border-[#d4af37]/60 text-amber-100 shadow-inner'
-              : 'bg-[#0d0906]/90 border-stone-800 text-stone-300'
+              ? 'bg-[#241a12] border-[#c89b3c]/55 text-amber-100'
+              : 'bg-[#0d0906] border-[#2e2218] text-stone-300'
           }`}
         >
           {getPhaseInstruction()}
@@ -1747,33 +1753,33 @@ export const GameScreen: React.FC = () => {
         {/* Right: Turn Timer, Host-Only Pause Button, Settings Button & Abandon Button */}
         <div className="flex items-center gap-2">
           {remainingSec !== null && (
-            <div className="game-turn-timer flex items-center gap-2 bg-[#0d0906] px-3 py-1 rounded-xl border border-[#d4af37]/30">
+            <div className="game-turn-timer flex items-center gap-2 bg-[#0d0906] px-3 py-1 rounded-lg border border-[#c89b3c]/30">
               <Clock
                 className={`w-4 h-4 ${
                   isPausedByHost
                     ? 'text-amber-300'
                     : isLowTime
-                    ? 'text-red-400 animate-bounce'
-                    : 'text-amber-400'
+                    ? 'text-red-400'
+                    : 'text-[#c89b3c]'
                 }`}
               />
               <div className="w-20 sm:w-24">
-                <div className="flex justify-between text-[10px] font-bold mb-0.5">
+                <div className="flex justify-between text-[10px] font-semibold mb-0.5">
                   <span className={isLowTime ? 'text-red-400' : 'text-stone-400'}>
-                    {isPausedByHost ? 'PAUSADO' : 'Tiempo'}
+                    {isPausedByHost ? 'Pausado' : 'Tiempo'}
                   </span>
-                  <span className={isLowTime ? 'text-red-400 font-black' : 'text-amber-200'}>
+                  <span className={isLowTime ? 'text-red-400 font-bold tabular-nums' : 'text-amber-200 tabular-nums'}>
                     {remainingSec}s
                   </span>
                 </div>
-                <div className="h-1.5 w-full bg-stone-800 rounded-full overflow-hidden">
+                <div className="h-1.5 w-full bg-[#261c14] rounded-full overflow-hidden">
                   <div
-                    className={`h-full transition-all duration-300 ${
+                    className={`h-full transition-[width] duration-300 ${
                       isPausedByHost
                         ? 'bg-amber-500/60'
                         : isLowTime
-                        ? 'bg-red-500 animate-pulse'
-                        : 'bg-amber-400'
+                        ? 'bg-red-500'
+                        : 'bg-[#c89b3c]'
                     }`}
                     style={{ width: `${timerPercent}%` }}
                   />
@@ -1792,12 +1798,12 @@ export const GameScreen: React.FC = () => {
                   dispatchAction({ type: 'TOGGLE_HOST_PAUSE' });
                 }
               }}
-              className={`tablet-header-btn px-3 py-1.5 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shadow active:scale-95 ${
+              className={`tablet-header-btn px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
                 isPausedByHost || phase === 'PAUSED_DISCONNECT'
-                  ? 'bg-emerald-600 hover:bg-emerald-500 border-emerald-300 text-stone-950 animate-pulse'
-                  : 'bg-amber-500/20 hover:bg-amber-500/30 border-[#d4af37]/60 text-amber-200'
+                  ? 'bg-emerald-600 hover:bg-emerald-500 border-emerald-400/70 text-stone-950'
+                  : 'bg-[#241a12] hover:bg-[#312317] border-[#c89b3c]/45 text-amber-200'
               }`}
-              title="Pausar o reanudar la partida para todos los jugadores"
+              title="Pausar o reanudar la partida"
             >
               {isPausedByHost || phase === 'PAUSED_DISCONNECT' ? (
                 <>
@@ -1817,8 +1823,8 @@ export const GameScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => dispatchAction({ type: 'RESUME_GAME' })}
-              className="tablet-header-btn px-3 py-1.5 rounded-xl border border-emerald-400 bg-emerald-600 hover:bg-emerald-500 text-stone-950 text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shadow animate-pulse active:scale-95"
-              title="Reanudar la partida pausada por desconexión"
+              className="tablet-header-btn px-3 py-1.5 rounded-lg border border-emerald-400/70 bg-emerald-600 hover:bg-emerald-500 text-stone-950 text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 cursor-pointer"
+              title="Reanudar la partida"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>Reanudar</span>
@@ -1828,9 +1834,9 @@ export const GameScreen: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowSettingsModal(true)}
-            className={`tablet-header-btn px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer active:scale-95 ${
+            className={`tablet-header-btn px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
               effectiveLowEndMode
-                ? 'bg-[#192836] border-sky-400/60 text-sky-200'
+                ? 'bg-[#163447] border-sky-400/60 text-sky-200'
                 : 'bg-[#211710] hover:bg-[#2c1f16] border-[#c89b3c]/35 text-amber-200'
             }`}
             title="Ajustes de rendimiento y animaciones"
@@ -1840,15 +1846,15 @@ export const GameScreen: React.FC = () => {
           </button>
 
           {isPausedByHost && (
-            <span className="text-white text-xs font-semibold tracking-wider px-2.5 py-1 rounded-xl bg-stone-900/90 border border-stone-600/70 shadow-sm animate-pulse">
-              JUEGO PAUSADO
+            <span className="text-stone-100 text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#261c14] border border-[#c89b3c]/40">
+              Pausado
             </span>
           )}
 
           <button
             type="button"
             onClick={() => setShowAbandonModal(true)}
-            className="tablet-header-btn px-3 py-1.5 rounded-xl bg-red-950/75 hover:bg-red-900 border border-red-500/40 text-red-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer active:scale-95"
+            className="tablet-header-btn px-3 py-1.5 rounded-lg bg-[#2a1210] hover:bg-[#3a1815] border border-red-500/40 text-red-200 text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Abandonar</span>
@@ -1862,12 +1868,12 @@ export const GameScreen: React.FC = () => {
         const ringRadius = 10;
         const ringCirc = 2 * Math.PI * ringRadius;
         const ringDashOffset = ringCirc * (1 - Math.max(0, Math.min(100, timerPercent)) / 100);
-        const activeColorHex = activePlayer ? PLAYER_COLORS[activePlayer.color].primary : '#f59e0b';
+        const activeColorHex = activePlayer ? PLAYER_COLORS[activePlayer.color].primary : '#c89b3c';
         return (
           <>
             {/* Top-Left Visual Timer */}
             <div
-              className="fixed z-30 pointer-events-auto flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#160f0a]/92 border border-[#d4af37]/60 shadow-xl"
+              className="fixed z-30 pointer-events-auto flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#160f0a] border border-[#c89b3c]/55 shadow-lg"
               style={{
                 top: 'max(6px, env(safe-area-inset-top))',
                 left: 'max(8px, env(safe-area-inset-left))',
@@ -1899,7 +1905,7 @@ export const GameScreen: React.FC = () => {
                   )}
                 </svg>
                 <span
-                  className="absolute w-2.5 h-2.5 rounded-full border border-white/80 shadow"
+                  className="absolute w-2.5 h-2.5 rounded-full border border-white/80"
                   style={{ backgroundColor: activeColorHex }}
                 />
               </div>
@@ -1907,22 +1913,22 @@ export const GameScreen: React.FC = () => {
               {remainingSec !== null ? (
                 <div className="flex flex-col leading-none pr-0.5">
                   <span
-                    className={`font-mono text-xs font-black tabular-nums ${
+                    className={`font-mono text-xs font-bold tabular-nums ${
                       isPausedByHost
                         ? 'text-amber-300'
                         : isLowTime
-                        ? 'text-red-400 animate-pulse'
+                        ? 'text-red-400'
                         : 'text-amber-100'
                     }`}
                   >
                     {remainingSec}s
                   </span>
                   {isPausedByHost && (
-                    <span className="text-[8px] font-bold text-amber-300 uppercase">Pausa</span>
+                    <span className="text-[8px] font-semibold text-amber-300">Pausa</span>
                   )}
                 </div>
               ) : (
-                <span className="text-[11px] font-bold text-amber-100 max-w-[78px] truncate pr-1">
+                <span className="text-[11px] font-semibold text-amber-100 max-w-[78px] truncate pr-1">
                   {isMyTurn ? 'Tu turno' : activePlayer?.name || 'Turno'}
                 </span>
               )}
@@ -1947,10 +1953,10 @@ export const GameScreen: React.FC = () => {
                     }
                   }}
                   aria-label={isPausedByHost ? 'Reanudar partida' : 'Pausar partida'}
-                  className={`w-8 h-8 rounded-xl border flex items-center justify-center shadow-lg cursor-pointer active:scale-95 ${
+                  className={`w-8 h-8 rounded-lg border flex items-center justify-center shadow-lg transition-colors duration-150 cursor-pointer ${
                     isPausedByHost || phase === 'PAUSED_DISCONNECT'
-                      ? 'bg-emerald-600 border-emerald-300 text-stone-950'
-                      : 'bg-[#160f0a]/92 border-[#d4af37]/55 text-amber-200'
+                      ? 'bg-emerald-600 border-emerald-400/70 text-stone-950'
+                      : 'bg-[#160f0a] border-[#c89b3c]/50 text-amber-200'
                   }`}
                 >
                   {isPausedByHost || phase === 'PAUSED_DISCONNECT' ? (
@@ -1966,7 +1972,7 @@ export const GameScreen: React.FC = () => {
                   type="button"
                   onClick={() => dispatchAction({ type: 'RESUME_GAME' })}
                   aria-label="Reanudar partida"
-                  className="w-8 h-8 rounded-xl border border-emerald-300 bg-emerald-600 text-stone-950 flex items-center justify-center shadow-lg cursor-pointer"
+                  className="w-8 h-8 rounded-lg border border-emerald-400/70 bg-emerald-600 text-stone-950 flex items-center justify-center shadow-lg cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                 </button>
@@ -1976,7 +1982,7 @@ export const GameScreen: React.FC = () => {
                 type="button"
                 onClick={() => setShowAbandonModal(true)}
                 aria-label="Abandonar partida"
-                className="w-8 h-8 rounded-xl bg-red-950/90 border border-red-500/45 text-red-200 flex items-center justify-center shadow-lg cursor-pointer active:scale-95"
+                className="w-8 h-8 rounded-lg bg-[#2a1210] border border-red-500/45 text-red-200 flex items-center justify-center shadow-lg transition-colors duration-150 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
               </button>
@@ -1984,10 +1990,10 @@ export const GameScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsTabletRightPanelVisible((v) => !v)}
-                className={`h-8 px-2.5 rounded-xl border text-[11px] font-black shadow-lg flex items-center gap-1 cursor-pointer active:scale-95 ${
+                className={`h-8 px-2.5 rounded-lg border text-[11px] font-bold shadow-lg flex items-center gap-1 transition-colors duration-150 cursor-pointer ${
                   isTabletRightPanelVisible
-                    ? 'bg-[#c89b3c] border-amber-200 text-stone-950'
-                    : 'bg-[#160f0a]/92 border-[#d4af37]/60 text-amber-200'
+                    ? 'bg-[#c89b3c] border-[#e5c26b] text-[#110c08]'
+                    : 'bg-[#160f0a] border-[#c89b3c]/55 text-amber-200'
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
@@ -2091,10 +2097,9 @@ export const GameScreen: React.FC = () => {
           {/* Seafarers: Pirate & Robber selection prompt (Desktop/Tablet) */}
           {!isMobile && isMovingRobber && isSeafarers && isMyTurn && !isPausedByHost && (
             <div className="absolute top-16 inset-x-0 z-30 flex justify-center pointer-events-none px-4">
-              <div className="flex items-center gap-2 bg-[#120904]/95 border-2 border-amber-500/80 text-amber-200 px-4 py-2 rounded-2xl text-xs font-black shadow-2xl backdrop-blur-md pointer-events-auto">
-                <span className="text-base">🏴‍☠️</span>
+              <div className="flex items-center gap-2 bg-[#160f0a] border border-[#c89b3c]/70 text-amber-100 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl pointer-events-auto">
                 <span>
-                  Haz clic en un terreno para mover el <strong>Ladrón</strong>, o en el mar para mover el <strong>Barco Pirata</strong>.
+                  Pulsa en un terreno para mover al <strong>ladrón</strong> o en el mar para mover el <strong>barco pirata</strong>.
                 </span>
               </div>
             </div>
@@ -2103,19 +2108,19 @@ export const GameScreen: React.FC = () => {
           {/* Seafarers: Move Ship helper prompt (Desktop/Tablet) */}
           {!isMobile && buildMode === 'MOVE_SHIP' && isMyTurn && !isPausedByHost && (
             <div className="absolute top-16 inset-x-0 z-30 flex justify-center pointer-events-none px-4">
-              <div className="flex items-center gap-3 bg-[#0a192f]/95 border-2 border-sky-400 text-sky-200 px-4 py-2 rounded-2xl text-xs font-black shadow-2xl backdrop-blur-md pointer-events-auto">
-                <Anchor className="w-4 h-4 text-sky-400 animate-spin" />
+              <div className="flex items-center gap-3 bg-[#10202b] border border-sky-400/70 text-sky-100 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl pointer-events-auto">
+                <Anchor className="w-4 h-4 text-sky-300 shrink-0" />
                 <span>
                   {!selectedMovableShipId
-                    ? 'Selecciona un barco al final de una ruta abierta para moverlo'
-                    : 'Selecciona una posición marítima válida para colocar el barco'}
+                    ? 'Selecciona un barco al final de una ruta abierta para moverlo.'
+                    : 'Selecciona una posición marítima válida para colocar el barco.'}
                 </span>
                 <button
                   onClick={() => {
                     setSelectedMovableShipId(null);
                     setBuildMode(null);
                   }}
-                  className="px-2 py-0.5 bg-sky-950 border border-sky-500/40 rounded-lg text-[10px] text-sky-300 hover:text-white"
+                  className="px-2 py-0.5 bg-[#163447] border border-sky-500/40 rounded-md text-[11px] text-sky-200 hover:text-white transition-colors duration-150 cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -2126,22 +2131,22 @@ export const GameScreen: React.FC = () => {
           {/* Ciudades y Caballeros: Knight / Merchant / Diplomat / Bishop / Intrigue / Engineer / Inventor / Smith / Wall Helper floating banner (Desktop/Tablet) */}
           {!isMobile && isCitiesKnights && isMyTurn && !isPausedByHost && (activeKnightMode || isPlacingMerchant || activeProgressCard?.type === 'DIPLOMAT' || activeProgressCard?.type === 'BISHOP' || activeProgressCard?.type === 'INTRIGUE' || activeProgressCard?.type === 'ENGINEER' || activeProgressCard?.type === 'INVENTOR' || activeProgressCard?.type === 'SMITH' || buildMode === 'CITY_WALL') && (
             <div className="absolute top-16 inset-x-0 z-30 flex justify-center pointer-events-none px-4">
-              <div className="flex items-center gap-3 bg-[#1e140d]/95 border-2 border-amber-400 text-amber-100 px-4 py-2 rounded-2xl text-xs font-black shadow-2xl backdrop-blur-md pointer-events-auto animate-pulse">
-                <Swords className="w-4 h-4 text-amber-400 shrink-0" />
+              <div className="flex items-center gap-3 bg-[#1a130d] border border-[#c89b3c] text-amber-100 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl pointer-events-auto">
+                <Swords className="w-4 h-4 text-[#c89b3c] shrink-0" />
                 <span>
-                  {activeKnightMode === 'RECRUIT_KNIGHT' && 'Haz clic en una intersección iluminada para colocar tu Caballero (1 mineral + 1 oveja)'}
-                  {activeKnightMode === 'PROMOTE_KNIGHT' && 'Haz clic en un Caballero propio iluminado para ascenderlo (1 mineral + 1 oveja)'}
-                  {activeKnightMode === 'ACTIVATE_KNIGHT' && 'Haz clic en un Caballero inactivo iluminado para activarlo (1 trigo)'}
-                  {activeKnightMode === 'EXPEL_ROBBER' && 'Haz clic en tu Caballero activo junto al Ladrón o Pirata para expulsarlo'}
-                  {activeKnightMode === 'MOVE_KNIGHT_FROM' && (!selectedKnightMoveFrom ? 'Paso 1: Haz clic en el Caballero activo que quieres mover' : 'Paso 2: Haz clic en la intersección destino conectada')}
-                  {isPlacingMerchant && 'Haz clic en un hexágono de recurso iluminado para colocar al Mercader (comercio 2:1 y +1 PV)'}
-                  {activeProgressCard?.type === 'DIPLOMAT' && (!selectedDiplomatEdgeId ? 'Haz clic en una carretera o barco abierto para retirarlo' : 'Paso 2: Haz clic en una arista libre conectada para reubicar tu pieza')}
-                  {activeProgressCard?.type === 'BISHOP' && 'Haz clic en un hexágono para mover al Ladrón con el Obispo y robar a los rivales adyacentes'}
-                  {activeProgressCard?.type === 'INTRIGUE' && 'Haz clic en un caballero rival conectado a tus caminos para expulsarlo'}
-                  {activeProgressCard?.type === 'ENGINEER' && 'Ingeniero: Haz clic en una de tus Ciudades sin muralla para construir una Muralla GRATIS'}
-                  {activeProgressCard?.type === 'INVENTOR' && `Inventor: Haz clic en el ${selectedInventorHexIds.length === 0 ? '1.er' : '2.º'} hexágono iluminado para intercambiar sus números (${selectedInventorHexIds.length}/2)`}
-                  {activeProgressCard?.type === 'SMITH' && `Fragua: Haz clic en 1 o 2 de tus caballeros iluminados para ascenderlos gratis (${selectedSmithVertexIds.length}/2)`}
-                  {buildMode === 'CITY_WALL' && 'Haz clic en una de tus Ciudades iluminadas para construir una Muralla (2 arcillas)'}
+                  {activeKnightMode === 'RECRUIT_KNIGHT' && 'Elige una intersección iluminada para reclutar tu caballero (1 mineral y 1 oveja).'}
+                  {activeKnightMode === 'PROMOTE_KNIGHT' && 'Elige uno de tus caballeros iluminados para ascenderlo (1 mineral y 1 oveja).'}
+                  {activeKnightMode === 'ACTIVATE_KNIGHT' && 'Elige un caballero inactivo iluminado para activarlo (1 trigo).'}
+                  {activeKnightMode === 'EXPEL_ROBBER' && 'Elige tu caballero activo junto al ladrón o pirata para expulsarlo.'}
+                  {activeKnightMode === 'MOVE_KNIGHT_FROM' && (!selectedKnightMoveFrom ? 'Elige el caballero activo que quieres mover.' : 'Elige la intersección destino conectada.')}
+                  {isPlacingMerchant && 'Elige un hexágono de recurso iluminado para colocar al mercader (2:1 y +1 PV).'}
+                  {activeProgressCard?.type === 'DIPLOMAT' && (!selectedDiplomatEdgeId ? 'Elige una carretera o barco abierto para retirarlo.' : 'Elige una arista libre conectada para reubicar la pieza.')}
+                  {activeProgressCard?.type === 'BISHOP' && 'Elige un hexágono para mover al ladrón con el Obispo y robar a los rivales adyacentes.'}
+                  {activeProgressCard?.type === 'INTRIGUE' && 'Elige un caballero rival conectado a tus caminos para expulsarlo.'}
+                  {activeProgressCard?.type === 'ENGINEER' && 'Ingeniero. Elige una de tus ciudades sin muralla para construir una muralla gratis.'}
+                  {activeProgressCard?.type === 'INVENTOR' && `Inventor. Elige el ${selectedInventorHexIds.length === 0 ? 'primer' : 'segundo'} hexágono para intercambiar sus números (${selectedInventorHexIds.length}/2).`}
+                  {activeProgressCard?.type === 'SMITH' && `Fragua. Elige 1 o 2 de tus caballeros para ascenderlos gratis (${selectedSmithVertexIds.length}/2).`}
+                  {buildMode === 'CITY_WALL' && 'Elige una de tus ciudades iluminadas para construir una muralla (2 arcillas).'}
                 </span>
                 {activeProgressCard?.type === 'DIPLOMAT' && selectedDiplomatEdgeId && (
                   <button
@@ -2155,7 +2160,7 @@ export const GameScreen: React.FC = () => {
                       setSelectedDiplomatEdgeId(null);
                       setActiveProgressCard(null);
                     }}
-                    className="px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] font-black cursor-pointer"
+                    className="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-stone-950 text-[11px] font-semibold transition-colors duration-150 cursor-pointer"
                   >
                     Retirar a la mano
                   </button>
@@ -2172,7 +2177,7 @@ export const GameScreen: React.FC = () => {
                       setSelectedSmithVertexIds([]);
                       setActiveProgressCard(null);
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-stone-950 text-[10px] font-black cursor-pointer"
+                    className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-stone-950 text-[11px] font-semibold transition-colors duration-150 cursor-pointer"
                   >
                     Ascender ({selectedSmithVertexIds.length})
                   </button>
@@ -2189,7 +2194,7 @@ export const GameScreen: React.FC = () => {
                     setSelectedSmithVertexIds([]);
                     if (buildMode === 'CITY_WALL') setBuildMode(null);
                   }}
-                  className="px-2 py-1 rounded-lg bg-red-700/80 hover:bg-red-600 text-white text-[10px] font-black cursor-pointer"
+                  className="px-2 py-1 rounded-md bg-[#9e2b25] hover:bg-[#b5352e] text-white text-[11px] font-semibold transition-colors duration-150 cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -2204,20 +2209,20 @@ export const GameScreen: React.FC = () => {
               {currentQueuedNotice && !isPausedByHost && (
                 <motion.div
                   key={currentQueuedNotice.id}
-                  initial={{ opacity: 0, y: -14, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                  transition={{ duration: 0.22 }}
-                  className={`flex items-center gap-2.5 px-4 py-2 rounded-2xl border text-xs font-extrabold shadow-[0_12px_30px_rgba(0,0,0,0.88)] backdrop-blur-xl pointer-events-auto ${
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.16, ease: 'easeOut' }}
+                  className={`flex items-center gap-2.5 px-4 py-2 rounded-xl border text-xs font-semibold shadow-xl pointer-events-auto ${
                     currentQueuedNotice.kind === 'BANK_TRADE'
-                      ? 'bg-gradient-to-r from-[#23150b]/95 via-[#2e1b0d]/95 to-[#23150b]/95 border-orange-400/75 text-amber-100'
+                      ? 'bg-[#23150b] border-orange-400/65 text-amber-100'
                       : currentQueuedNotice.kind === 'KNIGHT'
-                      ? 'bg-gradient-to-r from-[#2e0b0b]/95 via-[#3d0f0f]/95 to-[#2e0b0b]/95 border-red-500/80 text-red-100'
+                      ? 'bg-[#2e0b0b] border-red-500/70 text-red-100'
                       : currentQueuedNotice.kind === 'DEV_CARD'
-                      ? 'bg-gradient-to-r from-[#10253b]/95 via-[#163452]/95 to-[#10253b]/95 border-sky-300/75 text-sky-100'
+                      ? 'bg-[#10253b] border-sky-300/65 text-sky-100'
                       : currentQueuedNotice.kind === 'PLAYER_TRADE'
-                      ? 'bg-gradient-to-r from-[#0e261b]/95 via-[#133526]/95 to-[#0e261b]/95 border-emerald-400/75 text-emerald-100'
-                      : 'bg-[#19120c]/95 border-amber-400/65 text-amber-100'
+                      ? 'bg-[#0e261b] border-emerald-400/65 text-emerald-100'
+                      : 'bg-[#19120c] border-[#c89b3c]/60 text-amber-100'
                   }`}
                 >
                   {currentQueuedNotice.kind === 'BANK_TRADE' ? (
@@ -2233,9 +2238,9 @@ export const GameScreen: React.FC = () => {
                   ) : currentQueuedNotice.kind === 'DEV_CARD' ? (
                     <Sparkles className="w-4 h-4 text-sky-300 shrink-0" />
                   ) : currentQueuedNotice.isBotActor ? (
-                    <Bot className="w-4 h-4 text-amber-400 shrink-0" />
+                    <Bot className="w-4 h-4 text-[#c89b3c] shrink-0" />
                   ) : (
-                    <Hammer className="w-4 h-4 text-amber-400 shrink-0" />
+                    <Hammer className="w-4 h-4 text-[#c89b3c] shrink-0" />
                   )}
 
                   <span>{currentQueuedNotice.message}</span>
@@ -2243,7 +2248,7 @@ export const GameScreen: React.FC = () => {
                   {((currentQueuedNotice.giveItems && currentQueuedNotice.giveItems.length > 0) ||
                     (currentQueuedNotice.receiveItems &&
                       currentQueuedNotice.receiveItems.length > 0)) && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-black/45 border border-white/15 text-[11px]">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-black/45 border border-white/15 text-[11px]">
                       {currentQueuedNotice.giveItems &&
                         currentQueuedNotice.giveItems.map((item, idx) => (
                           <span
@@ -2258,7 +2263,7 @@ export const GameScreen: React.FC = () => {
                         currentQueuedNotice.giveItems.length > 0 &&
                         currentQueuedNotice.receiveItems &&
                         currentQueuedNotice.receiveItems.length > 0 && (
-                          <span className="text-amber-400 mx-0.5">→</span>
+                          <span className="text-amber-300 mx-0.5">→</span>
                         )}
                       {currentQueuedNotice.receiveItems &&
                         currentQueuedNotice.receiveItems.map((item, idx) => (
@@ -2277,11 +2282,11 @@ export const GameScreen: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setNoticeQueue((prev) => prev.slice(1))}
-                    className="ml-1 p-2 -mr-1.5 rounded-xl hover:bg-white/10 active:scale-90 text-stone-300 hover:text-white transition cursor-pointer shrink-0 pointer-events-auto"
+                    className="ml-1 p-1.5 -mr-1 rounded-lg hover:bg-white/10 text-stone-300 hover:text-white transition-colors duration-150 cursor-pointer shrink-0 pointer-events-auto"
                     title="Cerrar aviso"
                     aria-label="Cerrar aviso"
                   >
-                    <X className="w-4 h-4 stroke-[2.5]" />
+                    <X className="w-4 h-4" />
                   </button>
                 </motion.div>
               )}
@@ -2297,13 +2302,15 @@ export const GameScreen: React.FC = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="absolute inset-0 z-35 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4 pointer-events-auto"
+                transition={{ duration: 0.16, ease: 'easeOut' }}
+                className="absolute inset-0 z-35 flex items-center justify-center bg-black/65 p-4 pointer-events-auto"
               >
                 <motion.div
-                  initial={{ scale: 0.85, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.9, opacity: 0 }}
-                  className="relative max-w-md w-full rounded-3xl bg-[#1c140e]/98 border-2 border-amber-500/80 p-6 text-center shadow-[0_25px_80px_rgba(0,0,0,0.95)] space-y-4"
+                  initial={{ y: 8, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: 6, opacity: 0 }}
+                  transition={{ duration: 0.16, ease: 'easeOut' }}
+                  className="relative max-w-md w-full rounded-2xl bg-[#1a130d] border border-[#c89b3c]/50 p-6 text-center shadow-xl space-y-4"
                 >
                   {(!isPausedByHost || me.isHost) && (
                     <button
@@ -2311,15 +2318,14 @@ export const GameScreen: React.FC = () => {
                       onClick={() => {
                         dispatchAction({ type: 'RESUME_GAME' });
                       }}
-                      className="absolute top-4 right-4 p-2 rounded-lg text-stone-400 hover:text-amber-200 hover:bg-stone-800 transition cursor-pointer"
+                      className="absolute top-4 right-4 p-2 rounded-lg text-stone-400 hover:text-amber-200 hover:bg-[#261c14] transition-colors duration-150 cursor-pointer"
                       title="Cerrar y reanudar"
+                      aria-label="Cerrar y reanudar"
                     >
                       <X className="w-5 h-5" />
                     </button>
                   )}
-                  <div className="w-14 h-14 mx-auto rounded-xl bg-amber-500/15 border border-[#c89b3c]/50 flex items-center justify-center text-amber-300">
-                    <PauseCircle className="w-8 h-8" />
-                  </div>
+                  <PauseCircle className="w-8 h-8 mx-auto text-[#c89b3c]" />
                   <div>
                     <h2 className="font-display text-xl font-bold text-amber-100">
                       Partida en pausa
@@ -2327,19 +2333,19 @@ export const GameScreen: React.FC = () => {
                     <p className="text-xs text-stone-300 mt-1">
                       {isPausedByHost
                         ? me.isHost
-                          ? 'Has pausado la partida. Pulsa abajo para reanudarla cuando estéis listos.'
-                          : 'La partida ha sido pausada por el anfitrión. Esperando a que reanude.'
-                        : 'La partida está pausada esperando resolver la situación de un jugador.'}
+                          ? 'Has pausado la partida.'
+                          : 'El anfitrión ha pausado la partida.'
+                        : 'Esperando la reconexión de un jugador.'}
                     </p>
                   </div>
                   {(!isPausedByHost || me.isHost) && (
-                    <div className="pt-2 flex justify-center">
+                    <div className="pt-1 flex justify-center">
                       <button
                         type="button"
                         onClick={() => {
                           dispatchAction({ type: 'RESUME_GAME' });
                         }}
-                        className="w-full py-3.5 px-6 rounded-lg bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/70 text-stone-950 font-bold text-sm tracking-wide flex items-center justify-center gap-2 shadow-xl cursor-pointer"
+                        className="w-full py-3 px-6 rounded-lg bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/60 text-stone-950 font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
                       >
                         <Play className="w-4 h-4 fill-current" />
                         <span>Reanudar partida</span>
@@ -2359,100 +2365,79 @@ export const GameScreen: React.FC = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
+                transition={{ duration: 0.15, ease: 'easeOut' }}
                 className={`absolute inset-0 z-30 flex items-center justify-center p-4 ${
-                  isMobile ? 'bg-black/75' : 'bg-black/50 backdrop-blur-[2px]'
+                  isMobile ? 'bg-black/75' : 'bg-black/55'
                 }`}
               >
                 {isMobile ? (
                   <motion.div
-                    initial={{ scale: 0.85, y: 14, opacity: 0 }}
-                    animate={{ scale: 1, y: 0, opacity: 1 }}
-                    exit={{ scale: 0.9, opacity: 0 }}
-                    transition={{ type: 'spring', stiffness: 340, damping: 24 }}
-                    className="w-full max-w-[225px] rounded-2xl bg-[#160f0a] border-2 border-[#d4af37] p-4 text-center shadow-[0_18px_50px_rgba(0,0,0,0.96)] space-y-3 opacity-100"
+                    initial={{ y: 8, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: 6, opacity: 0 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    className="w-full max-w-[225px] rounded-xl bg-[#160f0a] border border-[#c89b3c] p-4 text-center shadow-xl space-y-3 opacity-100"
                   >
-                    <div className="flex items-center justify-center gap-2.5">
-                      <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-50 to-amber-300 border border-amber-500 flex items-center justify-center text-stone-950 shadow">
-                        <Dices className="w-6 h-6 stroke-[2.2]" />
-                      </div>
-                      <h2 className="font-display text-base font-black text-amber-100">
+                    <div className="flex items-center justify-center gap-2">
+                      <Dices className="w-5 h-5 text-[#e5c26b]" />
+                      <h2 className="font-display text-base font-bold text-amber-100">
                         Tu turno
                       </h2>
                     </div>
 
-                    <motion.button
+                    <button
                       type="button"
-                      whileTap={{ scale: 0.96 }}
                       onClick={() => dispatchAction({ type: 'ROLL_DICE' })}
-                      className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-b from-amber-400 to-amber-600 border border-amber-200 text-stone-950 font-display font-black text-sm tracking-wide uppercase flex items-center justify-center gap-2 shadow-lg cursor-pointer"
+                      className="w-full py-2.5 px-4 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
                     >
-                      <Dices className="w-4 h-4 stroke-[2.5]" />
+                      <Dices className="w-4 h-4" />
                       <span>Lanzar dados</span>
-                    </motion.button>
+                    </button>
 
                     {isCitiesKnights && me.citiesKnights?.progressCards.some((c) => c.type === 'ALCHEMIST') && (
                       <button
                         type="button"
                         onClick={() => window.dispatchEvent(new Event('open-cities-knights'))}
-                        className="w-full py-2 px-3 rounded-xl bg-emerald-600 border border-emerald-300 text-stone-950 font-black text-[11px] uppercase flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
-                        <span>Alquimista</span>
+                        <span>Usar Alquimista</span>
                       </button>
                     )}
                   </motion.div>
                 ) : (
                 <motion.div
-                  initial={{ scale: 0.82, y: 24, opacity: 0 }}
-                  animate={{ scale: 1, y: 0, opacity: 1 }}
-                  exit={{ scale: 0.9, y: 12, opacity: 0 }}
-                  transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-                  className="max-w-md w-full rounded-3xl bg-gradient-to-b from-[#261b12]/95 via-[#18100a]/95 to-[#0f0a06]/98 border-2 border-[#d4af37] p-7 text-center shadow-[0_25px_90px_rgba(0,0,0,0.95)] space-y-5"
+                  initial={{ y: 10, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: 6, opacity: 0 }}
+                  transition={{ duration: 0.16, ease: 'easeOut' }}
+                  className="max-w-sm w-full rounded-2xl bg-[#18110c] border border-[#c89b3c]/60 p-6 text-center shadow-xl space-y-4"
                 >
-                  <div className="flex items-center justify-center gap-4">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-50 via-amber-100 to-amber-300 border-2 border-amber-500 shadow-[0_10px_25px_rgba(0,0,0,0.8)] flex items-center justify-center text-stone-950">
-                      <Dices className="w-9 h-9 stroke-[2.2]" />
-                    </div>
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-50 via-amber-100 to-amber-300 border-2 border-amber-500 shadow-[0_10px_25px_rgba(0,0,0,0.8)] flex items-center justify-center text-stone-950">
-                      <Dices className="w-9 h-9 stroke-[2.2]" />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <span className="inline-block px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] font-black uppercase tracking-widest text-amber-300">
-                      Turno #{turn.turnNumber} • Fase Obligatoria
-                    </span>
-                    <h2 className="font-display text-2xl font-black text-amber-100">
-                      Es tu Turno, {me.name}
+                  <div className="space-y-1">
+                    <Dices className="w-8 h-8 mx-auto text-[#e5c26b]" />
+                    <h2 className="font-display text-2xl font-bold text-amber-100">
+                      Tu turno, {me.name}
                     </h2>
-                    <p className="text-xs text-stone-300 leading-relaxed">
-                      Lanza los dados primero para producir recursos en la isla antes de
-                      construir, comerciar o jugar cartas de desarrollo.
-                    </p>
                   </div>
 
-                  <motion.button
+                  <button
                     type="button"
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
                     onClick={() => dispatchAction({ type: 'ROLL_DICE' })}
-                    className="w-full py-4 px-6 rounded-2xl bg-gradient-to-b from-amber-400 via-amber-500 to-yellow-600 hover:from-amber-300 hover:to-yellow-500 border-2 border-amber-200 text-stone-950 font-display font-black text-lg tracking-wider uppercase flex items-center justify-center gap-3 shadow-[0_10px_35px_rgba(245,158,11,0.55)] cursor-pointer"
+                    className="w-full py-3.5 px-6 rounded-xl bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-display font-bold text-base tracking-wide flex items-center justify-center gap-2.5 transition-colors duration-150 cursor-pointer"
                   >
-                    <Dices className="w-6 h-6 stroke-[2.5]" />
-                    <span>Lanzar Dados</span>
-                  </motion.button>
+                    <Dices className="w-5 h-5" />
+                    <span>Lanzar dados</span>
+                  </button>
 
                   {isCitiesKnights && me.citiesKnights?.progressCards.some((c) => c.type === 'ALCHEMIST') && (
-                    <motion.button
+                    <button
                       type="button"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
                       onClick={() => window.dispatchEvent(new Event('open-cities-knights'))}
-                      className="w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 border border-emerald-300 text-stone-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg cursor-pointer"
+                      className="w-full py-2.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-semibold text-xs flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
                     >
-                      <Sparkles className="w-4 h-4 stroke-[2.5]" />
-                      <span>🧪 Usar Alquimista (Elegir Dados)</span>
-                    </motion.button>
+                      <Sparkles className="w-4 h-4" />
+                      <span>Usar Alquimista (elegir dados)</span>
+                    </button>
                   )}
                 </motion.div>
                 )}
@@ -2474,20 +2459,20 @@ export const GameScreen: React.FC = () => {
           {/* Mercaderes y Bárbaros / Piratas y Exploradores: Floating Helper Banner for active map modes (Desktop/Tablet) */}
           {!isMobile && ((isBarbarians && activeBarbariansMode) || (isExplorersPirates && activeExplorersMode)) && isMyTurn && !isPausedByHost && (
             <div className="absolute top-14 inset-x-0 z-30 flex justify-center pointer-events-none px-4">
-              <div className="flex items-center gap-3 bg-[#1a120c] border border-[#c89b3c] text-amber-100 px-4 py-2 rounded-xl text-xs font-bold shadow-2xl pointer-events-auto">
+              <div className="flex items-center gap-3 bg-[#1a120c] border border-[#c89b3c] text-amber-100 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl pointer-events-auto">
                 <Swords className="w-4 h-4 text-[#d4af37] shrink-0" />
                 <span>
-                  {activeBarbariansMode === 'FISH_FREE_ROAD' && 'Pulsa en un camino iluminado para construir tu carretera gratis (5 pescados)'}
-                  {activeBarbariansMode === 'PLACE_BRIDGE' && 'Pulsa en un paso fluvial iluminado conectado a tu red para construir tu puente (2 arcillas + 1 madera)'}
-                  {activeBarbariansMode === 'PLACE_CAMEL' && `Pulsa en un camino iluminado para extender la caravana desde el oasis${pendingCamelBid.sheepCards + pendingCamelBid.wheatCards > 0 ? ` (puja: ${pendingCamelBid.sheepCards} lana, ${pendingCamelBid.wheatCards} trigo)` : ''}`}
-                  {activeBarbariansMode === 'PLACE_EDGE_KNIGHT' && 'Pulsa en un camino iluminado junto al Castillo para reclutar tu caballero'}
-                  {activeBarbariansMode === 'MOVE_EDGE_KNIGHT' && (!selectedEdgeKnightEdgeId ? 'Paso 1: Pulsa en el caballero en camino que deseas desplazar' : 'Paso 2: Pulsa en el camino terrestre contiguo iluminado')}
-                  {activeBarbariansMode === 'MOVE_EDGE_BARBARIAN' && (!selectedEdgeBarbarianId ? 'Paso 1: Pulsa en el camino donde se encuentra el bárbaro que deseas mover' : 'Paso 2: Pulsa en el camino terrestre destino iluminado')}
-                  {activeBarbariansMode === 'MOVE_WAGON' && `Pulsa en una encrucijada contigua iluminada para mover tu carromato (PM: ${me.barbarians?.wagonMpRemaining ?? 0})`}
-                  {activeExplorersMode === 'UPGRADE_HARBOR_CITY' && 'Pulsa en un poblado costero propio iluminado para mejorarlo a Ciudad Portuaria (2 trigos + 2 minerales)'}
-                  {activeExplorersMode === 'BUILD_EP_SHIP' && 'Pulsa en una travesía marítima iluminada junto a tu Ciudad Portuaria para botar tu barco (1 madera + 1 oveja)'}
-                  {activeExplorersMode === 'MOVE_EP_SHIP' && (!selectedEPShipId ? 'Paso 1: Pulsa en la travesía donde se encuentra el barco que deseas navegar' : 'Paso 2: Pulsa en una travesía marítima contigua para navegar (o en una encrucijada costera iluminada si lleva colono)')}
-                  {activeExplorersMode === 'PLACE_PIRATE_SHIP' && 'Pulsa en un hexágono de mar iluminado para situar el Barco Pirata'}
+                  {activeBarbariansMode === 'FISH_FREE_ROAD' && 'Elige un camino iluminado para construir una carretera gratis (5 pescados).'}
+                  {activeBarbariansMode === 'PLACE_BRIDGE' && 'Elige un paso fluvial iluminado para construir tu puente (2 arcillas y 1 madera).'}
+                  {activeBarbariansMode === 'PLACE_CAMEL' && `Elige un camino iluminado para extender la caravana desde el oasis${pendingCamelBid.sheepCards + pendingCamelBid.wheatCards > 0 ? ` (puja: ${pendingCamelBid.sheepCards} lana, ${pendingCamelBid.wheatCards} trigo)` : ''}.`}
+                  {activeBarbariansMode === 'PLACE_EDGE_KNIGHT' && 'Elige un camino iluminado junto al castillo para reclutar tu caballero.'}
+                  {activeBarbariansMode === 'MOVE_EDGE_KNIGHT' && (!selectedEdgeKnightEdgeId ? 'Elige el caballero que quieres desplazar.' : 'Elige el camino terrestre contiguo iluminado.')}
+                  {activeBarbariansMode === 'MOVE_EDGE_BARBARIAN' && (!selectedEdgeBarbarianId ? 'Elige el camino del bárbaro que quieres mover.' : 'Elige el camino destino iluminado.')}
+                  {activeBarbariansMode === 'MOVE_WAGON' && `Elige una encrucijada contigua iluminada para mover tu carromato (PM ${me.barbarians?.wagonMpRemaining ?? 0}).`}
+                  {activeExplorersMode === 'UPGRADE_HARBOR_CITY' && 'Elige un poblado costero propio para mejorarlo a ciudad portuaria (2 trigos y 2 minerales).'}
+                  {activeExplorersMode === 'BUILD_EP_SHIP' && 'Elige una travesía marítima junto a tu ciudad portuaria para botar un barco (1 madera y 1 oveja).'}
+                  {activeExplorersMode === 'MOVE_EP_SHIP' && (!selectedEPShipId ? 'Elige la travesía del barco que quieres mover.' : 'Elige una travesía contigua para navegar o una costa iluminada si lleva colono.')}
+                  {activeExplorersMode === 'PLACE_PIRATE_SHIP' && 'Elige un hexágono de mar iluminado para situar el barco pirata.'}
                 </span>
                 <button
                   type="button"
@@ -2498,7 +2483,7 @@ export const GameScreen: React.FC = () => {
                     setActiveExplorersMode(null);
                     setSelectedEPShipId(null);
                   }}
-                  className="px-2.5 py-1 rounded-md bg-[#9e2b25] hover:bg-[#b5352e] text-white text-[11px] font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded-md bg-[#9e2b25] hover:bg-[#b5352e] text-white text-[11px] font-semibold transition-colors duration-150 cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -2593,10 +2578,10 @@ export const GameScreen: React.FC = () => {
             }`}
           >
             {turn.diceRoll && (
-              <div className="flex items-center gap-2 bg-[#16110d]/95 backdrop-blur-xl border border-[#d4af37]/45 px-3.5 py-2 rounded-2xl shadow-2xl pointer-events-auto">
-                <Dices className="w-4 h-4 text-amber-400" />
-                <span className="text-xs text-stone-300">Dados:</span>
-                <span className="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 font-black text-sm">
+              <div className="flex items-center gap-2 bg-[#16110d] border border-[#c89b3c]/45 px-3 py-1.5 rounded-xl shadow-lg pointer-events-auto">
+                <Dices className="w-4 h-4 text-[#c89b3c]" />
+                <span className="text-xs text-stone-300">Dados</span>
+                <span className="px-2 py-0.5 rounded-md bg-[#2a1f14] text-[#e5c26b] font-bold text-sm tabular-nums">
                   {turn.diceRoll[0]} + {turn.diceRoll[1]} = {turn.diceRoll[0] + turn.diceRoll[1]}
                 </span>
               </div>
@@ -2622,8 +2607,8 @@ export const GameScreen: React.FC = () => {
                   className="pointer-events-auto relative group flex flex-col items-center select-none cursor-pointer"
                   title={
                     usesScenarioDevDeck
-                      ? `Mazo de Escenario: ${deckCount} cartas restantes`
-                      : `Mazo de Desarrollo: ${deckCount} cartas restantes`
+                      ? `Mazo de escenario (${deckCount} restantes)`
+                      : `Mazo de desarrollo (${deckCount} restantes)`
                   }
                   onClick={() => {
                     if (isPausedByHost) return;
@@ -2654,22 +2639,21 @@ export const GameScreen: React.FC = () => {
                   )}
 
                   {/* Top card of the deck with original reverse illustration */}
-                  <div className="relative w-16 h-24 rounded-xl overflow-hidden border-2 border-[#d4af37]/75 bg-[#16110d] shadow-[0_8px_25px_rgba(0,0,0,0.85)] group-hover:border-amber-300 group-hover:scale-105 transition-all">
+                  <div className="relative w-16 h-24 rounded-xl overflow-hidden border border-[#c89b3c]/75 bg-[#16110d] shadow-lg group-hover:border-[#e5c26b] transition-colors duration-150">
                     <img
                       src={deckBackSrc}
-                      alt="Mazo de Desarrollo"
+                      alt="Mazo de desarrollo"
                       className="w-full h-full object-cover select-none"
                       draggable={false}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-tr from-black/35 via-transparent to-amber-200/15 pointer-events-none" />
-                    <div className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-black/85 backdrop-blur-md border border-[#d4af37]/60 text-[10px] font-black text-amber-300 tracking-tighter">
+                    <div className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/85 border border-[#c89b3c]/60 text-[10px] font-bold text-[#e5c26b] tabular-nums">
                       {deckCount}
                     </div>
                   </div>
 
-                  <div className="mt-1 flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/75 border border-amber-500/30 text-[9px] font-bold text-amber-200/90 shadow-sm">
+                  <div className="mt-1 flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/80 border border-[#c89b3c]/30 text-[9px] font-semibold text-amber-200/90">
                     <span>{usesScenarioDevDeck ? 'Escenario' : 'Mazo'}</span>
-                    <span className="text-amber-400">({deckCount})</span>
+                    <span className="text-[#e5c26b]">({deckCount})</span>
                   </div>
                 </div>
               );
@@ -2682,11 +2666,11 @@ export const GameScreen: React.FC = () => {
                 className="pointer-events-auto relative group flex flex-col items-center select-none cursor-pointer"
                 title={
                   gameState.barbarians.currentEventCard
-                    ? `Evento actual: ${gameState.barbarians.currentEventCard.title} — Haz clic para ver detalles`
+                    ? `Evento actual: ${gameState.barbarians.currentEventCard.title}`
                     : `Mazo Eventos en Catán (${gameState.barbarians.eventDeck.length} cartas)`
                 }
               >
-                <div className="relative w-20 h-32 rounded-xl overflow-hidden border-2 border-amber-400/80 bg-[#16110d] shadow-[0_10px_28px_rgba(0,0,0,0.9)] group-hover:scale-105 transition-all">
+                <div className="relative w-20 h-32 rounded-xl overflow-hidden border border-[#c89b3c]/75 bg-[#16110d] shadow-lg group-hover:border-[#e5c26b] transition-colors duration-150">
                   <img
                     src={
                       gameState.barbarians.currentEventCard
@@ -2697,11 +2681,11 @@ export const GameScreen: React.FC = () => {
                     className="w-full h-full object-cover select-none"
                     draggable={false}
                   />
-                  <div className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-black/85 border border-amber-400/60 text-[9px] font-black text-amber-300">
+                  <div className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/85 border border-[#c89b3c]/60 text-[9px] font-bold text-[#e5c26b] tabular-nums">
                     {gameState.barbarians.eventDeck.length}
                   </div>
                 </div>
-                <div className="mt-1 px-2 py-0.5 rounded-full bg-black/80 border border-amber-500/40 text-[9px] font-bold text-amber-200 max-w-[110px] truncate">
+                <div className="mt-1 px-2 py-0.5 rounded-full bg-black/80 border border-[#c89b3c]/35 text-[9px] font-semibold text-amber-200 max-w-[110px] truncate">
                   {gameState.barbarians.currentEventCard
                     ? gameState.barbarians.currentEventCard.title
                     : 'Eventos Catán'}
@@ -2774,7 +2758,7 @@ export const GameScreen: React.FC = () => {
                           });
                           clearAllMapSelections();
                         }}
-                        className="h-8 px-2.5 rounded-xl bg-emerald-600 border border-emerald-300 text-stone-950 text-[11px] font-black shadow-xl cursor-pointer"
+                        className="h-8 px-2.5 rounded-lg bg-emerald-600 border border-emerald-400/70 text-stone-950 text-[11px] font-bold shadow-lg cursor-pointer"
                       >
                         Retirar
                       </button>
@@ -2790,7 +2774,7 @@ export const GameScreen: React.FC = () => {
                           });
                           clearAllMapSelections();
                         }}
-                        className="h-8 px-2.5 rounded-xl bg-emerald-600 border border-emerald-300 text-stone-950 text-[11px] font-black shadow-xl cursor-pointer"
+                        className="h-8 px-2.5 rounded-lg bg-emerald-600 border border-emerald-400/70 text-stone-950 text-[11px] font-bold shadow-lg cursor-pointer"
                       >
                         Ascender ({selectedSmithVertexIds.length})
                       </button>
@@ -2798,9 +2782,9 @@ export const GameScreen: React.FC = () => {
                     <button
                       type="button"
                       onClick={clearAllMapSelections}
-                      className="h-8 px-2.5 rounded-xl bg-[#9e2b25] border border-red-300/70 text-white text-[11px] font-black flex items-center gap-1 shadow-xl cursor-pointer active:scale-95"
+                      className="h-8 px-2.5 rounded-lg bg-[#9e2b25] border border-red-300/60 text-white text-[11px] font-bold flex items-center gap-1 shadow-lg cursor-pointer"
                     >
-                      <X className="w-3.5 h-3.5 stroke-[2.6]" />
+                      <X className="w-3.5 h-3.5" />
                       <span>Cancelar</span>
                     </button>
                   </div>
@@ -2810,11 +2794,11 @@ export const GameScreen: React.FC = () => {
                       {isMobileActionsOpen && (
                         <motion.div
                           key="mobile-actions-popover"
-                          initial={{ opacity: 0, y: 10, scale: 0.96 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                          transition={{ duration: 0.14 }}
-                          className="absolute bottom-[calc(100%+6px)] left-0 w-[138px] p-1.5 rounded-xl bg-[#160f0a] border border-[#d4af37]/75 shadow-[0_14px_36px_rgba(0,0,0,0.95)] flex flex-col gap-1 opacity-100"
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 4 }}
+                          transition={{ duration: 0.14, ease: 'easeOut' }}
+                          className="absolute bottom-[calc(100%+6px)] left-0 w-[138px] p-1.5 rounded-xl bg-[#160f0a] border border-[#c89b3c]/70 shadow-xl flex flex-col gap-1 opacity-100"
                         >
                           <BuildDrawerMenu
                             isOpen={isBuildDrawerOpen}
@@ -2857,7 +2841,7 @@ export const GameScreen: React.FC = () => {
                               setTradeModalInitialTab('BANK');
                               setShowTradeModal(true);
                             }}
-                            className={`w-full h-8 px-2 rounded-lg border text-[10px] leading-none font-bold flex items-center justify-between gap-1 whitespace-nowrap transition-colors opacity-100 ${
+                            className={`w-full h-8 px-2 rounded-lg border text-[10px] leading-none font-bold flex items-center justify-between gap-1 whitespace-nowrap transition-colors duration-150 opacity-100 ${
                               isPausedByHost || (isMyTurn && isWaitingForMandatoryDice)
                                 ? 'bg-stone-900 border-stone-800 text-stone-500 cursor-not-allowed'
                                 : 'bg-[#b85a27] border-[#e2a46f]/70 text-amber-50 cursor-pointer'
@@ -2908,7 +2892,7 @@ export const GameScreen: React.FC = () => {
                                   setShowDevModal(true);
                                 }
                               }}
-                              className={`w-full h-8 px-2 rounded-lg border text-[10px] leading-none font-bold flex items-center justify-between gap-1 whitespace-nowrap transition-colors opacity-100 ${
+                              className={`w-full h-8 px-2 rounded-lg border text-[10px] leading-none font-bold flex items-center justify-between gap-1 whitespace-nowrap transition-colors duration-150 opacity-100 ${
                                 isPausedByHost || (!isCitiesKnights && isMyTurn && isWaitingForMandatoryDice)
                                   ? 'bg-stone-900 border-stone-800 text-stone-500 cursor-not-allowed'
                                   : 'bg-[#241a12] border-[#c89b3c]/45 text-amber-200 cursor-pointer'
@@ -3037,10 +3021,10 @@ export const GameScreen: React.FC = () => {
                           setIsMobileActionsOpen(true);
                         }
                       }}
-                      className={`h-8 px-2.5 rounded-xl border text-[11px] font-black flex items-center gap-1.5 shadow-xl cursor-pointer active:scale-95 transition ${
+                      className={`h-8 px-2.5 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 shadow-lg cursor-pointer transition-colors duration-150 ${
                         isMobileActionsOpen
-                          ? 'bg-[#d4af37] border-amber-200 text-stone-950'
-                          : 'bg-[#18110c]/96 border-[#d4af37]/75 text-amber-100'
+                          ? 'bg-[#c89b3c] border-[#e5c26b] text-[#110c08]'
+                          : 'bg-[#18110c] border-[#c89b3c]/70 text-amber-100'
                       }`}
                     >
                       <Hammer className="w-3.5 h-3.5 shrink-0" />
@@ -3062,8 +3046,8 @@ export const GameScreen: React.FC = () => {
             );
           })() : (
           <div className="game-build-controls absolute bottom-3 left-3 z-30 flex items-center pointer-events-auto">
-            <div className="tablet-action-box flex flex-col gap-1.5 w-[200px] sm:w-[225px] p-2 rounded-2xl bg-[#160f0a] border border-[#d4af37]/60 shadow-[0_10px_30px_rgba(0,0,0,0.95)] opacity-100">
-              {/* 1. Construir (C) */}
+            <div className="tablet-action-box flex flex-col gap-1.5 w-[200px] sm:w-[225px] p-2 rounded-xl bg-[#160f0a] border border-[#c89b3c]/50 shadow-xl opacity-100">
+              {/* Construir (C) */}
               <BuildDrawerMenu
                 isOpen={isBuildDrawerOpen}
                 onToggleOpen={() => setIsBuildDrawerOpen((o) => !o)}
@@ -3091,7 +3075,7 @@ export const GameScreen: React.FC = () => {
                 hasMedicineDiscount={Boolean(gameState.citiesKnights?.turnEffects?.medicine)}
               />
 
-              {/* 2. Intercambiar / Comerciar (I) */}
+              {/* Intercambiar / Comerciar (I) */}
               <button
                 type="button"
                 disabled={isPausedByHost || (isMyTurn && isWaitingForMandatoryDice)}
@@ -3099,15 +3083,15 @@ export const GameScreen: React.FC = () => {
                   setTradeModalInitialTab('BANK');
                   setShowTradeModal(true);
                 }}
-                className={`tablet-action-btn w-full px-3 py-2 rounded-lg border text-xs font-bold flex items-center justify-between gap-2 transition-colors opacity-100 ${
+                className={`tablet-action-btn w-full px-3 py-2 rounded-lg border text-xs font-semibold flex items-center justify-between gap-2 transition-colors duration-150 opacity-100 ${
                   isPausedByHost || (isMyTurn && isWaitingForMandatoryDice)
                     ? 'bg-stone-900 border-stone-800 text-stone-500 cursor-not-allowed'
-                    : 'bg-[#b85a27] hover:bg-[#c96630] border-[#e2a46f]/70 text-amber-50 shadow-[inset_0_1px_0_rgba(255,244,214,0.25)] cursor-pointer active:scale-98'
+                    : 'bg-[#b85a27] hover:bg-[#c96630] border-[#e2a46f]/60 text-amber-50 cursor-pointer'
                 }`}
                 title={
                   !tradePermission.allowed
                     ? tradePermission.reason
-                    : 'Comerciar con la Banca (4:1 o Puertos 3:1 / 2:1) o con otros jugadores (Atajo: I)'
+                    : 'Comerciar con la banca, puertos o jugadores'
                 }
               >
                 <span className="flex items-center gap-1.5 truncate">
@@ -3120,7 +3104,7 @@ export const GameScreen: React.FC = () => {
                   )}
                   <span className="truncate">Intercambiar</span>
                   {gameState.activeTradeOffers.length > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-red-600 text-white text-[9px] font-bold">
+                    <span className="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[9px] font-bold">
                       {gameState.activeTradeOffers.length}
                     </span>
                   )}
@@ -3132,11 +3116,11 @@ export const GameScreen: React.FC = () => {
 
               {gameState.config.seafarersScenario === 'WONDERS_OF_CATAN' && (
                 <button type="button" onClick={() => setShowWonders(true)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#c89b3c]/50 bg-[#2a1d11] hover:bg-[#362516] text-amber-100 text-xs font-bold flex items-center gap-2 opacity-100 cursor-pointer">
+                  className="w-full px-3 py-2 rounded-lg border border-[#c89b3c]/50 bg-[#2a1d11] hover:bg-[#362516] text-amber-100 text-xs font-semibold flex items-center gap-2 transition-colors duration-150 opacity-100 cursor-pointer">
                   <Award className="w-4 h-4 text-[#d4af37]" /> Maravillas
                 </button>
               )}
-              {/* 3. Cartas de Desarrollo / Progreso / Escenario (D) — oculto en Piratas y Exploradores */}
+              {/* Cartas de Desarrollo / Progreso / Escenario (D) */}
               {!isExplorersPirates && (
               <div className="relative group/progbtn w-full">
                 <button
@@ -3151,17 +3135,17 @@ export const GameScreen: React.FC = () => {
                       setShowDevModal(true);
                     }
                   }}
-                  className={`tablet-action-btn w-full px-3 py-2 rounded-lg border text-xs font-bold flex items-center justify-between gap-2 transition-colors opacity-100 ${
+                  className={`tablet-action-btn w-full px-3 py-2 rounded-lg border text-xs font-semibold flex items-center justify-between gap-2 transition-colors duration-150 opacity-100 ${
                     isPausedByHost || (!isCitiesKnights && isMyTurn && isWaitingForMandatoryDice)
                       ? 'bg-stone-900 border-stone-800 text-stone-500 cursor-not-allowed'
-                      : 'bg-[#241a12] hover:bg-[#2f2217] border-[#c89b3c]/45 text-amber-200 cursor-pointer shadow active:scale-98'
+                      : 'bg-[#241a12] hover:bg-[#2f2217] border-[#c89b3c]/45 text-amber-200 cursor-pointer'
                   }`}
                   title={
                     isCitiesKnights
-                      ? 'Ver tus Cartas de Progreso y Mazos (Atajo: D)'
+                      ? 'Ver cartas de progreso y mazos'
                       : usesScenarioDevDeck
-                      ? 'Ver y comprar cartas del mazo de escenario (Atajo: D)'
-                      : 'Ver o comprar Cartas de Desarrollo (Atajo: D)'
+                      ? 'Ver y comprar cartas del mazo de escenario'
+                      : 'Ver o comprar cartas de desarrollo'
                   }
                 >
                   <span className="flex items-center gap-1.5 truncate">
@@ -3174,7 +3158,7 @@ export const GameScreen: React.FC = () => {
                         : `Desarrollo (${unplayedDevCount})`}
                     </span>
                     {isCitiesKnights && (gameState.citiesKnights?.turnEffects?.harborPartners?.length ?? 0) > 0 && (
-                      <span className="px-1.5 py-0.2 rounded-full bg-[#c89b3c] text-stone-950 text-[9px] font-bold">
+                      <span className="px-1.5 py-0.5 rounded-full bg-[#c89b3c] text-stone-950 text-[9px] font-bold">
                         Puerto
                       </span>
                     )}
@@ -3187,8 +3171,8 @@ export const GameScreen: React.FC = () => {
                 {/* Hover Card Backs Fan Preview on Desktop fine pointers */}
                 {((isCitiesKnights && (me.citiesKnights?.progressCards.length ?? 0) > 0) ||
                   (!isCitiesKnights && !usesScenarioDevDeck && unplayedDevCount > 0)) && (
-                  <div className="hidden lg:group-hover/progbtn:flex absolute bottom-[calc(100%+8px)] left-0 z-50 p-2.5 rounded-xl bg-[#16100b] border border-[#c89b3c]/60 shadow-[0_14px_36px_rgba(0,0,0,0.9)] flex-col items-center gap-1.5 pointer-events-none min-w-[160px]">
-                    <span className="text-[10px] font-bold text-amber-300">
+                  <div className="hidden lg:group-hover/progbtn:flex absolute bottom-[calc(100%+8px)] left-0 z-50 p-2.5 rounded-xl bg-[#16100b] border border-[#c89b3c]/60 shadow-xl flex-col items-center gap-1.5 pointer-events-none min-w-[160px]">
+                    <span className="text-[10px] font-semibold text-amber-200">
                       {isCitiesKnights ? 'Tus cartas de progreso' : 'Cartas de desarrollo en mano'}
                     </span>
                     <div className="flex items-center justify-center -space-x-2 py-1">
@@ -3206,7 +3190,7 @@ export const GameScreen: React.FC = () => {
                             <img
                               key={idx}
                               src={CARD_BACK_PATHS.development}
-                              alt="Dorso de Desarrollo"
+                              alt="Dorso de desarrollo"
                               style={{ transform: `rotate(${(idx - (Math.min(unplayedDevCount, 6) - 1) / 2) * 8}deg)` }}
                               className="w-11 h-16 object-cover rounded border border-amber-300/70 shadow-lg bg-stone-900"
                             />
@@ -3217,7 +3201,7 @@ export const GameScreen: React.FC = () => {
               </div>
               )}
 
-              {/* 4. Caballeros (K) - Exclusivo Ciudades y Caballeros */}
+              {/* Caballeros (K) - Exclusivo Ciudades y Caballeros */}
               {isCitiesKnights && (
                 <KnightsDrawerMenu
                   isOpen={isKnightsDrawerOpen}
@@ -3238,7 +3222,7 @@ export const GameScreen: React.FC = () => {
                 />
               )}
 
-              {/* 4b. Mercaderes y Bárbaros - Cajón de acciones de escenario */}
+              {/* Mercaderes y Bárbaros - Cajón de acciones de escenario */}
               {isBarbarians && (
                 <BarbariansDrawerMenu
                   isOpen={isBarbariansDrawerOpen}
@@ -3285,7 +3269,7 @@ export const GameScreen: React.FC = () => {
                 />
               )}
 
-              {/* 4c. Piratas y Exploradores - Cajón de acciones de flota y misiones */}
+              {/* Piratas y Exploradores - Cajón de acciones de flota y misiones */}
               {isExplorersPirates && (
                 <ExplorersPiratesDrawerMenu
                   isOpen={isExplorersDrawerOpen}
@@ -3314,7 +3298,7 @@ export const GameScreen: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsTabletRightPanelVisible((v) => !v)}
-            className="game-players-toggle lg:hidden absolute top-2 right-2 z-30 px-3 py-2 rounded-xl bg-[#1d140e]/95 border border-[#d4af37]/60 text-amber-300 shadow-xl pointer-events-auto flex items-center gap-2 text-xs font-black backdrop-blur-md cursor-pointer active:scale-95 transition"
+            className="game-players-toggle lg:hidden absolute top-2 right-2 z-30 px-3 py-2 rounded-lg bg-[#1d140e] border border-[#c89b3c]/60 text-amber-200 shadow-lg pointer-events-auto flex items-center gap-2 text-xs font-bold cursor-pointer transition-colors duration-150"
             title="Mostrar u ocultar panel de jugadores y banca"
           >
             <Users className="w-4 h-4" />
@@ -3322,14 +3306,13 @@ export const GameScreen: React.FC = () => {
           </button>
           )}
 
-          {/* Right Area: NO outer rectangle/border line for the column!
-              Only individual rounded player profile rectangles + the single bordered rectangle for Bank Resources & Island Chronicles */}
+          {/* Right Area: Floating player cards + Bank & Chronicles box */}
           <aside
             className={`tablet-sidebar ${isMobile ? 'mobile-players-dropdown' : ''} absolute top-2.5 bottom-2.5 right-2.5 w-[260px] md:w-[274px] xl:w-[308px] flex flex-col justify-between z-25 pointer-events-none transition-transform duration-300 ease-in-out ${
               isTabletRightPanelVisible ? 'translate-x-0' : 'translate-x-[115%] lg:translate-x-0'
             }`}
           >
-            {/* 1. Floating Rounded Player Profile Rectangles (with left horizontal card fan) */}
+            {/* Floating Rounded Player Profile Rectangles */}
             <div
               className={`tablet-player-list flex-1 min-h-0 space-y-2 ${
                 isMobile ? 'overflow-y-auto overscroll-contain touch-pan-y pointer-events-auto space-y-1.5 pr-0' : 'overflow-visible pr-0.5 pointer-events-none'
@@ -3361,35 +3344,35 @@ export const GameScreen: React.FC = () => {
               })}
             </div>
 
-            {/* 2. Single Delimited Rectangle ONLY for Bank Resources + Island Chronicles (Hidden on Mobile) */}
+            {/* Bank Resources + Chronicles Box (Hidden on Mobile) */}
             {!isMobile && (
             <motion.div
               layout
-              transition={{ type: 'spring', stiffness: 280, damping: 28 }}
-              className="tablet-bank-box mt-2 shrink-0 flex flex-col bg-[#140e09]/95 backdrop-blur-xl border-2 border-[#d4af37]/45 rounded-2xl overflow-hidden shadow-[0_12px_35px_rgba(0,0,0,0.88)] pointer-events-auto"
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className="tablet-bank-box mt-2 shrink-0 flex flex-col bg-[#140e09] border border-[#c89b3c]/40 rounded-xl overflow-hidden shadow-xl pointer-events-auto"
             >
-              {/* Recursos de la Banca */}
-              <motion.div layout="position" className="p-2.5 border-b border-[#d4af37]/25">
-                <div className="tablet-bank-header flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-amber-200 mb-1.5 px-0.5">
-                  <span>Recursos de la Banca</span>
-                  <span className="px-1.5 py-0.2 rounded bg-purple-950/80 border border-purple-500/30 text-purple-200 text-[9px]">
-                    {hasCitiesKnights(config) ? `Progreso: ${Object.values(gameState.citiesKnights?.decks || {}).reduce((n, cards) => n + cards.length, 0)}` : `Desarrollo: ${gameState.devDeck.length}`}
+              {/* Banca */}
+              <motion.div layout="position" className="p-2.5 border-b border-[#c89b3c]/25">
+                <div className="tablet-bank-header flex items-center justify-between text-[11px] font-semibold text-amber-200 mb-1.5 px-0.5">
+                  <span>Banca</span>
+                  <span className="px-1.5 py-0.5 rounded bg-[#231830] border border-purple-400/30 text-purple-200 text-[9.5px] font-medium tabular-nums">
+                    {hasCitiesKnights(config) ? `Progreso ${Object.values(gameState.citiesKnights?.decks || {}).reduce((n, cards) => n + cards.length, 0)}` : `Desarrollo ${gameState.devDeck.length}`}
                   </span>
                 </div>
                 <div className="grid grid-cols-5 gap-1">
                   {(hasCitiesKnights(config) ? ALL_TRADE_CARDS : ALL_RESOURCES).map((r) => (
                     <div
                       key={r}
-                      className="tablet-bank-slot flex flex-col items-center justify-center py-1 px-0.5 rounded-lg bg-[#090604] border border-stone-800"
-                      title={`Banca - ${RESOURCE_META[r].name}: ${gameState.bank[r]}`}
+                      className="tablet-bank-slot flex flex-col items-center justify-center py-1 px-0.5 rounded-lg bg-[#0c0805] border border-[#2b2017]"
+                      title={`Banca · ${RESOURCE_META[r].name}: ${gameState.bank[r]}`}
                     >
                       <div className="flex items-center gap-0.5">
                         <ResourceIcon resource={r} size={14} />
-                        <span className="tablet-bank-num font-mono text-[11px] font-black text-amber-100">
+                        <span className="tablet-bank-num font-mono text-[11px] font-bold text-amber-100 tabular-nums">
                           {gameState.bank[r]}
                         </span>
                       </div>
-                      <span className="tablet-bank-name text-[8px] font-semibold text-stone-400 mt-0.5 truncate max-w-full">
+                      <span className="tablet-bank-name text-[8px] font-medium text-stone-400 mt-0.5 truncate max-w-full">
                         {RESOURCE_META[r].name}
                       </span>
                     </div>
@@ -3397,18 +3380,18 @@ export const GameScreen: React.FC = () => {
                 </div>
               </motion.div>
 
-              {/* Menú de las Crónicas de la Isla */}
+              {/* Crónicas */}
               <motion.div layout="position" className="p-2 bg-[#120d09]">
                 <button
                   type="button"
                   onClick={() => setShowChronicle((prev) => !prev)}
-                  className="tablet-chronicle-btn w-full py-2 px-3 rounded-xl bg-[#1d140e] hover:bg-[#281c13] border border-[#d4af37]/40 text-amber-200 text-xs font-black flex items-center justify-between transition cursor-pointer shadow"
+                  className="tablet-chronicle-btn w-full py-2 px-3 rounded-lg bg-[#1d140e] hover:bg-[#281c13] border border-[#c89b3c]/35 text-amber-200 text-xs font-semibold flex items-center justify-between transition-colors duration-150 cursor-pointer"
                 >
                   <span className="flex items-center gap-1.5">
-                    <ScrollText className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Crónicas de la Isla</span>
+                    <ScrollText className="w-3.5 h-3.5 text-[#c89b3c]" />
+                    <span>Crónicas</span>
                   </span>
-                  <span className="tablet-chronicle-badge inline-flex items-center gap-1 text-[10px] font-mono text-amber-400">
+                  <span className="tablet-chronicle-badge inline-flex items-center gap-1 text-[10px] font-mono text-[#e5c26b] tabular-nums">
                     <span>{showChronicle ? 'Cerrar' : `Ver (${gameState.logs.length})`}</span>
                     {showChronicle ? (
                       <ChevronDown className="w-3.5 h-3.5" />
@@ -3426,14 +3409,14 @@ export const GameScreen: React.FC = () => {
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 190, opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    className="overflow-hidden bg-[#0c0806] border-t border-[#d4af37]/30 flex flex-col px-2.5 py-2"
+                    transition={{ duration: 0.2, ease: 'easeOut' }}
+                    className="overflow-hidden bg-[#0c0806] border-t border-[#c89b3c]/25 flex flex-col px-2.5 py-2"
                   >
                     <div className="flex-1 overflow-y-auto space-y-1.5 pr-1 text-xs">
                       {gameState.logs.map((entry) => (
                         <div
                           key={entry.id}
-                          className="tablet-chronicle-log text-[11px] px-2.5 py-1.5 rounded-lg bg-[#140e0a] border border-stone-800 text-stone-300 leading-snug"
+                          className="tablet-chronicle-log text-[11px] px-2.5 py-1.5 rounded-lg bg-[#140e0a] border border-[#2b2017] text-stone-300 leading-snug"
                         >
                           {entry.message}
                         </div>
@@ -3472,7 +3455,7 @@ export const GameScreen: React.FC = () => {
                       setTradeModalInitialTab('BANK');
                       setShowTradeModal(true);
                     }}
-                    className={`relative flex items-center justify-center transition-transform active:-translate-y-1 cursor-pointer ${
+                    className={`relative flex items-center justify-center transition-opacity duration-150 cursor-pointer ${
                       count === 0 ? 'opacity-50' : 'opacity-100'
                     }`}
                   >
@@ -3484,7 +3467,7 @@ export const GameScreen: React.FC = () => {
                         isCKSet ? 'w-[28px] sm:w-[32px]' : 'w-[34px] sm:w-[38px]'
                       } aspect-[2/3] object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.95)]`}
                     />
-                    <span className="absolute -bottom-0.5 -right-0.5 rounded-md px-1 py-0.2 bg-[#110c08]/95 border border-[#d4af37]/70 text-amber-100 text-[10px] leading-tight font-mono font-black shadow">
+                    <span className="absolute -bottom-0.5 -right-0.5 rounded px-1 py-0.5 bg-[#110c08] border border-[#c89b3c]/70 text-amber-100 text-[10px] leading-none font-mono font-bold tabular-nums">
                       {count}
                     </span>
                   </button>
@@ -3500,9 +3483,9 @@ export const GameScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => dispatchAction({ type: 'END_SPECIAL_BUILD' })}
-                  className="h-8 px-3 rounded-xl bg-emerald-500 border border-emerald-200 text-stone-950 font-black text-[11px] flex items-center gap-1 shadow-xl cursor-pointer active:scale-95"
+                  className="h-8 px-3 rounded-lg bg-emerald-600 border border-emerald-400/70 text-stone-950 font-bold text-[11px] flex items-center gap-1 shadow-lg cursor-pointer"
                 >
-                  <Check className="w-3.5 h-3.5 stroke-[2.6]" />
+                  <Check className="w-3.5 h-3.5" />
                   <span>Fin</span>
                 </button>
               )}
@@ -3510,9 +3493,9 @@ export const GameScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => dispatchAction({ type: 'FINISH_ROAD_BUILDING' })}
-                  className="h-8 px-3 rounded-xl bg-amber-400 border border-amber-200 text-stone-950 font-black text-[11px] flex items-center gap-1 shadow-xl cursor-pointer active:scale-95"
+                  className="h-8 px-3 rounded-lg bg-[#c89b3c] border border-[#e5c26b] text-[#110c08] font-bold text-[11px] flex items-center gap-1 shadow-lg cursor-pointer"
                 >
-                  <Check className="w-3.5 h-3.5 stroke-[2.6]" />
+                  <Check className="w-3.5 h-3.5" />
                   <span>Listo</span>
                 </button>
               )}
@@ -3520,7 +3503,7 @@ export const GameScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => dispatchAction({ type: 'END_TURN' })}
-                  className="h-8 px-3 rounded-xl bg-emerald-500 border border-emerald-200 text-stone-950 font-black text-[11px] flex items-center gap-1 shadow-xl cursor-pointer active:scale-95"
+                  className="h-8 px-3 rounded-lg bg-emerald-600 border border-emerald-400/70 text-stone-950 font-bold text-[11px] flex items-center gap-1 shadow-lg cursor-pointer"
                 >
                   <SkipForward className="w-3.5 h-3.5" />
                   <span>Pasar</span>
@@ -3530,7 +3513,7 @@ export const GameScreen: React.FC = () => {
           )}
         </>
       ) : (
-      <footer className="tablet-footer h-[70px] sm:h-[76px] bg-gradient-to-r from-[#1c130d] via-[#140e09] to-[#1c130d] border-t border-[#d4af37]/35 px-2 sm:px-4 py-1 flex items-center justify-between gap-2 sm:gap-4 shrink-0 z-30 shadow-[0_-10px_30px_rgba(0,0,0,0.85)] overflow-visible relative pb-[max(4px,env(safe-area-inset-bottom))]">
+      <footer className="tablet-footer h-[70px] sm:h-[76px] bg-[#160f0a] border-t border-[#c89b3c]/30 px-2 sm:px-4 py-1 flex items-center justify-between gap-2 sm:gap-4 shrink-0 z-30 shadow-lg overflow-visible relative pb-[max(4px,env(safe-area-inset-bottom))]">
         {/* LEFT SPACER FOR SYMMETRY */}
         <div className="hidden sm:block min-w-[140px]" />
 
@@ -3559,7 +3542,7 @@ export const GameScreen: React.FC = () => {
                   setTradeModalInitialTab('BANK');
                   setShowTradeModal(true);
                 }}
-                className="relative flex items-center justify-center min-w-0 min-h-[48px] rounded-md py-0.5 transition-transform active:-translate-y-0.5 disabled:opacity-55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200"
+                className="relative flex items-center justify-center min-w-0 min-h-[48px] rounded-md py-0.5 disabled:opacity-55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200"
               >
                 <img
                   src={RESOURCE_CARD_PATHS[resource]}
@@ -3567,7 +3550,7 @@ export const GameScreen: React.FC = () => {
                   draggable={false}
                   className="w-full max-w-[34px] aspect-[2/3] object-contain drop-shadow-md"
                 />
-                <span className="absolute bottom-0 right-0 rounded px-1 bg-stone-950/95 border border-amber-500/60 text-amber-100 text-xs font-bold">
+                <span className="absolute bottom-0 right-0 rounded px-1 bg-stone-950/95 border border-amber-500/60 text-amber-100 text-xs font-bold tabular-nums">
                   {me.resources[resource] || 0}
                 </span>
               </button>
@@ -3575,19 +3558,27 @@ export const GameScreen: React.FC = () => {
           </div>
         </div>
 
-        {/* RIGHT: Pasar Turno / Finalizar Carreteras */}
+        {/* RIGHT: Pasar turno / Finalizar carreteras */}
         <div className="game-end-turn flex items-center justify-end min-w-[140px]">
           <p className="game-mobile-turn hidden text-xs text-stone-400">{isMyTurn ? 'Tu turno' : `Turno de ${activePlayer?.name || 'otro jugador'}`}</p>
-          {isMyTurn && phase === 'SPECIAL_BUILD_PHASE' && !isPausedByHost && <button type="button" className="tablet-end-turn-btn rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold" onClick={() => dispatchAction({ type: 'END_SPECIAL_BUILD' })}>Terminar construcción especial</button>}
+          {isMyTurn && phase === 'SPECIAL_BUILD_PHASE' && !isPausedByHost && (
+            <button
+              type="button"
+              className="tablet-end-turn-btn rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/60 text-stone-950 px-4 py-2.5 text-xs font-bold transition-colors duration-150 cursor-pointer"
+              onClick={() => dispatchAction({ type: 'END_SPECIAL_BUILD' })}
+            >
+              Terminar construcción especial
+            </button>
+          )}
 
           {isMyTurn && phase === 'ROAD_BUILDING_DEV' && !isPausedByHost && (
             <button
               type="button"
               onClick={() => dispatchAction({ type: 'FINISH_ROAD_BUILDING' })}
-              className="tablet-end-turn-btn px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-400 hover:to-yellow-400 border border-amber-200 text-stone-950 font-black text-xs sm:text-sm flex items-center gap-2 shadow-[0_0_20px_rgba(245,158,11,0.55)] cursor-pointer active:scale-95 transition"
+              className="tablet-end-turn-btn px-5 py-3 rounded-xl bg-[#c89b3c] hover:bg-[#d6aa4b] border border-[#e5c26b]/70 text-[#110c08] font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors duration-150 cursor-pointer"
             >
-              <Check className="w-4 h-4 stroke-[3]" />
-              <span>{isSeafarers ? 'Finalizar Rutas' : 'Finalizar Carreteras'}</span>
+              <Check className="w-4 h-4" />
+              <span>{isSeafarers ? 'Finalizar rutas' : 'Finalizar carreteras'}</span>
             </button>
           )}
 
@@ -3595,17 +3586,17 @@ export const GameScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => dispatchAction({ type: 'END_TURN' })}
-              className="tablet-end-turn-btn px-5 py-3 sm:px-6 sm:py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 border border-emerald-300 text-stone-950 font-black text-xs sm:text-sm flex items-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.45)] cursor-pointer active:scale-95 transition"
+              className="tablet-end-turn-btn px-5 py-3 sm:px-6 sm:py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/60 text-stone-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors duration-150 cursor-pointer"
             >
               <SkipForward className="w-4 h-4" />
-              <span>Pasar Turno</span>
+              <span>Pasar turno</span>
             </button>
           )}
         </div>
       </footer>
       )}
 
-      {/* SETTINGS MODAL (Low-End PC Mode Toggle) */}
+      {/* SETTINGS MODAL */}
       {showWonders && <WondersModal gameState={gameState} playerId={playerId} dispatchAction={dispatchAction} onClose={() => setShowWonders(false)} />}
       <AnimatePresence>
         {showSettingsModal && (
@@ -3614,42 +3605,44 @@ export const GameScreen: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 cursor-pointer"
+            transition={{ duration: 0.15, ease: 'easeOut' }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 cursor-pointer"
             onClick={() => setShowSettingsModal(false)}
           >
             <motion.div
-              initial={{ scale: 0.92, y: 12 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.92, y: 12 }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 6 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
               onClick={(e) => e.stopPropagation()}
-              className="max-w-md w-full rounded-3xl bg-gradient-to-b from-[#231810] to-[#120c08] border-2 border-[#d4af37]/70 p-6 shadow-2xl space-y-5 cursor-default"
+              className="max-w-md w-full rounded-2xl bg-[#1a130d] border border-[#c89b3c]/40 p-6 shadow-xl space-y-5 cursor-default"
             >
-              <div className="flex items-center justify-between border-b border-[#d4af37]/25 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <Settings className="w-5 h-5 text-amber-400" />
-                  <h3 className="font-display text-lg font-black text-amber-100">
-                    Ajustes de la Aplicación
+              <div className="flex items-center justify-between border-b border-[#2b2017] pb-3">
+                <div className="flex items-center gap-2">
+                  <Settings className="w-5 h-5 text-[#c89b3c]" />
+                  <h3 className="font-display text-lg font-bold text-amber-100">
+                    Ajustes
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowSettingsModal(false)}
-                  className="text-xs font-bold text-stone-400 hover:text-amber-200 px-2 py-1 rounded-lg bg-stone-900"
+                  className="text-xs font-semibold text-stone-400 hover:text-amber-200 px-2.5 py-1 rounded-lg bg-[#261c14] transition-colors duration-150 cursor-pointer"
                 >
                   Cerrar
                 </button>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#0d0906] border border-[#d4af37]/35 space-y-3">
+              <div className="p-4 rounded-xl bg-[#120d09] border border-[#33261b] space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
-                    <Layers className="w-5 h-5 text-amber-400 shrink-0" />
+                    <Layers className="w-5 h-5 text-[#c89b3c] shrink-0" />
                     <div>
-                      <div className="text-sm font-black text-amber-100">
-                        Abanico de Cartas en Perfiles
+                      <div className="text-sm font-semibold text-amber-100">
+                        Abanico de cartas en perfiles
                       </div>
                       <div className="text-[11px] text-stone-400">
-                        Muestra un abanico horizontal con el dorso de las cartas a la izquierda de cada jugador
+                        Muestra el dorso de las cartas junto a cada jugador.
                       </div>
                     </div>
                   </div>
@@ -3658,30 +3651,31 @@ export const GameScreen: React.FC = () => {
                     type="button"
                     role="switch"
                     aria-checked={showProfileCardFans}
+                    aria-label="Mostrar abanico de cartas en perfiles"
                     onClick={() => toggleProfileCardFans(!showProfileCardFans)}
-                    className={`relative w-14 h-7 rounded-full transition-colors cursor-pointer shrink-0 ${
-                      showProfileCardFans ? 'bg-emerald-500' : 'bg-stone-700'
+                    className={`relative w-12 h-7 rounded-full transition-colors duration-150 cursor-pointer shrink-0 ${
+                      showProfileCardFans ? 'bg-emerald-600' : 'bg-[#3a2c20]'
                     }`}
                   >
                     <span
-                      className={`block w-5 h-5 rounded-full bg-white shadow-md transform transition-transform ${
-                        showProfileCardFans ? 'translate-x-8' : 'translate-x-1'
+                      className={`block w-5 h-5 rounded-full bg-white shadow transform transition-transform duration-150 ${
+                        showProfileCardFans ? 'translate-x-6' : 'translate-x-1'
                       }`}
                     />
                   </button>
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#120d09] border border-[#c89b3c]/30 space-y-3">
+              <div className="p-4 rounded-xl bg-[#120d09] border border-[#33261b] space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2.5">
-                    <Cpu className="w-5 h-5 text-[#d4af37] shrink-0" />
+                    <Cpu className="w-5 h-5 text-[#c89b3c] shrink-0" />
                     <div>
-                      <div className="text-sm font-bold text-amber-100">
+                      <div className="text-sm font-semibold text-amber-100">
                         Rendimiento y animaciones
                       </div>
                       <div className="text-[11px] text-stone-400">
-                        Nivel activo:{' '}
+                        Nivel activo{' '}
                         <strong className="text-amber-200">
                           {perfTier === 'full'
                             ? 'Completo'
@@ -3692,7 +3686,7 @@ export const GameScreen: React.FC = () => {
                         {perfPreference === 'auto' && (
                           <span>
                             {' '}
-                            (detectado automáticamente:{' '}
+                            (automático:{' '}
                             {autoTier === 'full'
                               ? 'Completo'
                               : autoTier === 'balanced'
@@ -3711,7 +3705,7 @@ export const GameScreen: React.FC = () => {
                     [
                       { id: 'auto', label: 'Automático', desc: 'Según dispositivo' },
                       { id: 'full', label: 'Completo', desc: 'Máximo detalle' },
-                      { id: 'balanced', label: 'Equilibrado', desc: 'Sin blur pesado' },
+                      { id: 'balanced', label: 'Equilibrado', desc: 'Sin desenfoque' },
                       { id: 'lite', label: 'Ligero', desc: 'Mínimo consumo' },
                     ] as Array<{ id: PerformancePreference; label: string; desc: string }>
                   ).map((opt) => {
@@ -3724,26 +3718,26 @@ export const GameScreen: React.FC = () => {
                           setPerfPreference(opt.id);
                           setLowEndPcMode(opt.id === 'lite');
                         }}
-                        className={`p-2 min-h-[44px] rounded-md border text-left transition cursor-pointer ${
+                        className={`p-2 min-h-[44px] rounded-lg border text-left transition-colors duration-150 cursor-pointer ${
                           active
                             ? 'bg-[#2a1f14] border-[#c89b3c] text-amber-100'
-                            : 'bg-[#1a130e] border-stone-800 text-stone-300 hover:border-stone-600'
+                            : 'bg-[#1a130e] border-[#33261b] text-stone-300 hover:border-[#4d3a2a]'
                         }`}
                       >
-                        <div className="text-xs font-bold">{opt.label}</div>
+                        <div className="text-xs font-semibold">{opt.label}</div>
                         <div className="text-[10px] text-stone-400 leading-tight">{opt.desc}</div>
                       </button>
                     );
                   })}
                 </div>
 
-                <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-stone-800">
+                <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-[#2b2017]">
                   <div>
-                    <div className="text-xs font-bold text-amber-100">
-                      Bloquear arrastre del mapa en (0, 0)
+                    <div className="text-xs font-semibold text-amber-100">
+                      Fijar tablero centrado
                     </div>
                     <div className="text-[11px] text-stone-400">
-                      Mantiene el tablero centrado y permite acercar o alejar solo con botones de zoom.
+                      Desactiva el arrastre libre y deja el zoom solo en los controles.
                     </div>
                   </div>
 
@@ -3751,13 +3745,14 @@ export const GameScreen: React.FC = () => {
                     type="button"
                     role="switch"
                     aria-checked={lockBoardPan}
+                    aria-label="Fijar tablero centrado"
                     onClick={() => setLockBoardPan(!lockBoardPan)}
-                    className={`relative w-12 h-7 rounded-full transition-colors cursor-pointer shrink-0 ${
-                      lockBoardPan ? 'bg-emerald-600' : 'bg-stone-700'
+                    className={`relative w-12 h-7 rounded-full transition-colors duration-150 cursor-pointer shrink-0 ${
+                      lockBoardPan ? 'bg-emerald-600' : 'bg-[#3a2c20]'
                     }`}
                   >
                     <span
-                      className={`block w-5 h-5 rounded-full bg-white shadow transform transition-transform ${
+                      className={`block w-5 h-5 rounded-full bg-white shadow transform transition-transform duration-150 ${
                         lockBoardPan ? 'translate-x-6' : 'translate-x-1'
                       }`}
                     />
@@ -3768,7 +3763,7 @@ export const GameScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowSettingsModal(false)}
-                className="w-full py-3 min-h-[44px] rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4c] text-stone-950 font-bold text-sm shadow cursor-pointer"
+                className="w-full py-3 min-h-[44px] rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-bold text-sm transition-colors duration-150 cursor-pointer"
               >
                 Guardar y volver
               </button>
@@ -3944,7 +3939,7 @@ const ProfileHorizontalCardFan: React.FC<{
       </AnimatePresence>
 
       {totalCombined > 12 && (
-        <span className="absolute -left-2 top-1/2 -translate-y-1/2 z-30 px-1 py-0.2 rounded bg-stone-950/90 border border-amber-400/70 text-[8px] font-mono font-black text-amber-300 shadow">
+        <span className="absolute -left-2 top-1/2 -translate-y-1/2 z-30 px-1 py-0.5 rounded bg-stone-950/90 border border-[#c89b3c]/70 text-[8px] font-mono font-bold text-amber-200 tabular-nums">
           x{totalCombined}
         </span>
       )}
@@ -3988,7 +3983,7 @@ const PlayerSummaryCard: React.FC<PlayerSummaryCardProps> = ({
       }}
       className={`tablet-player-card group/profile ${
         useCompactLayout ? 'tablet-player-card-compact' : ''
-      } relative p-2.5 rounded-xl border-2 transition-all duration-200 pointer-events-auto`}
+      } relative p-2.5 rounded-xl border transition-colors duration-150 pointer-events-auto`}
       style={playerCardStyle(player.color, isActiveTurn)}
     >
       {/* Left Horizontal Resource & Progress Card Fan (Opened towards the left - Hidden on Tablet) */}
@@ -4001,9 +3996,9 @@ const PlayerSummaryCard: React.FC<PlayerSummaryCardProps> = ({
         <div
           className={`${
             showCardBacksTouch ? 'flex' : 'hidden lg:group-hover/profile:flex'
-          } absolute right-[calc(100%+12px)] lg:right-[calc(100%+42px)] top-1/2 -translate-y-1/2 z-50 p-2.5 rounded-xl bg-[#16100b] border border-[#c89b3c]/75 shadow-[0_14px_36px_rgba(0,0,0,0.92)] flex-col items-center gap-1.5 pointer-events-none min-w-[140px]`}
+          } absolute right-[calc(100%+12px)] lg:right-[calc(100%+42px)] top-1/2 -translate-y-1/2 z-50 p-2.5 rounded-xl bg-[#16100b] border border-[#c89b3c]/70 shadow-xl flex-col items-center gap-1.5 pointer-events-none min-w-[140px]`}
         >
-          <span className="text-[9px] font-black uppercase tracking-wider text-amber-300 whitespace-nowrap">
+          <span className="text-[10px] font-semibold text-amber-200 whitespace-nowrap">
             {player.citiesKnights
               ? `Progreso de ${player.name} (${devBackUrls.length})`
               : `Desarrollo de ${player.name} (${devBackUrls.length})`}
@@ -4013,11 +4008,11 @@ const PlayerSummaryCard: React.FC<PlayerSummaryCardProps> = ({
               <img
                 key={`${player.id}_back_${idx}`}
                 src={src}
-                alt="Dorso escaneado"
+                alt="Dorso de carta"
                 style={{
                   transform: `rotate(${(idx - (devBackUrls.length - 1) / 2) * 8}deg)`,
                 }}
-                className="w-11 h-16 object-cover rounded-md border border-amber-300/85 shadow-lg bg-stone-900"
+                className="w-11 h-16 object-cover rounded-md border border-amber-300/80 shadow-lg bg-stone-900"
               />
             ))}
           </div>
@@ -4028,15 +4023,15 @@ const PlayerSummaryCard: React.FC<PlayerSummaryCardProps> = ({
       <div className="tablet-player-single-row w-full items-center justify-between gap-1 text-white">
         {/* Left: Avatar + Name + Tú + Turn Dot */}
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
-          <span className="w-6 h-6 flex items-center justify-center rounded-lg bg-black/40 shrink-0 text-white shadow-sm border border-white/20">
+          <span className="w-6 h-6 flex items-center justify-center rounded-lg bg-black/40 shrink-0 text-white border border-white/20">
             <AvatarIcon avatar={player.avatar} className="w-3.5 h-3.5" />
           </span>
           <div className="flex items-center gap-1 min-w-0">
-            <span className="text-xs font-black text-white truncate max-w-[80px] sm:max-w-[100px]">
+            <span className="text-xs font-bold text-white truncate max-w-[80px] sm:max-w-[100px]">
               {player.name}
             </span>
             {isLocalPlayer && (
-              <span className="text-[7.5px] px-1 py-0.2 rounded bg-amber-400 text-stone-950 font-black uppercase shrink-0">
+              <span className="text-[8px] px-1 py-0.5 rounded bg-[#c89b3c] text-[#110c08] font-bold shrink-0">
                 Tú
               </span>
             )}
@@ -4047,48 +4042,48 @@ const PlayerSummaryCard: React.FC<PlayerSummaryCardProps> = ({
         </div>
 
         {/* Center: PV Badge */}
-        <div className="flex items-center gap-0.5 shrink-0 bg-[#090604] px-1.5 py-0.5 rounded-md border border-[#d4af37]/50 shadow-inner">
-          <span className="font-display text-[11px] font-black text-amber-300 leading-none">
+        <div className="flex items-center gap-0.5 shrink-0 bg-[#090604] px-1.5 py-0.5 rounded-md border border-[#c89b3c]/45 tabular-nums">
+          <span className="font-display text-[11px] font-bold text-[#e5c26b] leading-none">
             {player.publicVictoryPoints} PV
           </span>
           {isLocalPlayer && player.totalVictoryPoints > player.publicVictoryPoints && (
-            <span className="text-[8px] font-extrabold text-emerald-300 leading-none">
+            <span className="text-[8px] font-semibold text-emerald-300 leading-none">
               ({player.totalVictoryPoints})
             </span>
           )}
         </div>
 
         {/* Right: 4 stats in mini badges (Mano, Dev, Ruta, Caballeros) */}
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1 shrink-0 tabular-nums">
           {/* Mano */}
           <div
-            className="bg-[#090604] border border-stone-800/80 rounded px-1.5 py-0.5 flex items-center gap-1"
-            title="Cartas de Recurso en Mano"
+            className="bg-[#090604] border border-[#2b2017] rounded px-1.5 py-0.5 flex items-center gap-1"
+            title="Cartas de recurso en mano"
           >
-            <span className="text-[8px] font-bold text-stone-400 uppercase">M</span>
-            <span className="text-[11px] font-black text-white font-mono">{totalRes}</span>
+            <span className="text-[8px] font-semibold text-stone-400">M</span>
+            <span className="text-[11px] font-bold text-white font-mono">{totalRes}</span>
           </div>
 
           {/* Cartas de Desarrollo */}
           <div
-            className="bg-[#090604] border border-stone-800/80 rounded px-1.5 py-0.5 flex items-center gap-0.5"
-            title={player.citiesKnights ? "Cartas de progreso" : "Cartas de Desarrollo sin jugar"}
+            className="bg-[#090604] border border-[#2b2017] rounded px-1.5 py-0.5 flex items-center gap-0.5"
+            title={player.citiesKnights ? "Cartas de progreso" : "Cartas de desarrollo sin jugar"}
           >
             <Layers className="w-2.5 h-2.5 text-purple-300 shrink-0" />
-            <span className="text-[11px] font-black text-purple-300 font-mono">{unplayedDevs}</span>
+            <span className="text-[11px] font-bold text-purple-300 font-mono">{unplayedDevs}</span>
           </div>
 
           {/* Ruta más larga */}
           <div
             className={`rounded px-1.5 py-0.5 border flex items-center gap-0.5 ${
               hasLongestRoad
-                ? 'bg-amber-950/70 border-amber-400'
-                : 'bg-[#090604] border-stone-800/80'
+                ? 'bg-[#2a1f14] border-[#c89b3c]'
+                : 'bg-[#090604] border-[#2b2017]'
             }`}
-            title={`Longitud de Carretera: ${player.longestRoadLength}${hasLongestRoad ? ' (Gran Ruta +2 PV)' : ''}`}
+            title={`Longitud de carretera: ${player.longestRoadLength}${hasLongestRoad ? ' (Gran Ruta +2 PV)' : ''}`}
           >
             <Route className={`w-2.5 h-2.5 ${hasLongestRoad ? 'text-amber-300' : 'text-stone-400'} shrink-0`} />
-            <span className={`text-[11px] font-black font-mono ${hasLongestRoad ? 'text-amber-300' : 'text-amber-200'}`}>
+            <span className={`text-[11px] font-bold font-mono ${hasLongestRoad ? 'text-amber-300' : 'text-amber-200'}`}>
               {player.longestRoadLength}
             </span>
           </div>
@@ -4097,10 +4092,10 @@ const PlayerSummaryCard: React.FC<PlayerSummaryCardProps> = ({
           <div
             className={`rounded px-1.5 py-0.5 border flex items-center gap-0.5 ${
               isCitiesKnights
-                ? 'bg-emerald-950/60 border-emerald-500/40'
+                ? 'bg-[#12261b] border-emerald-500/40'
                 : hasLargestArmy
-                ? 'bg-red-950/70 border-red-400'
-                : 'bg-[#090604] border-stone-800/80'
+                ? 'bg-[#2e1417] border-red-400'
+                : 'bg-[#090604] border-[#2b2017]'
             }`}
             title={
               isCitiesKnights
@@ -4114,7 +4109,7 @@ const PlayerSummaryCard: React.FC<PlayerSummaryCardProps> = ({
               <Swords className={`w-2.5 h-2.5 ${hasLargestArmy ? 'text-red-300' : 'text-stone-400'} shrink-0`} />
             )}
             <span
-              className={`text-[11px] font-black font-mono ${
+              className={`text-[11px] font-bold font-mono ${
                 isCitiesKnights ? 'text-emerald-300' : hasLargestArmy ? 'text-red-300' : 'text-red-200'
               }`}
             >
@@ -4124,23 +4119,21 @@ const PlayerSummaryCard: React.FC<PlayerSummaryCardProps> = ({
         </div>
       </div>
 
-      {/* 2. DESKTOP MULTI-ROW VIEW (pointer: fine - 100% UNTOUCHED PC / MAC) */}
+      {/* 2. DESKTOP MULTI-ROW VIEW */}
       <div className="desktop-player-card-content w-full">
         {/* Top Row: Player Emblem, Name, Status & Victory Points Badge */}
         <div className="flex items-center justify-between gap-1.5">
           <div className="flex items-center gap-2 min-w-0">
-            <span
-              className="tablet-player-avatar w-8 h-8 flex items-center justify-center bg-transparent text-sm font-display font-black shrink-0 text-white"
-            >
+            <span className="tablet-player-avatar w-8 h-8 flex items-center justify-center bg-transparent text-sm font-display font-bold shrink-0 text-white">
               <AvatarIcon avatar={player.avatar} className="w-5 h-5" />
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-1">
-                <span className="tablet-player-name text-xs font-black text-white truncate max-w-[115px]">
+                <span className="tablet-player-name text-xs font-bold text-white truncate max-w-[115px]">
                   {player.name}
                 </span>
                 {isLocalPlayer && (
-                  <span className="tablet-player-status text-[8px] px-1 py-0.2 rounded bg-amber-400 text-stone-950 font-black uppercase">
+                  <span className="tablet-player-status text-[8px] px-1 py-0.5 rounded bg-[#c89b3c] text-[#110c08] font-bold">
                     Tú
                   </span>
                 )}
@@ -4148,9 +4141,9 @@ const PlayerSummaryCard: React.FC<PlayerSummaryCardProps> = ({
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                 )}
               </div>
-              <div className="tablet-player-status text-[9px] font-semibold text-slate-200 truncate">
+              <div className="tablet-player-status text-[9.5px] font-medium text-stone-200 truncate">
                 {player.isBot
-                  ? `IA (${player.botDifficulty === 'EASY' ? 'Fácil' : player.botDifficulty === 'HARD' ? 'Difícil' : 'Normal'})`
+                  ? `Bot (${player.botDifficulty === 'EASY' ? 'Fácil' : player.botDifficulty === 'HARD' ? 'Difícil' : 'Normal'})`
                   : player.status === 'FROZEN_SKIP'
                   ? 'Turno omitido'
                   : !player.connected
@@ -4163,12 +4156,12 @@ const PlayerSummaryCard: React.FC<PlayerSummaryCardProps> = ({
           </div>
 
           {/* High-Contrast Victory Points Pill */}
-          <div className="tablet-player-vp flex items-center gap-1 shrink-0 bg-[#090604] px-2 py-0.5 rounded-lg border border-[#d4af37]/50 shadow-inner">
-            <span className="font-display text-xs font-black text-amber-300 leading-none">
+          <div className="tablet-player-vp flex items-center gap-1 shrink-0 bg-[#090604] px-2 py-0.5 rounded-lg border border-[#c89b3c]/45 tabular-nums">
+            <span className="font-display text-xs font-bold text-[#e5c26b] leading-none">
               {player.publicVictoryPoints} PV
             </span>
             {isLocalPlayer && player.totalVictoryPoints > player.publicVictoryPoints && (
-              <span className="text-[9px] font-extrabold text-emerald-300">
+              <span className="text-[9px] font-semibold text-emerald-300">
                 ({player.totalVictoryPoints})
               </span>
             )}
@@ -4176,33 +4169,33 @@ const PlayerSummaryCard: React.FC<PlayerSummaryCardProps> = ({
         </div>
 
         {/* Compact Stat Strip (Mano, Desarrollo, Ruta, Ejército) */}
-        <div className="tablet-player-stat-strip mt-1.5 pt-1 border-t border-white/15 grid grid-cols-4 gap-1 text-center">
+        <div className="tablet-player-stat-strip mt-1.5 pt-1 border-t border-white/15 grid grid-cols-4 gap-1 text-center tabular-nums">
           <div
-            className="tablet-player-stat-box bg-[#090604] border border-stone-800/80 rounded-md py-0.5 px-1 flex items-center justify-between"
-            title="Cartas de Recurso en Mano"
+            className="tablet-player-stat-box bg-[#090604] border border-[#2b2017] rounded-md py-0.5 px-1 flex items-center justify-between"
+            title="Cartas de recurso en mano"
           >
-            <span className="tablet-player-stat-label text-[8px] font-bold uppercase text-stone-400">Mano</span>
-            <span className="tablet-player-stat-value text-[11px] font-black text-white">{totalRes}</span>
+            <span className="tablet-player-stat-label text-[8px] font-semibold text-stone-400">Mano</span>
+            <span className="tablet-player-stat-value text-[11px] font-bold text-white">{totalRes}</span>
           </div>
 
           <div
-            className="tablet-player-stat-box bg-[#090604] border border-stone-800/80 rounded-md py-0.5 px-1 flex items-center justify-between"
-            title={player.citiesKnights ? "Cartas de progreso" : "Cartas de Desarrollo sin jugar"}
+            className="tablet-player-stat-box bg-[#090604] border border-[#2b2017] rounded-md py-0.5 px-1 flex items-center justify-between"
+            title={player.citiesKnights ? "Cartas de progreso" : "Cartas de desarrollo sin jugar"}
           >
             <Layers className="tablet-player-stat-icon w-2.5 h-2.5 text-purple-300 shrink-0" />
-            <span className="tablet-player-stat-value text-[11px] font-black text-purple-300">{unplayedDevs}</span>
+            <span className="tablet-player-stat-value text-[11px] font-bold text-purple-300">{unplayedDevs}</span>
           </div>
 
           <div
             className={`tablet-player-stat-box rounded-md py-0.5 px-1 border flex items-center justify-between ${
               hasLongestRoad
-                ? 'bg-amber-950/60 border-amber-400'
-                : 'bg-[#090604] border-stone-800/80'
+                ? 'bg-[#2a1f14] border-[#c89b3c]'
+                : 'bg-[#090604] border-[#2b2017]'
             }`}
-            title="Longitud de Carretera"
+            title="Longitud de carretera"
           >
             <Route className="tablet-player-stat-icon w-2.5 h-2.5 text-amber-300 shrink-0" />
-            <span className="tablet-player-stat-value text-[11px] font-black text-amber-300">
+            <span className="tablet-player-stat-value text-[11px] font-bold text-amber-300">
               {player.longestRoadLength}
             </span>
           </div>
@@ -4210,10 +4203,10 @@ const PlayerSummaryCard: React.FC<PlayerSummaryCardProps> = ({
           <div
             className={`tablet-player-stat-box rounded-md py-0.5 px-1 border flex items-center justify-between ${
               isCitiesKnights
-                ? 'bg-emerald-950/50 border-emerald-500/40'
+                ? 'bg-[#12261b] border-emerald-500/40'
                 : hasLargestArmy
-                ? 'bg-red-950/60 border-red-400'
-                : 'bg-[#090604] border-stone-800/80'
+                ? 'bg-[#2e1417] border-red-400'
+                : 'bg-[#090604] border-[#2b2017]'
             }`}
             title={
               isCitiesKnights
@@ -4227,7 +4220,7 @@ const PlayerSummaryCard: React.FC<PlayerSummaryCardProps> = ({
               <Swords className="tablet-player-stat-icon w-2.5 h-2.5 text-red-300 shrink-0" />
             )}
             <span
-              className={`tablet-player-stat-value text-[11px] font-black ${
+              className={`tablet-player-stat-value text-[11px] font-bold ${
                 isCitiesKnights ? 'text-emerald-300' : 'text-red-300'
               }`}
             >
@@ -4240,17 +4233,17 @@ const PlayerSummaryCard: React.FC<PlayerSummaryCardProps> = ({
         {(hasLongestRoad || hasLargestArmy || (isCitiesKnights && (player.citiesKnights?.defenderPoints || 0) > 0)) && (
           <div className="mt-1 flex flex-wrap gap-1">
             {hasLongestRoad && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/60 text-amber-200 text-[8px] font-black">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#2a1f14] border border-[#c89b3c]/60 text-amber-200 text-[8.5px] font-semibold">
                 <Award className="w-2.5 h-2.5 text-amber-300" /> Gran Ruta (+2 PV)
               </span>
             )}
             {hasLargestArmy && !isCitiesKnights && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-red-500/20 border border-red-400/60 text-red-200 text-[8px] font-black">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#2e1417] border border-red-400/60 text-red-200 text-[8.5px] font-semibold">
                 <Swords className="w-2.5 h-2.5 text-red-300" /> Gran Ejército (+2 PV)
               </span>
             )}
             {isCitiesKnights && (player.citiesKnights?.defenderPoints || 0) > 0 && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/60 text-amber-200 text-[8px] font-black">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#2a1f14] border border-[#c89b3c]/60 text-amber-200 text-[8.5px] font-semibold">
                 <img src="/assets/tokens/catan_chit.webp" className="w-3.5 h-3.5 object-contain" alt="" />
                 Campeador de Catán (+{player.citiesKnights!.defenderPoints} PV)
               </span>

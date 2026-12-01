@@ -140,10 +140,10 @@ export const BuildDrawerMenu: React.FC<BuildDrawerMenuProps> = ({
     },
     {
       id: 'CITY' as const,
-      title: hasMedicineDiscount ? 'Ciudad (Medicina Activa)' : 'Ciudad',
+      title: hasMedicineDiscount ? 'Ciudad (Medicina activa)' : 'Ciudad',
       subtitle: hasMedicineDiscount
-        ? '¡Descuento Medicina! Solo 2 minerales y 1 trigo'
-        : '+2 Puntos de Victoria y doble producción',
+        ? 'Descuento de Medicina: 2 minerales y 1 trigo'
+        : '+2 puntos de victoria y doble producción',
       remainingLabel: `${me.citiesLeft} disp.`,
       icon: <Castle className="w-5 h-5 text-yellow-300" />,
       cost: hasMedicineDiscount
@@ -176,8 +176,8 @@ export const BuildDrawerMenu: React.FC<BuildDrawerMenuProps> = ({
       : [
           {
             id: 'DEV_CARD' as const,
-            title: 'Carta de Desarrollo',
-            subtitle: 'Caballero, Progreso o +1 PV Secreto',
+            title: 'Carta de desarrollo',
+            subtitle: 'Caballero, progreso o +1 PV secreto',
             remainingLabel: `${devDeckRemaining} en mazo`,
             icon: <Sparkles className="w-5 h-5 text-amber-300" />,
             cost: BUILDING_COSTS.DEV_CARD,
@@ -265,14 +265,14 @@ export const BuildDrawerMenu: React.FC<BuildDrawerMenuProps> = ({
             />
             <motion.div
               key="smart-build-drawer"
-              initial={isMobile ? { opacity: 0, x: -10, scale: 0.96 } : { opacity: 0, y: 18, scale: 0.97 }}
-              animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-              exit={isMobile ? { opacity: 0, x: -8, scale: 0.96 } : { opacity: 0, y: 12, scale: 0.97 }}
-              transition={{ duration: 0.16, ease: 'easeOut' }}
+              initial={isMobile ? { opacity: 0, x: -6 } : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              exit={isMobile ? { opacity: 0, x: -6 } : { opacity: 0, y: 8 }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
               className={
                 isMobile
-                  ? 'mobile-right-drawer absolute bottom-0 left-[calc(100%+8px)] z-50 rounded-xl bg-[#18110c] border border-[#c89b3c]/80 p-2 shadow-[0_14px_36px_rgba(8,5,3,0.95)] space-y-1.5 cursor-default opacity-100'
-                  : 'tablet-drawer absolute bottom-[calc(100%+10px)] left-0 z-50 w-[340px] sm:w-[420px] rounded-2xl bg-[#18110c] border border-[#c89b3c]/70 p-4 shadow-[0_18px_48px_rgba(8,5,3,0.92)] space-y-3 cursor-default opacity-100'
+                  ? 'mobile-right-drawer absolute bottom-0 left-[calc(100%+8px)] z-50 rounded-xl bg-[#18110c] border border-[#c89b3c]/80 p-2 shadow-2xl space-y-1.5 cursor-default opacity-100'
+                  : 'tablet-drawer absolute bottom-[calc(100%+10px)] left-0 z-50 w-[340px] sm:w-[420px] rounded-2xl bg-[#18110c] border border-[#c89b3c]/70 p-4 shadow-2xl space-y-3 cursor-default opacity-100'
               }
               style={
                 isMobile
