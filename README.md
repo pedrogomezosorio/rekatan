@@ -1,22 +1,22 @@
 # Rekatan — Catan Tabletop
 
-Implementación digital de Catan y sus **4 expansiones oficiales** (**Navegantes**, **Ciudades y Caballeros**, **Mercaderes y Bárbaros** y **Piratas y Exploradores**, incluyendo sus ampliaciones de **5–6 jugadores**) para escritorio (Windows y macOS) y navegador web, desarrollada con React, TypeScript, Node.js y Electron. El proyecto ofrece partidas multijugador en tiempo real a través de WebSockets y juego local asistido por bots con inteligencia artificial, recreando con fidelidad las mecánicas, tableros y escenarios oficiales del juego de mesa para 2 a 6 jugadores.
+Implementación digital de Catan y sus **4 expansiones oficiales** (**Navegantes**, **Ciudades y Caballeros**, **Mercaderes y Bárbaros** y **Piratas y Exploradores**, incluyendo sus ampliaciones de **5–6 jugadores**) para escritorio (Windows y macOS), tablets, móviles (iOS y Android) y navegador web (con soporte **PWA** instalable), desarrollada con React, TypeScript, Node.js y Electron. El proyecto ofrece partidas multijugador en tiempo real a través de WebSockets y juego local asistido por bots con inteligencia artificial, recreando con fidelidad las mecánicas, tableros y escenarios oficiales del juego de mesa para 2 a 6 jugadores.
 
 Acceso web directo: [rekatan.onrender.com](https://rekatan.onrender.com)
 
 ---
 
-## Descargas (v2.3.1 — Arte Oficial de Mercaderes y Bárbaros + Piratas y Exploradores)
+## Descargas (v3.0.0 — Edición Multiplataforma Móvil, Tablet y Escritorio + Interfaz Renovada)
 
 Las versiones ejecutables para escritorio se encuentran disponibles en la sección de [Releases de GitHub](https://github.com/pedrogomezosorio/rekatan/releases/latest).
 
 | Sistema Operativo | Tipo de Paquete | Archivo | Enlace de Descarga |
 | :--- | :--- | :--- | :--- |
-| **macOS** | Instalador DMG (Apple Silicon M1/M2/M3/M4) | `Catan Tabletop-2.3.1-arm64.dmg` | [Descargar DMG](https://github.com/pedrogomezosorio/rekatan/releases/latest/download/Catan.Tabletop-2.3.1-arm64.dmg) |
-| **macOS** | Aplicación directa (ZIP) | `Catan Tabletop-2.3.1-arm64-mac.zip` | [Descargar ZIP](https://github.com/pedrogomezosorio/rekatan/releases/latest/download/Catan.Tabletop-2.3.1-arm64-mac.zip) |
-| **Windows** | Instalador estándar (NSIS) | `Catan Tabletop Setup 2.3.1.exe` | [Descargar Instalador](https://github.com/pedrogomezosorio/rekatan/releases/latest/download/Catan.Tabletop.Setup.2.3.1.exe) |
-| **Windows** | Ejecutable Portable | `Catan Tabletop 2.3.1.exe` | [Descargar Portable](https://github.com/pedrogomezosorio/rekatan/releases/latest/download/Catan.Tabletop.2.3.1.exe) |
-| **Cualquier Sistema** | Versión Web (Navegador) | En línea | [Abrir en Navegador](https://rekatan.onrender.com) |
+| **macOS** | Instalador DMG (Apple Silicon M1/M2/M3/M4) | `Catan Tabletop-3.0.0-arm64.dmg` | [Descargar DMG](https://github.com/pedrogomezosorio/rekatan/releases/latest/download/Catan.Tabletop-3.0.0-arm64.dmg) |
+| **macOS** | Aplicación directa (ZIP) | `Catan Tabletop-3.0.0-arm64-mac.zip` | [Descargar ZIP](https://github.com/pedrogomezosorio/rekatan/releases/latest/download/Catan.Tabletop-3.0.0-arm64-mac.zip) |
+| **Windows** | Instalador estándar (NSIS) | `Catan Tabletop Setup 3.0.0.exe` | [Descargar Instalador](https://github.com/pedrogomezosorio/rekatan/releases/latest/download/Catan.Tabletop.Setup.3.0.0.exe) |
+| **Windows** | Ejecutable Portable | `Catan Tabletop 3.0.0.exe` | [Descargar Portable](https://github.com/pedrogomezosorio/rekatan/releases/latest/download/Catan.Tabletop.3.0.0.exe) |
+| **Móvil, Tablet o PC** | Versión Web / PWA Instalable | En línea | [Abrir en Navegador](https://rekatan.onrender.com) |
 
 > 💡 **Todas las versiones y notas de la actualización:**  
 > Puedes consultar el registro de cambios completo en [Releases de Rekatan](https://github.com/pedrogomezosorio/rekatan/releases).
@@ -106,14 +106,19 @@ Las versiones ejecutables para escritorio se encuentran disponibles en la secci�
 - **Multijugador en tiempo real:** Arquitectura cliente-servidor construida sobre WebSockets con Socket.io.
 - **Persistencia de sesión y reconexión:** Mapeo de estados de juego para admitir desconexiones temporales y control de pausa global por el anfitrión de la sala.
 
+### Adaptabilidad Multiplataforma, PWA e Interfaz Artesanal (v3.0.0)
+- **Experiencia adaptada a Móvil, Tablet y Escritorio:** Portada y sala de espera sin scroll vertical en teléfonos (con navegación en 4 pestañas táctiles), HUD de partida flotante con cartas suspendidas, menú simétrico **Acciones** con cajones laterales, micro-píldora discreta de producción, pop-up central de dados 100 % opaco en móvil, gestos táctiles (*pinch-to-zoom* y arrastre sin *pull-to-refresh*) y soporte completo de `safe-area-inset` para *notch* e isla dinámica.
+- **Aplicación Web Progresiva (PWA) y optimización WebP:** Manifiesto instalable en iOS, iPadOS y Android, carga diferida de módulos pesados, más de 160 activos gráficos optimizados en formato **WebP** y ajuste automático de animaciones según capacidades del dispositivo y `prefers-reduced-motion`.
+- **Diseño visual unificado:** Paleta cálida de nogal oscuro y latón envejecido con superficies sólidas, radios concéntricos, bordes de `1px`, transiciones `easeOut` de 150–160 ms y cero selectores `<select>` nativos.
+
 ---
 
 ## Estructura Tecnológica
 
-- **Frontend:** React 18, TypeScript, Tailwind CSS, Framer Motion, Lucide Icons.
+- **Frontend:** React 18, TypeScript, Tailwind CSS, Framer Motion, Lucide Icons, PWA.
 - **Backend:** Node.js, Express, Socket.io, Vite (en modo middleware para desarrollo).
 - **Entorno de Escritorio:** Electron, Electron Builder.
-- **Pruebas Unitarias:** Vitest (275 tests cubriendo reglas completas de Ciudades y Caballeros, Mercaderes y Bárbaros, Piratas y Exploradores, creación de salas, contratos Socket.io, validación del motor de reglas, auditoría de los 24 tableros oficiales de Navegantes, maravillas, cámara, rutas continuas y reconexión).
+- **Pruebas Unitarias:** Vitest (282 tests cubriendo reglas completas de Ciudades y Caballeros, Mercaderes y Bárbaros, Piratas y Exploradores, comercio con mercancías, creación de salas, contratos Socket.io, validación del motor de reglas, auditoría de los 24 tableros oficiales de Navegantes, maravillas, cámara, rutas continuas y reconexión).
 
 ---
 
