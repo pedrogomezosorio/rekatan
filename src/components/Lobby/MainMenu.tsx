@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Bot,
   Check,
   Compass,
   Crown,
@@ -32,12 +33,13 @@ export const MainMenu: React.FC = () => {
     updateServerUrl,
     connected,
     createRoom,
+    createOfflineBotRoom,
     joinRoom,
   } = useGame();
 
   const [joinCodeInput, setJoinCodeInput] = useState<string>('');
   const [customUrlInput, setCustomUrlInput] = useState<string>(serverUrl);
-  const [showServerConfig, setShowServerConfig] = useState<boolean>(!connected);
+  const [showServerConfig, setShowServerConfig] = useState<boolean>(false);
 
   useEffect(() => {
     setCustomUrlInput(serverUrl);
@@ -171,16 +173,37 @@ export const MainMenu: React.FC = () => {
             </div>
           </div>
 
-          {/* Room Actions Card: Create Room + Join Code */}
+          {/* Room Actions Card: Create Room / Offline Bots + Join Code */}
           <div className="p-3 rounded-xl bg-[#1a130d] border border-[#c89b3c]/25 shadow-lg space-y-2">
-            <button
-              type="button"
-              onClick={handleCreate}
-              className="w-full py-2.5 px-4 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
-            >
-              <PlusCircle className="w-4 h-4" />
-              <span>Crear sala</span>
-            </button>
+            {connected ? (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleCreate}
+                  className="w-full py-2.5 px-3 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer"
+                >
+                  <PlusCircle className="w-4 h-4 shrink-0" />
+                  <span>Crear sala</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => createOfflineBotRoom()}
+                  className="w-full py-2.5 px-2.5 rounded-lg bg-[#221912] hover:bg-[#2c2017] border border-[#c89b3c]/40 text-amber-100 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer"
+                >
+                  <Bot className="w-4 h-4 text-[#e5c26b] shrink-0" />
+                  <span>Solo bots offline</span>
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => createOfflineBotRoom()}
+                className="w-full py-2.5 px-4 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
+              >
+                <Bot className="w-4 h-4 shrink-0" />
+                <span>Jugar sin conexión (bots)</span>
+              </button>
+            )}
 
             <form onSubmit={handleJoin} className="flex items-center gap-2">
               <label htmlFor="mobile-room-code" className="sr-only">
@@ -318,7 +341,7 @@ export const MainMenu: React.FC = () => {
             </div>
 
             {/* Server Configuration Drawer */}
-            {(showServerConfig || !connected) && (
+            {showServerConfig && (
               <div className="p-3 rounded-xl bg-[#110c08] border border-[#3a2c20] text-xs space-y-2">
                 <div className="flex items-center gap-1.5 text-[#e5c26b] font-semibold">
                   <Globe className="w-3.5 h-3.5" />
@@ -460,21 +483,46 @@ export const MainMenu: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Create Room Card */}
-              <div className="p-4 rounded-xl bg-[#221912] border border-[#c89b3c]/30 flex flex-col justify-between">
+              <div className="p-4 rounded-xl bg-[#221912] border border-[#c89b3c]/30 flex flex-col justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-semibold text-[#e5c26b]">Nueva partida</h3>
                   <p className="text-xs text-stone-300 mt-1 leading-relaxed">
-                    Configura expansiones, mapa y reglas de la casa.
+                    {connected
+                      ? 'Configura expansiones, mapa y reglas de la casa.'
+                      : 'Sin conexión: juega contra bots en local con todas las expansiones.'}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleCreate}
-                  className="mt-4 w-full py-2.5 px-4 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
-                >
-                  <PlusCircle className="w-4 h-4" />
-                  <span>Crear sala</span>
-                </button>
+                <div className="space-y-2">
+                  {connected ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleCreate}
+                        className="w-full py-2.5 px-4 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
+                      >
+                        <PlusCircle className="w-4 h-4" />
+                        <span>Crear sala</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => createOfflineBotRoom()}
+                        className="w-full py-2 px-3 rounded-lg bg-[#18110c] hover:bg-[#241a12] border border-[#c89b3c]/35 text-amber-100 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer"
+                      >
+                        <Bot className="w-3.5 h-3.5 text-[#e5c26b]" />
+                        <span>Jugar sin conexión (solo bots)</span>
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => createOfflineBotRoom()}
+                      className="w-full py-2.5 px-4 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
+                    >
+                      <Bot className="w-4 h-4" />
+                      <span>Jugar sin conexión (bots)</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Join Room Card */}
@@ -494,18 +542,27 @@ export const MainMenu: React.FC = () => {
                     type="text"
                     maxLength={6}
                     value={joinCodeInput}
+                    disabled={!connected}
                     onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
                     placeholder="CAT42X"
-                    className="mt-2.5 w-full px-3 py-2 rounded-lg bg-[#1c140e] border border-[#3a2c20] focus:border-[#4b9bc4] focus:outline-none text-center font-mono text-base font-semibold tracking-widest uppercase text-sky-200"
+                    className="mt-2.5 w-full px-3 py-2 rounded-lg bg-[#1c140e] border border-[#3a2c20] focus:border-[#4b9bc4] focus:outline-none text-center font-mono text-base font-semibold tracking-widest uppercase text-sky-200 disabled:opacity-45"
                   />
                 </div>
-                <button
-                  type="submit"
-                  className="mt-3 w-full py-2.5 px-4 rounded-lg bg-[#245c7a] hover:bg-[#2c6e91] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
-                >
-                  <LogIn className="w-4 h-4" />
-                  <span>Unirse a la sala</span>
-                </button>
+                <div className="mt-3 space-y-1.5">
+                  <button
+                    type="submit"
+                    disabled={!connected}
+                    className="w-full py-2.5 px-4 rounded-lg bg-[#245c7a] hover:bg-[#2c6e91] disabled:bg-[#1a2832] disabled:text-stone-400 disabled:cursor-not-allowed text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    <span>Unirse a la sala</span>
+                  </button>
+                  {!connected && (
+                    <p className="text-[11px] text-stone-400 text-center">
+                      Unirse a otra sala requiere conexión
+                    </p>
+                  )}
+                </div>
               </form>
             </div>
 

@@ -551,13 +551,13 @@ async function startServer() {
             if (hasActiveBotTrade) {
               await delay(700);
             } else if (ev?.type === 'RESOURCES_PRODUCED') {
-              const diceWaitMs = ev.dice ? 3400 : 0;
+              const diceWaitMs = ev.dice ? 4900 : 0;
               const flightCount = ev.flights?.length || 0;
-              const flightsWaitMs = Math.min(flightCount, 4) * 1600;
-              await delay(Math.min(10500, Math.max(3200, diceWaitMs + flightsWaitMs)));
+              const flightsWaitMs = Math.min(flightCount, 4) * 1400;
+              await delay(Math.min(11500, Math.max(3600, diceWaitMs + flightsWaitMs)));
             } else if (ev?.type === 'DICE_ROLLED' || ev?.type === 'ROBBER_DISCARDED') {
               // Dice landed without production (e.g. 7 rolled or discards)
-              await delay(4000);
+              await delay(5100);
             } else if (
               prevPhase === 'SETUP_SETTLEMENT_1' ||
               prevPhase === 'SETUP_SETTLEMENT_2'

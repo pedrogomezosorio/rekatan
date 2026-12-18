@@ -105,6 +105,7 @@ export const GameScreen: React.FC = () => {
   const {
     gameState,
     playerId,
+    isOfflineMode,
     dispatchAction,
     leaveRoomClient,
     setLowEndPcMode,
@@ -508,7 +509,18 @@ export const GameScreen: React.FC = () => {
         };
       });
 
-    const waitMs = ev.dice ? (effectiveLowEndMode ? 960 : 1560) : 80;
+    const isOtherPlayerRoll = Boolean(
+      gameState.turn.activePlayerId && gameState.turn.activePlayerId !== playerId
+    );
+    const waitMs = ev.dice
+      ? effectiveLowEndMode
+        ? isOtherPlayerRoll
+          ? 3220
+          : 2220
+        : isOtherPlayerRoll
+        ? 4580
+        : 3580
+      : 80;
     const showDurationMs = entries.length === 0 ? 2000 : isMobile ? 3800 : 4800;
     const noticeId = `TURN_PROD_${ev.nonce}`;
     let hideTimer: ReturnType<typeof setTimeout> | null = null;
@@ -528,6 +540,7 @@ export const GameScreen: React.FC = () => {
     gameState?.phase,
     gameState?.players,
     gameState?.turn.pendingGoldClaims,
+    gameState?.turn.activePlayerId,
     playerId,
     isMobile,
     effectiveLowEndMode,
@@ -1792,7 +1805,7 @@ export const GameScreen: React.FC = () => {
             CATAN
           </span>
           <span className="tablet-header-badge font-mono text-xs px-2.5 py-0.5 rounded-lg bg-[#0d0906] text-amber-200 border border-[#c89b3c]/35">
-            Sala {gameState.roomCode}
+            {isOfflineMode ? 'Sin conexión · Bots' : `Sala ${gameState.roomCode}`}
           </span>
           <span className="hidden md:inline-flex text-xs text-stone-400">
             Meta <strong className="text-[#e5c26b] ml-1 tabular-nums">{config.victoryPointsTarget} PV</strong>
@@ -1826,19 +1839,6 @@ export const GameScreen: React.FC = () => {
               </span>
             )}
           </div>
-        </div>
-
-        {/* Center Phase Instruction Banner */}
-        <div
-          className={`tablet-header-instruction flex-1 max-w-xl px-4 py-1.5 rounded-lg border text-center text-xs font-semibold truncate ${
-            isPausedByHost
-              ? 'bg-[#2a1c0e] border-[#c89b3c] text-amber-200'
-              : isMyTurn
-              ? 'bg-[#241a12] border-[#c89b3c]/55 text-amber-100'
-              : 'bg-[#0d0906] border-[#2e2218] text-stone-300'
-          }`}
-        >
-          {getPhaseInstruction()}
         </div>
 
         {/* Right: Turn Timer, Host-Only Pause Button, Settings Button & Abandon Button */}
@@ -2186,9 +2186,39 @@ export const GameScreen: React.FC = () => {
           />
 
           {/* Unified Non-Overlapping Top-Center Stack (Desktop/Tablet):
-              Turn Production Summary (all players including rivals), FIFO Transaction Notice, and Active Map Mode Helper */}
+              Turn Production Summary (all players including rivals), FIFO Transaction Notice, Active Map Mode Helper & Essential Phase Notice */}
           {!isMobile && (
             <div className="absolute top-3 left-3 right-3 lg:left-[240px] lg:right-[340px] z-30 flex flex-col items-center gap-2 pointer-events-none">
+              {!isPausedByHost &&
+                !turnProductionNotice &&
+                !currentQueuedNotice &&
+                !buildMode &&
+                !activeKnightMode &&
+                !isPlacingMerchant &&
+                !activeProgressCard &&
+                !activeBarbariansMode &&
+                !activeExplorersMode &&
+                (phase === 'SETUP_SETTLEMENT_1' ||
+                  phase === 'SETUP_ROAD_1' ||
+                  phase === 'SETUP_SETTLEMENT_2' ||
+                  phase === 'SETUP_ROAD_2' ||
+                  phase === 'ROBBER_MOVE' ||
+                  phase === 'ROBBER_STEAL' ||
+                  phase === 'ROBBER_DISCARD' ||
+                  phase === 'ROAD_BUILDING_DEV' ||
+                  phase === 'SPECIAL_BUILD_PHASE' ||
+                  phase === 'CK_CHOICE' ||
+                  (!isMyTurn && phase !== 'ORDER_ROLL')) && (
+                  <div
+                    className={`max-w-xl px-4 py-1.5 rounded-xl border text-center text-xs font-semibold shadow-lg pointer-events-auto ${
+                      isMyTurn
+                        ? 'bg-[#1a130d]/95 border-[#c89b3c]/60 text-amber-100'
+                        : 'bg-[#120d09]/92 border-[#3a2c20] text-stone-200'
+                    }`}
+                  >
+                    {getPhaseInstruction()}
+                  </div>
+                )}
               <AnimatePresence mode="wait">
                 {turnProductionNotice && !isPausedByHost && (
                   <motion.div

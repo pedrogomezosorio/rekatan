@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { FAMOUS_BOT_NAMES, pickRandomFamousBotName } from '../famousBotNames';
-import { applyGameAction, createInitialGameState } from '../engine/RulesEngine';
+import {
+  applyGameAction,
+  createConfiguredGameState,
+  createInitialGameState,
+  executeBotStepIfNeeded,
+  getValidRoadEdges,
+  getValidSettlementVertices,
+} from '../engine/RulesEngine';
 
 const host = { id: 'P1', name: 'Rafa Nadal', color: 'RED' as const, avatar: 'I' };
 
@@ -97,5 +104,50 @@ describe('Estadísticas acumuladas por hexágono', () => {
     s.phase = 'LOBBY';
     s = applyGameAction(s, 'P1', { type: 'GENERATE_BOARD' }, { random: () => 0.4 }).state;
     expect(s.board.hexStats).toEqual({});
+  });
+});
+
+describe('Partida sin conexión solo con bots en motor local', () => {
+  it('permite crear sala local, iniciar con bots y jugar turnos sin servidor ni sockets', () => {
+    let state = createConfiguredGameState('OFFL01', host);
+    const startRes = applyGameAction(state, 'P1', {
+      type: 'START_WITH_BOTS',
+      difficulty: 'MEDIUM',
+    });
+    expect(startRes.error).toBeUndefined();
+    state = startRes.state;
+    expect(state.players.length).toBe(4);
+    expect(state.players.filter((p) => p.isBot).length).toBe(3);
+
+    // Simular turnos hasta alcanzar al menos una tirada de dados en fase principal
+    let reachedDiceRoll = false;
+    for (let step = 0; step < 60; step++) {
+      if (state.lastEvent?.dice && state.phase !== 'ORDER_ROLL') {
+        reachedDiceRoll = true;
+        break;
+      }
+      const activeId = state.turn.activePlayerId;
+      const activePlayer = state.players.find((p) => p.id === activeId);
+      if (!activePlayer) break;
+
+      if (activePlayer.isBot) {
+        state = executeBotStepIfNeeded(state);
+      } else if (state.phase === 'SETUP_SETTLEMENT_1' || state.phase === 'SETUP_SETTLEMENT_2') {
+        const validIds = getValidSettlementVertices(state, 'P1');
+        state = applyGameAction(state, 'P1', { type: 'PLACE_SETTLEMENT', vertexId: validIds[0] }).state;
+      } else if (state.phase === 'SETUP_ROAD_1' || state.phase === 'SETUP_ROAD_2') {
+        const validIds = getValidRoadEdges(state, 'P1');
+        state = applyGameAction(state, 'P1', { type: 'PLACE_ROAD', edgeId: validIds[0] }).state;
+      } else if (state.phase === 'WAITING_FOR_DICE') {
+        state = applyGameAction(state, 'P1', { type: 'ROLL_DICE' }, { random: () => 0.5, dice: [3, 5] }).state;
+        reachedDiceRoll = true;
+        break;
+      } else {
+        break;
+      }
+    }
+
+    expect(reachedDiceRoll).toBe(true);
+    expect(state.lastEvent?.dice).toBeDefined();
   });
 });

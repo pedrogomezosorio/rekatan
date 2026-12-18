@@ -129,6 +129,9 @@ interface DiceRollStage {
   finalEventDie?: EventDie;
   isSeven: boolean;
   totalSum: number;
+  rollerName?: string;
+  rollerColor?: string;
+  isOtherPlayerRoll: boolean;
 }
 
 function resolvePlayerCasilleroCenter(
@@ -243,6 +246,10 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
       const isSeven = finalDice[0] + finalDice[1] === 7;
       const totalSum = finalDice[0] + finalDice[1];
       const finalEventDie = ev.eventDie ?? gameState.citiesKnights?.eventDie ?? undefined;
+      const rollerPlayer = gameState.players.find((p) => p.id === gameState.turn.activePlayerId);
+      const isOtherPlayerRoll = Boolean(
+        rollerPlayer && rollerPlayer.id !== currentPlayerId
+      );
 
       setActiveDiceStage({
         stage: lowEndPcMode ? 'LANDED' : 'SPINNING',
@@ -261,6 +268,9 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
         finalEventDie,
         isSeven,
         totalSum,
+        rollerName: rollerPlayer?.name,
+        rollerColor: rollerPlayer ? PLAYER_COLORS[rollerPlayer.color]?.primary : undefined,
+        isOtherPlayerRoll,
       });
     }
 
@@ -495,11 +505,11 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
     }
   }, [gameState.lastEvent, gameState.phase, currentPlayerId, gameState.players, gameState.board.hexes, isMobile]);
 
-  // Dice Animation State Machine: decelerating physical tumble (580ms) -> crisp settle (970ms)
+  // Dice Animation State Machine: realistic decelerating tumble (1250ms) -> crisp settle (2300ms own / 3300ms rival)
   useEffect(() => {
     if (!activeDiceStage || activeDiceStage.stage !== 'SPINNING') return;
 
-    const flipAtMs = [75, 155, 245, 345, 455];
+    const flipAtMs = [85, 175, 275, 390, 520, 670, 840, 1030];
     const flipTimers = flipAtMs.map((delay) =>
       setTimeout(() => {
         setActiveDiceStage((prev) => {
@@ -528,7 +538,7 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
           displayEventDie: prev.finalEventDie,
         };
       });
-    }, 580);
+    }, 1250);
 
     return () => {
       for (const t of flipTimers) clearTimeout(t);
@@ -536,14 +546,21 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
     };
   }, [activeDiceStage?.stage]);
 
-  // Landed dice stays visible briefly (970ms normal, 950ms lite) before handoff to Turn Production Banner
+  // Landed dice stays visible +2s longer overall and +1s extra on other players' turns
   useEffect(() => {
     if (!activeDiceStage || activeDiceStage.stage !== 'LANDED') return;
+    const landedDurationMs = activeDiceStage.isOtherPlayerRoll
+      ? lowEndPcMode
+        ? 3200
+        : 3300
+      : lowEndPcMode
+      ? 2200
+      : 2300;
     const landedTimer = setTimeout(() => {
       setActiveDiceStage(null);
-    }, lowEndPcMode ? 950 : 970);
+    }, landedDurationMs);
     return () => clearTimeout(landedTimer);
-  }, [activeDiceStage?.stage, lowEndPcMode]);
+  }, [activeDiceStage?.stage, activeDiceStage?.isOtherPlayerRoll, lowEndPcMode]);
 
   // Auto-dismiss Central Critical Alert after 3.6 seconds (FIFO queue)
   useEffect(() => {
@@ -594,20 +611,47 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
                   : 'bg-[#160f0a] border-[#c89b3c]'
               }`}
             >
-              {!isMobile && (
-                <span className="text-xs font-semibold tracking-wider text-amber-200/90 mb-3">
-                  {activeDiceStage.stage === 'SPINNING'
-                    ? 'Lanzando dados…'
-                    : activeDiceStage.isSeven
-                    ? 'Activación del ladrón'
-                    : 'Resultado de los dados'}
-                </span>
+              {(!isMobile || activeDiceStage.isOtherPlayerRoll) && (
+                <div className="flex items-center gap-2 mb-3">
+                  {activeDiceStage.isOtherPlayerRoll && activeDiceStage.rollerColor && (
+                    <span
+                      className="w-2.5 h-2.5 rounded-full border border-white/75 shrink-0"
+                      style={{ backgroundColor: activeDiceStage.rollerColor }}
+                    />
+                  )}
+                  <span className="text-xs font-semibold tracking-wider text-amber-200/90">
+                    {activeDiceStage.stage === 'SPINNING'
+                      ? activeDiceStage.isOtherPlayerRoll && activeDiceStage.rollerName
+                        ? `${activeDiceStage.rollerName} lanza los dados…`
+                        : 'Lanzando dados…'
+                      : activeDiceStage.isSeven
+                      ? 'Activación del ladrón'
+                      : activeDiceStage.isOtherPlayerRoll && activeDiceStage.rollerName
+                      ? `Tirada de ${activeDiceStage.rollerName}`
+                      : 'Resultado de los dados'}
+                  </span>
+                </div>
               )}
 
               {activeDiceStage.stage === 'SPINNING' ? (
-                <div className={`flex flex-col items-center justify-center ${isMobile ? 'my-1.5 scale-[0.78]' : 'my-5'}`}>
-                  <div className="flex items-center gap-4 sm:gap-6">
-                    <div className="flex items-center gap-3.5 sm:gap-5">
+                <div
+                  className={`relative flex flex-col items-center justify-center rounded-2xl bg-[#110b07] border border-[#c89b3c]/25 shadow-[inset_0_2px_14px_rgba(0,0,0,0.85)] ${
+                    isMobile ? 'my-1 px-4 py-3 scale-[0.82]' : 'my-2 px-8 py-6'
+                  }`}
+                  style={{ perspective: 520 }}
+                >
+                  {/* Soft tabletop bounce impact pulse */}
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.55 }}
+                    animate={{
+                      opacity: [0, 0.35, 0, 0.25, 0],
+                      scale: [0.55, 1.05, 1.22, 0.92, 1.15],
+                    }}
+                    transition={{ duration: 1.25, times: [0, 0.38, 0.55, 0.72, 1], ease: 'easeOut' }}
+                    className="absolute inset-x-8 bottom-3 h-7 rounded-full border border-[#e5c26b]/35 bg-[#c89b3c]/10 pointer-events-none"
+                  />
+                  <div className="relative flex items-center gap-4 sm:gap-6">
+                    <div className="flex items-center gap-4 sm:gap-6">
                       <DieFace
                         value={activeDiceStage.displayDice[0]}
                         isRolling={true}
@@ -1003,17 +1047,26 @@ const DieFace: React.FC<{
 
   return (
     <div className="relative flex flex-col items-center">
-      {/* Dynamic tabletop shadow beneath die */}
+      {/* Dynamic tabletop shadow beneath die synchronized with multi-bounce throw */}
       <motion.div
         animate={
           isRolling
             ? {
-                scaleX: [0.65, 1.08, 0.78, 1.04, 0.96],
-                opacity: [0.25, 0.65, 0.35, 0.6, 0.55],
+                x: isLeft ? [-52, -16, 7, -3, 0, 0] : [54, 18, -7, 3, 0, 0],
+                scaleX: [0.48, 1.12, 0.72, 1.06, 0.88, 1],
+                opacity: [0.18, 0.72, 0.3, 0.65, 0.45, 0.62],
               }
-            : { scaleX: 1, opacity: 0.6 }
+            : { x: 0, scaleX: 1, opacity: 0.62 }
         }
-        transition={isRolling ? { duration: 0.58, ease: 'easeOut' } : { duration: 0.18 }}
+        transition={
+          isRolling
+            ? {
+                duration: 1.25,
+                times: [0, 0.34, 0.54, 0.7, 0.85, 1],
+                ease: 'easeOut',
+              }
+            : { duration: 0.2 }
+        }
         className="absolute -bottom-2 w-14 sm:w-16 h-3 rounded-full bg-black/75 pointer-events-none"
       />
 
@@ -1021,26 +1074,28 @@ const DieFace: React.FC<{
         animate={
           isRolling
             ? {
-                x: isLeft ? [-18, -4, 4, -1, 0] : [18, 5, -4, 1, 0],
-                y: [-36, 5, -13, 2, 0],
-                rotate: isLeft ? [-165, 48, -15, 4, -2] : [175, -52, 16, -4, 2.5],
-                scale: [0.82, 1.06, 0.96, 1.02, 1],
+                x: isLeft ? [-68, -22, 10, -4, 1, 0] : [72, 24, -10, 4, -1, 0],
+                y: [-62, 6, -24, 3, -8, 0],
+                rotate: isLeft ? [-260, 72, -26, 9, -3, -1.5] : [275, -78, 28, -9, 3, 2],
+                rotateX: isLeft ? [35, -18, 12, -5, 0, 0] : [-32, 16, -10, 4, 0, 0],
+                scale: [0.76, 1.07, 0.94, 1.03, 0.99, 1],
               }
             : {
                 x: 0,
                 y: 0,
                 rotate: isLeft ? -1.5 : 2,
+                rotateX: 0,
                 scale: 1,
               }
         }
         transition={
           isRolling
             ? {
-                duration: 0.58,
-                times: [0, 0.36, 0.62, 0.84, 1],
+                duration: 1.25,
+                times: [0, 0.34, 0.54, 0.7, 0.85, 1],
                 ease: 'easeOut',
               }
-            : { duration: 0.22, type: 'spring', stiffness: 280, damping: 20 }
+            : { duration: 0.24, type: 'spring', stiffness: 280, damping: 20 }
         }
         className={`relative w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-2xl p-2.5 sm:p-3 grid grid-cols-3 grid-rows-3 place-items-center select-none ${
           isRedDie
@@ -1078,15 +1133,16 @@ const EventDieFace: React.FC<{ event: EventDie; isRolling?: boolean }> = ({ even
       animate={
         isRolling
           ? {
-              y: [-32, 4, -10, 0],
-              rotate: [-140, 42, -12, 0],
-              scale: [0.85, 1.05, 0.96, 1],
+              x: [48, 14, -6, 2, 0, 0],
+              y: [-54, 5, -20, 3, -7, 0],
+              rotate: [-210, 58, -18, 6, -2, 0],
+              scale: [0.8, 1.06, 0.95, 1.02, 0.99, 1],
             }
-          : { rotate: 0, scale: 1, y: 0 }
+          : { x: 0, rotate: 0, scale: 1, y: 0 }
       }
       transition={
         isRolling
-          ? { duration: 0.58, times: [0, 0.4, 0.72, 1], ease: 'easeOut' }
+          ? { duration: 1.25, times: [0, 0.34, 0.54, 0.7, 0.85, 1], ease: 'easeOut' }
           : { duration: 0.24, type: 'spring', stiffness: 260, damping: 18 }
       }
       className={`w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-2xl ${meta.bg} border-2 ${meta.border} shadow-[0_6px_0_rgba(0,0,0,0.6),0_10px_18px_rgba(0,0,0,0.75)] flex flex-col items-center justify-center p-1.5 select-none relative`}

@@ -54,13 +54,13 @@ class UIErrorBoundary extends React.Component<
 }
 
 const AppContent: React.FC = () => {
-  const { gameState, connected, reconnectSocket, errorToast, clearErrorToast } = useGame();
+  const { gameState, connected, isOfflineMode, reconnectSocket, errorToast, clearErrorToast } = useGame();
 
   return (
     <div className="relative min-h-[100dvh] w-full bg-[#0f0b08] text-stone-100">
-      {/* Floating Reconnection Indicator when socket drops */}
+      {/* Floating Reconnection Indicator when socket drops in an online room */}
       <AnimatePresence>
-        {gameState && !connected && (
+        {gameState && !connected && !isOfflineMode && (
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}

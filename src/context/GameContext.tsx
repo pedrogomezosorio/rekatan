@@ -3,6 +3,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { io, Socket } from 'socket.io-client';
 import {
   applyGameAction,
+  autoResolveCurrentTurn,
   createConfiguredGameState,
   executeBotStepIfNeeded,
 } from '../shared/engine/RulesEngine';
@@ -26,11 +27,13 @@ interface GameContextValue {
   updateServerUrl: (url: string) => void;
   gameState: GameState | null;
   connected: boolean;
+  isOfflineMode: boolean;
   reconnectSocket: () => void;
   errorToast: string | null;
   showErrorToast: (msg: string) => void;
   clearErrorToast: () => void;
   createRoom: (options?: RoomCreationOptions) => void;
+  createOfflineBotRoom: (options?: RoomCreationOptions) => void;
   creatingRoom: boolean;
   joinRoom: (code: string) => void;
   dispatchAction: (action: GameAction) => void;
@@ -85,12 +88,19 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [creatingRoom, setCreatingRoom] = useState(false);
   const [connected, setConnected] = useState<boolean>(false);
+  const [isOfflineMode, setIsOfflineMode] = useState<boolean>(false);
   const [errorToast, setErrorToast] = useState<string | null>(null);
 
   const socketRef = useRef<Socket | null>(null);
   const activeRoomRef = useRef<string | null>(null);
   const joinedRoomRef = useRef<string | null>(null);
   const localEngineRoomRef = useRef<boolean>(false);
+  const offlineOnlyRef = useRef<boolean>(false);
+  const latestGameStateRef = useRef<GameState | null>(null);
+
+  useEffect(() => {
+    latestGameStateRef.current = gameState;
+  }, [gameState]);
 
   useEffect(() => {
     if (playerName) sessionStorage.setItem('catan_player_name', playerName);
@@ -137,6 +147,10 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     socketRef.current = socket;
 
     socket.on('connect', () => {
+      if (offlineOnlyRef.current || localEngineRoomRef.current) {
+        setConnected(true);
+        return;
+      }
       // If we were in a room, automatically rejoin on reconnect!
       const savedRoom = activeRoomRef.current || sessionStorage.getItem('catan_active_room');
       joinedRoomRef.current = null;
@@ -157,6 +171,20 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setConnected(false);
       setCreatingRoom(false);
       joinedRoomRef.current = null;
+      const current = latestGameStateRef.current;
+      if (
+        current &&
+        !offlineOnlyRef.current &&
+        !localEngineRoomRef.current &&
+        current.players.every((p) => p.id === playerId || p.isBot)
+      ) {
+        // Partida únicamente con bots: continuar en local sin interrumpir ni bloquear al jugador
+        localEngineRoomRef.current = true;
+        offlineOnlyRef.current = true;
+        setIsOfflineMode(true);
+        sessionStorage.removeItem('catan_active_room');
+        setErrorToast(null);
+      }
     });
 
     socket.on('connect_error', (err) => {
@@ -188,10 +216,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     socket.on('ROOM_JOINED', (payload: { roomCode: string; playerId: string; state: GameState }) => {
+      if (offlineOnlyRef.current) return;
       setCreatingRoom(false);
       activeRoomRef.current = payload.roomCode;
       joinedRoomRef.current = payload.roomCode;
       localEngineRoomRef.current = false;
+      offlineOnlyRef.current = false;
+      setIsOfflineMode(false);
       setConnected(true);
       setErrorToast(null);
       sessionStorage.setItem('catan_active_room', payload.roomCode);
@@ -203,6 +234,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     socket.on('ROOM_STATE', (state: GameState) => {
+      if (offlineOnlyRef.current || localEngineRoomRef.current) return;
       if (state.roomCode !== joinedRoomRef.current || state.roomCode !== activeRoomRef.current) return;
       // Si el servidor remoto (p. ej. Render aún sin desplegar) devuelve BARBARIANS o EXPLORERS_AND_PIRATES sin inicializar su tablero/estado,
       // activamos automáticamente el motor local en el cliente para que la expansión y su tablero oficial funcionen al 100%.
@@ -213,12 +245,11 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setGameState(upgradeIfOutdatedServerState(state));
         return;
       }
-      if (!localEngineRoomRef.current) {
-        setGameState(state);
-      }
+      setGameState(state);
     });
 
     socket.on('ACTION_ERROR', (payload: { message: string; code?: string; roomCode?: string }) => {
+      if (offlineOnlyRef.current) return;
       setCreatingRoom(false);
       const missingRoom = payload.code === 'ROOM_NOT_FOUND' || payload.message === 'Sala no encontrada.' || payload.message.startsWith('No existe ninguna sala');
       const currentRoom = activeRoomRef.current || sessionStorage.getItem('catan_active_room');
@@ -235,7 +266,18 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setErrorToast(payload.message);
     });
 
+    const handleBrowserOffline = () => setConnected(false);
+    const handleBrowserOnline = () => {
+      if (socketRef.current && !socketRef.current.connected) {
+        socketRef.current.connect();
+      }
+    };
+    window.addEventListener('offline', handleBrowserOffline);
+    window.addEventListener('online', handleBrowserOnline);
+
     return () => {
+      window.removeEventListener('offline', handleBrowserOffline);
+      window.removeEventListener('online', handleBrowserOnline);
       joinedRoomRef.current = null;
       socket.disconnect();
     };
@@ -247,7 +289,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => clearTimeout(timer);
   }, [errorToast]);
 
-  // Motor local de turnos de bots cuando la sala se ejecuta en modo motor local (expansiones nuevas o sin servidor actualizado)
+  // Motor local de turnos de bots (partidas sin conexión o expansiones ejecutadas en local)
   useEffect(() => {
     if (!localEngineRoomRef.current || !gameState) return;
     if (
@@ -258,14 +300,68 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     ) {
       return;
     }
+
+    const ev = gameState.lastEvent;
+    const activeBotOffer = gameState.activeTradeOffers.some(
+      (o) => o.fromPlayerId !== playerId
+    );
+    const delayMs = activeBotOffer
+      ? 800
+      : ev?.dice &&
+        (ev.type === 'RESOURCES_PRODUCED' ||
+          ev.type === 'DICE_ROLLED' ||
+          ev.type === 'ROBBER_DISCARDED')
+      ? lowEndPcMode
+        ? 3500
+        : 5000
+      : ev?.type === 'DEV_CARD_BOUGHT' ||
+        ev?.type === 'DEV_CARD_PLAYED' ||
+        Boolean(ev?.builtItem) ||
+        Boolean(ev?.bankTradeNotice) ||
+        Boolean(ev?.completedTrade) ||
+        ev?.type === 'ROBBER_MOVED'
+      ? lowEndPcMode
+        ? 1400
+        : 2300
+      : 1250;
+
     const timer = setTimeout(() => {
       setGameState((prev) => {
         if (!prev || !localEngineRoomRef.current) return prev;
         return executeBotStepIfNeeded(prev);
       });
-    }, 1200);
+    }, delayMs);
     return () => clearTimeout(timer);
-  }, [gameState]);
+  }, [gameState, lowEndPcMode, playerId]);
+
+  // Expiración del temporizador de turno en salas locales / sin conexión
+  useEffect(() => {
+    if (!localEngineRoomRef.current || !gameState) return;
+    if (
+      !gameState.turn.turnDeadlineMs ||
+      gameState.turn.isPausedByHost ||
+      gameState.phase === 'LOBBY' ||
+      gameState.phase === 'GAME_OVER' ||
+      gameState.phase === 'PAUSED_DISCONNECT'
+    ) {
+      return;
+    }
+    const interval = setInterval(() => {
+      setGameState((prev) => {
+        if (
+          !prev ||
+          !localEngineRoomRef.current ||
+          prev.turn.isPausedByHost ||
+          !prev.turn.turnDeadlineMs ||
+          Date.now() < prev.turn.turnDeadlineMs
+        ) {
+          return prev;
+        }
+        return autoResolveCurrentTurn(prev);
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [gameState?.turn.turnDeadlineMs, gameState?.turn.isPausedByHost, gameState?.phase]);
 
   const reconnectSocket = () => {
     if (!socketRef.current) return;
@@ -274,7 +370,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const createRoom = (options?: RoomCreationOptions) => {
+  const createOfflineBotRoom = (options?: RoomCreationOptions) => {
     if (creatingRoom) return;
     const avatarError = getAvatarNameError(playerAvatar, playerName);
     if (avatarError) {
@@ -284,26 +380,43 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const finalName = playerName.trim() || 'Colono';
     setPlayerName(finalName);
 
+    const roomCode = Math.random().toString(36).slice(2, 8).toUpperCase();
+    const localState = createConfiguredGameState(
+      roomCode,
+      {
+        id: playerId,
+        name: finalName,
+        color: playerColor,
+        avatar: playerAvatar,
+      },
+      options
+    );
+    localEngineRoomRef.current = true;
+    offlineOnlyRef.current = true;
+    activeRoomRef.current = roomCode;
+    joinedRoomRef.current = roomCode;
+    sessionStorage.removeItem('catan_active_room');
+    setIsOfflineMode(true);
+    setErrorToast(null);
+    setGameState(localState);
+  };
+
+  const createRoom = (options?: RoomCreationOptions) => {
+    if (creatingRoom) return;
     if (!socketRef.current || !socketRef.current.connected) {
-      // Si el servidor no está conectado, crear sala local inmediatamente con el motor completo
-      const roomCode = Math.random().toString(36).slice(2, 8).toUpperCase();
-      const localState = createConfiguredGameState(
-        roomCode,
-        {
-          id: playerId,
-          name: finalName,
-          color: playerColor,
-          avatar: playerAvatar,
-        },
-        options
-      );
-      localEngineRoomRef.current = true;
-      activeRoomRef.current = roomCode;
-      joinedRoomRef.current = roomCode;
-      setConnected(true);
-      setGameState(localState);
+      createOfflineBotRoom(options);
       return;
     }
+    const avatarError = getAvatarNameError(playerAvatar, playerName);
+    if (avatarError) {
+      setErrorToast(avatarError);
+      return;
+    }
+    const finalName = playerName.trim() || 'Colono';
+    setPlayerName(finalName);
+
+    offlineOnlyRef.current = false;
+    setIsOfflineMode(false);
     setCreatingRoom(true);
     socketRef.current.emit('CREATE_ROOM', {
       playerId,
@@ -345,9 +458,10 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const dispatchAction = (action: GameAction) => {
     if (!gameState) return;
 
-    // Si estamos ejecutando el motor local (o si el usuario activa BARBARIANS / EXPLORERS_AND_PIRATES en un servidor remoto desactualizado)
+    // Si estamos ejecutando el motor local (modo offline solo bots o expansiones ejecutadas en local)
     if (localEngineRoomRef.current) {
       if (
+        !offlineOnlyRef.current &&
         action.type === 'UPDATE_CONFIG' &&
         action.config.expansionModule &&
         action.config.expansionModule !== 'BARBARIANS' &&
@@ -366,9 +480,23 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
 
-    if (!socketRef.current) return;
-    if (!socketRef.current.connected) {
-      // No bifurcar permanentemente una sala online ante un microcorte de red móvil:
+    if (!socketRef.current || !socketRef.current.connected) {
+      // Si en la partida solo quedan bots, continuar sin conexión usando el motor local
+      if (gameState.players.every((p) => p.id === playerId || p.isBot)) {
+        localEngineRoomRef.current = true;
+        offlineOnlyRef.current = true;
+        setIsOfflineMode(true);
+        sessionStorage.removeItem('catan_active_room');
+        const res = applyGameAction(gameState, playerId, action);
+        if (res.error) {
+          setErrorToast(res.error);
+        } else {
+          setGameState(res.state);
+        }
+        return;
+      }
+      if (!socketRef.current) return;
+      // No bifurcar permanentemente una sala online con humanos ante un microcorte de red:
       // reconectar el socket y avisar al jugador para mantener la sincronización con el servidor.
       socketRef.current.connect();
       setErrorToast('Conexión interrumpida temporalmente. Reconectando con la sala...');
@@ -386,10 +514,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const leaveRoomClient = () => {
+    const wasOfflineOnly = offlineOnlyRef.current;
     localEngineRoomRef.current = false;
+    offlineOnlyRef.current = false;
+    setIsOfflineMode(false);
     activeRoomRef.current = null;
     joinedRoomRef.current = null;
-    if (gameState && socketRef.current && socketRef.current.connected) {
+    if (!wasOfflineOnly && gameState && socketRef.current && socketRef.current.connected) {
       socketRef.current.emit('GAME_ACTION', {
         roomCode: gameState.roomCode,
         playerId,
@@ -419,11 +550,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateServerUrl,
         gameState,
         connected,
+        isOfflineMode,
         reconnectSocket,
         errorToast,
         showErrorToast: (msg: string) => setErrorToast(msg),
         clearErrorToast: () => setErrorToast(null),
         createRoom,
+        createOfflineBotRoom,
         creatingRoom,
         joinRoom,
         dispatchAction,

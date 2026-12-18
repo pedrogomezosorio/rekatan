@@ -1,10 +1,12 @@
-const CACHE_NAME = 'rekatan-assets-v1';
+const CACHE_NAME = 'rekatan-assets-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(['/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png']).catch(() => {})
+      cache
+        .addAll(['/', '/index.html', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'])
+        .catch(() => {})
     )
   );
 });
@@ -28,11 +30,11 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/socket.io') || url.pathname.startsWith('/api/')) return;
 
-  // Stale-while-revalidate for static board textures, cards, icons & fonts
+  // Stale-while-revalidate for static bundles, board textures, cards, icons & fonts
   if (
     url.pathname.startsWith('/assets/') ||
     url.pathname.startsWith('/icons/') ||
-    /\.(webp|png|svg|woff2?)$/i.test(url.pathname)
+    /\.(js|css|webp|png|svg|woff2?)$/i.test(url.pathname)
   ) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
@@ -49,10 +51,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML & app bundles so updates arrive immediately
+  // Network-first with offline cache fallback for HTML navigation
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req).catch(() => caches.match('/index.html'))
+      fetch(req)
+        .then((resp) => {
+          if (resp && resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy)).catch(() => {});
+          }
+          return resp;
+        })
+        .catch(() => caches.match('/index.html'))
     );
   }
 });

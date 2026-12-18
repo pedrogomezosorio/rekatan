@@ -46,7 +46,7 @@ import { useIsMobileViewport } from '../../hooks/useIsMobileViewport';
 
 export const RoomLobby: React.FC = () => {
   const isMobile = useIsMobileViewport();
-  const { gameState, playerId, dispatchAction, leaveRoomClient, lowEndPcMode, setLowEndPcMode } =
+  const { gameState, playerId, isOfflineMode, dispatchAction, leaveRoomClient, lowEndPcMode, setLowEndPcMode } =
     useGame();
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -194,29 +194,38 @@ export const RoomLobby: React.FC = () => {
         <div className="mobile-lobby-top shrink-0 flex flex-col gap-1.5 pb-1.5 border-b border-[#c89b3c]/25">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
-              <button
-                type="button"
-                onClick={copyRoomCode}
-                className="flex items-center gap-1.5 bg-[#1a130e] border border-[#c89b3c]/40 px-2.5 py-1 rounded-lg cursor-pointer"
-                title="Copiar código"
-              >
-                <span className="font-mono text-xs font-bold tracking-widest text-amber-200 tabular-nums">
-                  {gameState.roomCode}
+              {isOfflineMode ? (
+                <span className="inline-flex items-center gap-1.5 bg-[#12261b] border border-emerald-500/40 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-emerald-200">
+                  <Bot className="w-3.5 h-3.5" />
+                  <span>Sin conexión · Bots</span>
                 </span>
-                {copiedCode ? (
-                  <Check className="w-3 h-3 text-emerald-400" />
-                ) : (
-                  <Copy className="w-3 h-3 text-amber-300/80" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={copyShareLink}
-                className="p-1.5 rounded-lg bg-[#245c7a]/30 border border-[#4c90b5]/40 text-sky-200 cursor-pointer"
-                aria-label="Copiar enlace"
-              >
-                {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Link2 className="w-3.5 h-3.5" />}
-              </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={copyRoomCode}
+                    className="flex items-center gap-1.5 bg-[#1a130e] border border-[#c89b3c]/40 px-2.5 py-1 rounded-lg cursor-pointer"
+                    title="Copiar código"
+                  >
+                    <span className="font-mono text-xs font-bold tracking-widest text-amber-200 tabular-nums">
+                      {gameState.roomCode}
+                    </span>
+                    {copiedCode ? (
+                      <Check className="w-3 h-3 text-emerald-400" />
+                    ) : (
+                      <Copy className="w-3 h-3 text-amber-300/80" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={copyShareLink}
+                    className="p-1.5 rounded-lg bg-[#245c7a]/30 border border-[#4c90b5]/40 text-sky-200 cursor-pointer"
+                    aria-label="Copiar enlace"
+                  >
+                    {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Link2 className="w-3.5 h-3.5" />}
+                  </button>
+                </>
+              )}
               <span className="text-[10px] font-semibold text-amber-200 px-1.5 py-0.5 rounded bg-[#261c14] border border-[#c89b3c]/25 tabular-nums">
                 {config.victoryPointsTarget} PV
               </span>
@@ -1096,35 +1105,44 @@ export const RoomLobby: React.FC = () => {
             REKATAN
           </span>
           <div className="h-5 w-px bg-[#c89b3c]/25" />
-          <div className="flex items-center gap-2 bg-[#110c08] border border-[#c89b3c]/40 px-3 py-1 rounded-lg">
-            <span className="text-xs text-stone-400">Sala:</span>
-            <span className="font-mono text-sm font-bold tracking-widest text-amber-200 tabular-nums">
-              {gameState.roomCode}
-            </span>
-            <button
-              onClick={copyRoomCode}
-              className="p-1.5 hover:bg-[#261c14] rounded text-stone-300 hover:text-amber-200 transition cursor-pointer"
-              title="Copiar código"
-            >
-              {copiedCode ? (
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-              ) : (
-                <Copy className="w-3.5 h-3.5" />
-              )}
-            </button>
-          </div>
+          {isOfflineMode ? (
+            <div className="flex items-center gap-2 bg-[#12261b] border border-emerald-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-200">
+              <Bot className="w-4 h-4 text-emerald-300" />
+              <span>Modo sin conexión · Solo bots</span>
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center gap-2 bg-[#110c08] border border-[#c89b3c]/40 px-3 py-1 rounded-lg">
+                <span className="text-xs text-stone-400">Sala:</span>
+                <span className="font-mono text-sm font-bold tracking-widest text-amber-200 tabular-nums">
+                  {gameState.roomCode}
+                </span>
+                <button
+                  onClick={copyRoomCode}
+                  className="p-1.5 hover:bg-[#261c14] rounded text-stone-300 hover:text-amber-200 transition cursor-pointer"
+                  title="Copiar código"
+                >
+                  {copiedCode ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
 
-          <button
-            onClick={copyShareLink}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-lg bg-[#245c7a]/25 hover:bg-[#245c7a]/40 border border-[#4c90b5]/40 text-sky-200 text-xs font-semibold transition cursor-pointer"
-          >
-            {copiedLink ? (
-              <Check className="w-3.5 h-3.5 text-emerald-400" />
-            ) : (
-              <Link2 className="w-3.5 h-3.5" />
-            )}
-            <span>{copiedLink ? 'Enlace copiado' : 'Compartir enlace'}</span>
-          </button>
+              <button
+                onClick={copyShareLink}
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-lg bg-[#245c7a]/25 hover:bg-[#245c7a]/40 border border-[#4c90b5]/40 text-sky-200 text-xs font-semibold transition cursor-pointer"
+              >
+                {copiedLink ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                ) : (
+                  <Link2 className="w-3.5 h-3.5" />
+                )}
+                <span>{copiedLink ? 'Enlace copiado' : 'Compartir enlace'}</span>
+              </button>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-2.5">
