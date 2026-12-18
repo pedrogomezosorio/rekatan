@@ -22,8 +22,31 @@ export interface HexagonProps {
   lowEndPcMode?: boolean;
   customTexturePath?: string;
   hideNumberToken?: boolean;
-  onSelect: (hex: Hex) => void;
+  onSelect: (hex: Hex, event?: React.MouseEvent<SVGGElement>) => void;
 }
+
+const SEA_RIPPLE_VARIANTS = [
+  {
+    primary: 'M -24 -12 Q -13 -16, -2 -12 T 16 -13',
+    secondary: 'M -10 15 Q 2 11, 14 15 T 27 14',
+    tertiary: 'M -22 3 Q -15 0, -8 3',
+  },
+  {
+    primary: 'M -16 -16 Q -4 -20, 8 -16 T 25 -17',
+    secondary: 'M -26 9 Q -14 5, -2 9 T 18 8',
+    tertiary: 'M 6 -2 Q 14 -5, 22 -2',
+  },
+  {
+    primary: 'M -25 -6 Q -12 -10, 0 -6 T 19 -7',
+    secondary: 'M -14 17 Q -2 13, 10 17 T 24 16',
+    tertiary: 'M -4 -19 Q 5 -22, 14 -19',
+  },
+  {
+    primary: 'M -18 -13 Q -6 -17, 6 -13 T 24 -14',
+    secondary: 'M -23 13 Q -11 9, 1 13 T 20 12',
+    tertiary: 'M -15 1 Q -5 -2, 5 1',
+  },
+] as const;
 
 export const Hexagon: React.FC<HexagonProps> = React.memo(
   ({
@@ -41,6 +64,14 @@ export const Hexagon: React.FC<HexagonProps> = React.memo(
     onSelect,
   }) => {
     const isSea = hex.terrain === 'SEA';
+    const seaSeed = Math.abs(hex.q * 17 + hex.r * 31 + hex.q * hex.r * 7);
+    const seaRotation = (seaSeed % 6) * 60;
+    const seaOffsetX = ((seaSeed % 7) - 3) * 3.5;
+    const seaOffsetY = (((seaSeed >> 2) % 7) - 3) * 3.5;
+    const seaFlipX = seaSeed % 2 === 0 ? 1 : -1;
+    const seaWaveDelaySec = -((seaSeed % 12) * 0.88);
+    const seaRippleDelaySec = -(((seaSeed + 5) % 11) * 0.74);
+    const seaRipple = SEA_RIPPLE_VARIANTS[seaSeed % SEA_RIPPLE_VARIANTS.length];
     const isFog = hex.terrain === 'FOG';
     const isRedNumber = hex.numberToken === 6 || hex.numberToken === 8;
     const pips = hex.numberToken ? PROBABILITY_PIPS[hex.numberToken] || 0 : 0;
@@ -62,7 +93,7 @@ export const Hexagon: React.FC<HexagonProps> = React.memo(
       <g
         id={`board-hex-${hex.id}`}
         transform={`translate(${hex.center.x}, ${hex.center.y})`}
-        onClick={() => onSelect(hex)}
+        onClick={(e) => onSelect(hex, e)}
         className={isInteractive ? 'cursor-pointer group' : undefined}
       >
         {/* 1. 3D EXTRUDED CARDBOARD BASE WITH TABLETOP DROP SHADOW */}
@@ -154,21 +185,69 @@ export const Hexagon: React.FC<HexagonProps> = React.memo(
           </g>
         ) : (
           <g clipPath="url(#hex-outer-surface-clip)">
-            <image
-              href={TILE_TEXTURE_PATHS.SEA}
-              x={-hexSize}
-              y={-hexSize}
-              width={hexSize * 2}
-              height={hexSize * 2}
-              preserveAspectRatio="xMidYMid slice"
-              opacity={0.45}
-            />
-            <path
-              d="M -18 0 Q -9 -5, 0 0 T 18 0"
+            <g transform={`translate(${seaOffsetX}, ${seaOffsetY}) rotate(${seaRotation}) scale(${seaFlipX}, 1)`}>
+              <image
+                href={TILE_TEXTURE_PATHS.SEA}
+                x={-hexSize * 1.25}
+                y={-hexSize * 1.25}
+                width={hexSize * 2.5}
+                height={hexSize * 2.5}
+                preserveAspectRatio="xMidYMid slice"
+                opacity={0.56}
+              />
+            </g>
+            {!lowEndPcMode && (
+              <>
+                <g
+                  className="sea-ocean-swell pointer-events-none"
+                  style={{ animationDelay: `${seaWaveDelaySec.toFixed(2)}s` }}
+                >
+                  <g transform={`rotate(${(seaRotation + 120) % 360})`}>
+                    <image
+                      href={TILE_TEXTURE_PATHS.SEA}
+                      x={-hexSize * 1.25}
+                      y={-hexSize * 1.25}
+                      width={hexSize * 2.5}
+                      height={hexSize * 2.5}
+                      preserveAspectRatio="xMidYMid slice"
+                      opacity={0.28}
+                    />
+                  </g>
+                </g>
+                <g
+                  className="sea-ripple-drift pointer-events-none"
+                  style={{ animationDelay: `${seaRippleDelaySec.toFixed(2)}s` }}
+                >
+                  <path
+                    d={seaRipple.primary}
+                    fill="none"
+                    stroke="rgba(186, 224, 248, 0.17)"
+                    strokeWidth={1.15}
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d={seaRipple.secondary}
+                    fill="none"
+                    stroke="rgba(147, 197, 253, 0.12)"
+                    strokeWidth={1.0}
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d={seaRipple.tertiary}
+                    fill="none"
+                    stroke="rgba(224, 242, 254, 0.14)"
+                    strokeWidth={0.9}
+                    strokeLinecap="round"
+                  />
+                </g>
+              </>
+            )}
+            <polygon
+              points={outerPoints}
               fill="none"
-              stroke="rgba(186, 230, 253, 0.22)"
-              strokeWidth={1.6}
-              strokeLinecap="round"
+              stroke="rgba(6, 24, 40, 0.34)"
+              strokeWidth={4}
+              pointerEvents="none"
             />
           </g>
         )}
@@ -189,10 +268,10 @@ export const Hexagon: React.FC<HexagonProps> = React.memo(
                     : isSea
                       ? customTexturePath
                         ? 'rgba(125, 211, 252, 0.55)'
-                        : 'rgba(56, 189, 248, 0.16)'
+                        : 'rgba(148, 197, 232, 0.10)'
                       : '#5c3a18'
           }
-          strokeWidth={isProducing || isSwapSelected ? 4.5 : isSea ? (customTexturePath ? 1.8 : 1) : 2.2}
+          strokeWidth={isProducing || isSwapSelected ? 4.5 : isSea ? (customTexturePath ? 1.8 : 0.85) : 2.2}
           filter={isProducing && !lowEndPcMode ? 'url(#producing-glow)' : undefined}
         />
 

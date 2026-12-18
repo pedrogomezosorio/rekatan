@@ -27,6 +27,7 @@ import {
   ALL_TRADE_CARDS,
   countTotalResources,
   createEmptyResources,
+  GENERIC_PORT_ICON_PATH,
   getDevCardImagePath,
   RESOURCE_META,
 } from '../../shared/constants';
@@ -138,7 +139,6 @@ export const TurnOrderModal: React.FC<{
               onClick={() => dispatchAction({ type: 'ROLL_FOR_ORDER' })}
               className="px-5 py-2.5 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-bold text-sm flex items-center gap-2 transition-colors duration-150 cursor-pointer"
             >
-              <Dices className="w-4 h-4" />
               <span>Lanzar dados</span>
             </button>
           ) : (
@@ -215,7 +215,6 @@ export const TurnOrderModal: React.FC<{
                     {/* Initiative Dice Badge */}
                     {roll ? (
                       <div className="px-3 py-1.5 rounded-lg bg-[#0d0906] border border-[#c89b3c]/40 text-xs font-semibold text-amber-200 flex items-center gap-1.5 tabular-nums">
-                        <Dices className="w-3.5 h-3.5 text-[#c89b3c]" />
                         <span>
                           {roll[0]} + {roll[1]} =
                         </span>
@@ -294,7 +293,6 @@ export const TurnOrderModal: React.FC<{
               onClick={() => dispatchAction({ type: 'AUTO_ROLL_ALL_ORDER' })}
               className="px-4 py-2.5 rounded-lg bg-[#261c14] hover:bg-[#33251a] border border-[#c89b3c]/45 text-amber-200 font-semibold text-xs flex items-center gap-2 transition-colors duration-150 cursor-pointer"
             >
-              <Dices className="w-4 h-4 text-[#c89b3c]" />
               <span>{allRolled ? 'Sortear de nuevo' : 'Tirar por todos'}</span>
             </button>
 
@@ -1265,7 +1263,6 @@ export const TradeModal: React.FC<{
                 : 'text-stone-400 hover:text-amber-200'
             }`}
           >
-            <Flame className="w-3.5 h-3.5 md:w-4 md:h-4" />
             <span>Banca y puertos</span>
           </button>
           <button
@@ -1591,7 +1588,14 @@ export const TradeModal: React.FC<{
                       className="px-2.5 py-0.5 rounded-full bg-[#2a1f14] border border-[#c89b3c]/45 text-amber-200 text-xs font-semibold inline-flex items-center gap-1"
                     >
                       {pt === 'GENERIC' ? (
-                        <span>Puerto general 3:1</span>
+                        <>
+                          <img
+                            src={GENERIC_PORT_ICON_PATH}
+                            alt=""
+                            className="w-3.5 h-3.5 rounded-full object-cover shrink-0"
+                          />
+                          <span>Puerto general 3:1</span>
+                        </>
                       ) : (
                         <>
                           <ResourceIcon resource={pt} size={12} />
@@ -1701,17 +1705,18 @@ export const TradeModal: React.FC<{
               type="button"
               disabled={!canExecuteBankTrade}
               onClick={handleBankTrade}
-              className={`w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2.5 transition-colors duration-150 cursor-pointer tabular-nums ${
+              className={`w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer tabular-nums ${
                 canExecuteBankTrade
                   ? 'bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08]'
                   : 'bg-[#261c14] text-stone-500 cursor-not-allowed'
               }`}
             >
-              <Flame className="w-4 h-4" />
+              <ResourceIcon resource={giveRes} size={16} />
               <span>
                 Cambiar {requiredGiveAmount} {RESOURCE_META[giveRes].name} ({ratios[giveRes]}:1)
               </span>
               <ArrowRight className="w-4 h-4" />
+              <ResourceIcon resource={receiveRes} size={16} />
               <span>
                 +{receiveMultiple} {RESOURCE_META[receiveRes].name}
               </span>
@@ -1851,9 +1856,8 @@ export const DevCardModal: React.FC<{
         {/* BUY DEVELOPMENT CARD SECTION */}
         <div className="p-4 rounded-xl bg-[#140e09] border border-[#33261b] space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#e5c26b] flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#c89b3c]" />
-              <span>Comprar carta</span>
+            <span className="text-xs font-semibold text-[#e5c26b]">
+              Comprar carta
             </span>
             {!buyCheck.allowed && buyCheck.reason && (
               <span className="text-[11px] text-amber-200/80">{buyCheck.reason}</span>
@@ -1894,13 +1898,12 @@ export const DevCardModal: React.FC<{
               type="button"
               disabled={!buyCheck.allowed}
               onClick={handleBuyDevCard}
-              className={`px-5 py-3 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors duration-150 ${
+              className={`px-5 py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors duration-150 ${
                 buyCheck.allowed
                   ? 'bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] cursor-pointer'
                   : 'bg-[#261c14] text-stone-500 cursor-not-allowed'
               }`}
             >
-              <Sparkles className="w-4 h-4" />
               <span>Comprar carta</span>
             </button>
           </div>
@@ -1918,7 +1921,6 @@ export const DevCardModal: React.FC<{
                   {unplayedCards[unplayedCards.length - 1].title}
                 </strong>
               </span>
-              <Sparkles className="w-4 h-4 text-[#c89b3c]" />
             </motion.div>
           )}
         </div>

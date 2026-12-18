@@ -448,6 +448,97 @@ export const GameScreen: React.FC = () => {
     return () => clearTimeout(timer);
   }, [currentQueuedNotice?.id]);
 
+  // Unified, non-overlapping per-turn production summary (shows EVERY player including rivals)
+  const [turnProductionNotice, setTurnProductionNotice] = useState<{
+    id: string;
+    diceSum: number;
+    entries: Array<{
+      playerId: string;
+      name: string;
+      color: string;
+      isMe: boolean;
+      items: Array<{ resource: TradeCardType; amount: number }>;
+      goldClaimAmount?: number;
+    }>;
+  } | null>(null);
+  const lastSeenProductionNonceRef = useRef<number>(gameState?.lastEvent?.nonce ?? 0);
+
+  useEffect(() => {
+    if (!gameState) return;
+    const ev = gameState.lastEvent;
+    if (!ev || ev.nonce === lastSeenProductionNonceRef.current) return;
+    lastSeenProductionNonceRef.current = ev.nonce;
+
+    if (
+      ev.type !== 'RESOURCES_PRODUCED' ||
+      gameState.phase.startsWith('SETUP_') ||
+      Boolean(ev.builtItem)
+    ) {
+      return;
+    }
+
+    const diceSum = ev.dice ? ev.dice[0] + ev.dice[1] : 0;
+    const byPlayer = new Map<string, Map<TradeCardType, number>>();
+    for (const f of ev.flights || []) {
+      if (!byPlayer.has(f.playerId)) byPlayer.set(f.playerId, new Map());
+      const resMap = byPlayer.get(f.playerId)!;
+      resMap.set(f.resource, (resMap.get(f.resource) || 0) + f.amount);
+    }
+
+    const goldClaimsByPlayer = new Map<string, number>();
+    for (const claim of gameState.turn.pendingGoldClaims || []) {
+      if (claim.amount > 0) {
+        goldClaimsByPlayer.set(claim.playerId, (goldClaimsByPlayer.get(claim.playerId) || 0) + claim.amount);
+      }
+    }
+
+    const entries = gameState.players
+      .filter((pl) => byPlayer.has(pl.id) || goldClaimsByPlayer.has(pl.id))
+      .map((pl) => {
+        const resMap = byPlayer.get(pl.id);
+        return {
+          playerId: pl.id,
+          name: pl.name,
+          color: PLAYER_COLORS[pl.color]?.primary || '#c89b3c',
+          isMe: pl.id === playerId,
+          items: resMap
+            ? Array.from(resMap.entries()).map(([resource, amount]) => ({ resource, amount }))
+            : [],
+          goldClaimAmount: goldClaimsByPlayer.get(pl.id),
+        };
+      });
+
+    const waitMs = ev.dice ? (effectiveLowEndMode ? 960 : 1560) : 80;
+    const showDurationMs = entries.length === 0 ? 2000 : isMobile ? 3800 : 4800;
+    const noticeId = `TURN_PROD_${ev.nonce}`;
+    let hideTimer: ReturnType<typeof setTimeout> | null = null;
+    const showTimer = setTimeout(() => {
+      setTurnProductionNotice({ id: noticeId, diceSum, entries });
+      hideTimer = setTimeout(() => {
+        setTurnProductionNotice((curr) => (curr?.id === noticeId ? null : curr));
+      }, showDurationMs);
+    }, waitMs);
+
+    return () => {
+      clearTimeout(showTimer);
+      if (hideTimer) clearTimeout(hideTimer);
+    };
+  }, [
+    gameState?.lastEvent,
+    gameState?.phase,
+    gameState?.players,
+    gameState?.turn.pendingGoldClaims,
+    playerId,
+    isMobile,
+    effectiveLowEndMode,
+  ]);
+
+  useEffect(() => {
+    if (gameState?.phase === 'WAITING_FOR_DICE') {
+      setTurnProductionNotice(null);
+    }
+  }, [gameState?.turn.turnNumber, gameState?.turn.activePlayerId, gameState?.phase]);
+
   const hasActiveTurnDeadline = Boolean(
     gameState?.turn.turnDeadlineMs &&
       !gameState.turn.isPausedByHost &&
@@ -2094,205 +2185,374 @@ export const GameScreen: React.FC = () => {
             }}
           />
 
-          {/* Seafarers: Pirate & Robber selection prompt (Desktop/Tablet) */}
-          {!isMobile && isMovingRobber && isSeafarers && isMyTurn && !isPausedByHost && (
-            <div className="absolute top-16 inset-x-0 z-30 flex justify-center pointer-events-none px-4">
-              <div className="flex items-center gap-2 bg-[#160f0a] border border-[#c89b3c]/70 text-amber-100 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl pointer-events-auto">
-                <span>
-                  Pulsa en un terreno para mover al <strong>ladrón</strong> o en el mar para mover el <strong>barco pirata</strong>.
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* Seafarers: Move Ship helper prompt (Desktop/Tablet) */}
-          {!isMobile && buildMode === 'MOVE_SHIP' && isMyTurn && !isPausedByHost && (
-            <div className="absolute top-16 inset-x-0 z-30 flex justify-center pointer-events-none px-4">
-              <div className="flex items-center gap-3 bg-[#10202b] border border-sky-400/70 text-sky-100 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl pointer-events-auto">
-                <Anchor className="w-4 h-4 text-sky-300 shrink-0" />
-                <span>
-                  {!selectedMovableShipId
-                    ? 'Selecciona un barco al final de una ruta abierta para moverlo.'
-                    : 'Selecciona una posición marítima válida para colocar el barco.'}
-                </span>
-                <button
-                  onClick={() => {
-                    setSelectedMovableShipId(null);
-                    setBuildMode(null);
-                  }}
-                  className="px-2 py-0.5 bg-[#163447] border border-sky-500/40 rounded-md text-[11px] text-sky-200 hover:text-white transition-colors duration-150 cursor-pointer"
-                >
-                  Cancelar
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Ciudades y Caballeros: Knight / Merchant / Diplomat / Bishop / Intrigue / Engineer / Inventor / Smith / Wall Helper floating banner (Desktop/Tablet) */}
-          {!isMobile && isCitiesKnights && isMyTurn && !isPausedByHost && (activeKnightMode || isPlacingMerchant || activeProgressCard?.type === 'DIPLOMAT' || activeProgressCard?.type === 'BISHOP' || activeProgressCard?.type === 'INTRIGUE' || activeProgressCard?.type === 'ENGINEER' || activeProgressCard?.type === 'INVENTOR' || activeProgressCard?.type === 'SMITH' || buildMode === 'CITY_WALL') && (
-            <div className="absolute top-16 inset-x-0 z-30 flex justify-center pointer-events-none px-4">
-              <div className="flex items-center gap-3 bg-[#1a130d] border border-[#c89b3c] text-amber-100 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl pointer-events-auto">
-                <Swords className="w-4 h-4 text-[#c89b3c] shrink-0" />
-                <span>
-                  {activeKnightMode === 'RECRUIT_KNIGHT' && 'Elige una intersección iluminada para reclutar tu caballero (1 mineral y 1 oveja).'}
-                  {activeKnightMode === 'PROMOTE_KNIGHT' && 'Elige uno de tus caballeros iluminados para ascenderlo (1 mineral y 1 oveja).'}
-                  {activeKnightMode === 'ACTIVATE_KNIGHT' && 'Elige un caballero inactivo iluminado para activarlo (1 trigo).'}
-                  {activeKnightMode === 'EXPEL_ROBBER' && 'Elige tu caballero activo junto al ladrón o pirata para expulsarlo.'}
-                  {activeKnightMode === 'MOVE_KNIGHT_FROM' && (!selectedKnightMoveFrom ? 'Elige el caballero activo que quieres mover.' : 'Elige la intersección destino conectada.')}
-                  {isPlacingMerchant && 'Elige un hexágono de recurso iluminado para colocar al mercader (2:1 y +1 PV).'}
-                  {activeProgressCard?.type === 'DIPLOMAT' && (!selectedDiplomatEdgeId ? 'Elige una carretera o barco abierto para retirarlo.' : 'Elige una arista libre conectada para reubicar la pieza.')}
-                  {activeProgressCard?.type === 'BISHOP' && 'Elige un hexágono para mover al ladrón con el Obispo y robar a los rivales adyacentes.'}
-                  {activeProgressCard?.type === 'INTRIGUE' && 'Elige un caballero rival conectado a tus caminos para expulsarlo.'}
-                  {activeProgressCard?.type === 'ENGINEER' && 'Ingeniero. Elige una de tus ciudades sin muralla para construir una muralla gratis.'}
-                  {activeProgressCard?.type === 'INVENTOR' && `Inventor. Elige el ${selectedInventorHexIds.length === 0 ? 'primer' : 'segundo'} hexágono para intercambiar sus números (${selectedInventorHexIds.length}/2).`}
-                  {activeProgressCard?.type === 'SMITH' && `Fragua. Elige 1 o 2 de tus caballeros para ascenderlos gratis (${selectedSmithVertexIds.length}/2).`}
-                  {buildMode === 'CITY_WALL' && 'Elige una de tus ciudades iluminadas para construir una muralla (2 arcillas).'}
-                </span>
-                {activeProgressCard?.type === 'DIPLOMAT' && selectedDiplomatEdgeId && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      dispatchAction({
-                        type: 'PLAY_PROGRESS_CARD',
-                        cardId: activeProgressCard.id,
-                        payload: { edgeId: selectedDiplomatEdgeId },
-                      });
-                      setSelectedDiplomatEdgeId(null);
-                      setActiveProgressCard(null);
-                    }}
-                    className="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-stone-950 text-[11px] font-semibold transition-colors duration-150 cursor-pointer"
-                  >
-                    Retirar a la mano
-                  </button>
-                )}
-                {activeProgressCard?.type === 'SMITH' && selectedSmithVertexIds.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      dispatchAction({
-                        type: 'PLAY_PROGRESS_CARD',
-                        cardId: activeProgressCard.id,
-                        payload: { vertexIds: selectedSmithVertexIds },
-                      });
-                      setSelectedSmithVertexIds([]);
-                      setActiveProgressCard(null);
-                    }}
-                    className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-stone-950 text-[11px] font-semibold transition-colors duration-150 cursor-pointer"
-                  >
-                    Ascender ({selectedSmithVertexIds.length})
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveKnightMode(null);
-                    setSelectedKnightMoveFrom(null);
-                    setIsPlacingMerchant(false);
-                    setActiveProgressCard(null);
-                    setSelectedDiplomatEdgeId(null);
-                    setSelectedInventorHexIds([]);
-                    setSelectedSmithVertexIds([]);
-                    if (buildMode === 'CITY_WALL') setBuildMode(null);
-                  }}
-                  className="px-2 py-1 rounded-md bg-[#9e2b25] hover:bg-[#b5352e] text-white text-[11px] font-semibold transition-colors duration-150 cursor-pointer"
-                >
-                  Cancelar
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Centered Non-Overlapping FIFO Notification Queue (Desktop/Tablet only so mobile map stays completely clear) */}
+          {/* Unified Non-Overlapping Top-Center Stack (Desktop/Tablet):
+              Turn Production Summary (all players including rivals), FIFO Transaction Notice, and Active Map Mode Helper */}
           {!isMobile && (
-          <div className="absolute top-3 inset-x-0 z-30 flex justify-center pointer-events-none px-4">
-            <AnimatePresence mode="wait">
-              {currentQueuedNotice && !isPausedByHost && (
+            <div className="absolute top-3 left-3 right-3 lg:left-[240px] lg:right-[340px] z-30 flex flex-col items-center gap-2 pointer-events-none">
+              <AnimatePresence mode="wait">
+                {turnProductionNotice && !isPausedByHost && (
+                  <motion.div
+                    key={turnProductionNotice.id}
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    className="max-w-2xl w-auto px-3.5 py-2 rounded-xl bg-[#160f0a] border border-[#c89b3c]/65 text-xs shadow-xl pointer-events-auto flex items-center gap-2.5 flex-wrap justify-center"
+                    aria-live="polite"
+                  >
+                    <span className="px-2 py-0.5 rounded-md bg-[#2a1f14] border border-[#c89b3c]/45 font-serif font-bold text-[#e5c26b] tabular-nums shrink-0">
+                      {turnProductionNotice.diceSum}
+                    </span>
+
+                    {turnProductionNotice.entries.length === 0 ? (
+                      <span className="text-stone-300 font-medium">Ningún terreno produjo recursos</span>
+                    ) : (
+                      <div className="flex items-center flex-wrap gap-1.5 justify-center">
+                        {turnProductionNotice.entries.map((entry) => (
+                          <div
+                            key={entry.playerId}
+                            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${
+                              entry.isMe
+                                ? 'bg-[#12261b] border-emerald-500/55 text-emerald-100'
+                                : 'bg-[#110c08] border-[#c89b3c]/30 text-amber-100'
+                            }`}
+                          >
+                            <span
+                              className="w-2.5 h-2.5 rounded-full border border-white/60 shrink-0"
+                              style={{ backgroundColor: entry.color }}
+                            />
+                            <span className="font-semibold max-w-[115px] truncate">
+                              {entry.name}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              {entry.items.map((item) => (
+                                <span
+                                  key={item.resource}
+                                  className="inline-flex items-center gap-0.5 font-bold tabular-nums text-[#e5c26b]"
+                                >
+                                  <span>+{item.amount}</span>
+                                  <ResourceIcon resource={item.resource} size={15} />
+                                </span>
+                              ))}
+                              {entry.goldClaimAmount && entry.goldClaimAmount > 0 && (
+                                <span className="px-1.5 py-0.5 rounded bg-amber-900/60 border border-amber-400/50 text-[10px] font-bold text-amber-200 tabular-nums">
+                                  +{entry.goldClaimAmount} Oro
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setTurnProductionNotice(null)}
+                      className="p-1 rounded-lg hover:bg-white/10 text-stone-400 hover:text-white transition-colors duration-150 cursor-pointer shrink-0"
+                      title="Cerrar resumen de producción"
+                      aria-label="Cerrar resumen de producción"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <AnimatePresence mode="wait">
+                {currentQueuedNotice && !isPausedByHost && (
+                  <motion.div
+                    key={currentQueuedNotice.id}
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    className={`flex items-center gap-2.5 px-4 py-2 rounded-xl border text-xs font-semibold shadow-xl pointer-events-auto ${
+                      currentQueuedNotice.kind === 'BANK_TRADE'
+                        ? 'bg-[#23150b] border-orange-400/65 text-amber-100'
+                        : currentQueuedNotice.kind === 'KNIGHT'
+                        ? 'bg-[#2e0b0b] border-red-500/70 text-red-100'
+                        : currentQueuedNotice.kind === 'DEV_CARD'
+                        ? 'bg-[#10253b] border-sky-300/65 text-sky-100'
+                        : currentQueuedNotice.kind === 'PLAYER_TRADE'
+                        ? 'bg-[#0e261b] border-emerald-400/65 text-emerald-100'
+                        : 'bg-[#19120c] border-[#c89b3c]/60 text-amber-100'
+                    }`}
+                  >
+                    {currentQueuedNotice.kind === 'BANK_TRADE' ? (
+                      currentQueuedNotice.ratio && currentQueuedNotice.ratio < 4 ? (
+                        <Anchor className="w-4 h-4 text-sky-400 shrink-0" />
+                      ) : (
+                        <Flame className="w-4 h-4 text-orange-400 shrink-0" />
+                      )
+                    ) : currentQueuedNotice.kind === 'KNIGHT' ? (
+                      <Swords className="w-4 h-4 text-red-400 shrink-0" />
+                    ) : currentQueuedNotice.kind === 'PLAYER_TRADE' ? (
+                      <ArrowRightLeft className="w-4 h-4 text-emerald-400 shrink-0" />
+                    ) : currentQueuedNotice.kind === 'DEV_CARD' ? (
+                      <Sparkles className="w-4 h-4 text-sky-300 shrink-0" />
+                    ) : currentQueuedNotice.isBotActor ? (
+                      <Bot className="w-4 h-4 text-[#c89b3c] shrink-0" />
+                    ) : (
+                      <Hammer className="w-4 h-4 text-[#c89b3c] shrink-0" />
+                    )}
+
+                    <span>{currentQueuedNotice.message}</span>
+
+                    {((currentQueuedNotice.giveItems && currentQueuedNotice.giveItems.length > 0) ||
+                      (currentQueuedNotice.receiveItems &&
+                        currentQueuedNotice.receiveItems.length > 0)) && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-black/45 border border-white/15 text-[11px]">
+                        {currentQueuedNotice.giveItems &&
+                          currentQueuedNotice.giveItems.map((item, idx) => (
+                            <span
+                              key={`give_${item.resource}_${idx}`}
+                              className="inline-flex items-center gap-0.5 text-red-200"
+                            >
+                              <span>-{item.amount}</span>
+                              <ResourceIcon resource={item.resource} size={13} />
+                            </span>
+                          ))}
+                        {currentQueuedNotice.giveItems &&
+                          currentQueuedNotice.giveItems.length > 0 &&
+                          currentQueuedNotice.receiveItems &&
+                          currentQueuedNotice.receiveItems.length > 0 && (
+                            <span className="text-amber-300 mx-0.5">→</span>
+                          )}
+                        {currentQueuedNotice.receiveItems &&
+                          currentQueuedNotice.receiveItems.map((item, idx) => (
+                            <span
+                              key={`rec_${item.resource}_${idx}`}
+                              className="inline-flex items-center gap-0.5 text-emerald-200"
+                            >
+                              <span>+{item.amount}</span>
+                              <ResourceIcon resource={item.resource} size={13} />
+                            </span>
+                          ))}
+                      </span>
+                    )}
+
+                    {/* Instant Dismiss Button for Notification */}
+                    <button
+                      type="button"
+                      onClick={() => setNoticeQueue((prev) => prev.slice(1))}
+                      className="ml-1 p-1.5 -mr-1 rounded-lg hover:bg-white/10 text-stone-300 hover:text-white transition-colors duration-150 cursor-pointer shrink-0 pointer-events-auto"
+                      title="Cerrar aviso"
+                      aria-label="Cerrar aviso"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Seafarers: Pirate & Robber selection prompt */}
+              {isMovingRobber && isSeafarers && isMyTurn && !isPausedByHost && (
+                <div className="flex items-center gap-2 bg-[#160f0a] border border-[#c89b3c]/70 text-amber-100 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl pointer-events-auto">
+                  <span>
+                    Pulsa en un terreno para mover al <strong>ladrón</strong> o en el mar para mover el <strong>barco pirata</strong>.
+                  </span>
+                </div>
+              )}
+
+              {/* Seafarers: Move Ship helper prompt */}
+              {buildMode === 'MOVE_SHIP' && isMyTurn && !isPausedByHost && (
+                <div className="flex items-center gap-3 bg-[#10202b] border border-sky-400/70 text-sky-100 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl pointer-events-auto">
+                  <Anchor className="w-4 h-4 text-sky-300 shrink-0" />
+                  <span>
+                    {!selectedMovableShipId
+                      ? 'Selecciona un barco al final de una ruta abierta para moverlo.'
+                      : 'Selecciona una posición marítima válida para colocar el barco.'}
+                  </span>
+                  <button
+                    onClick={() => {
+                      setSelectedMovableShipId(null);
+                      setBuildMode(null);
+                    }}
+                    className="px-2 py-0.5 bg-[#163447] border border-sky-500/40 rounded-md text-[11px] text-sky-200 hover:text-white transition-colors duration-150 cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              )}
+
+              {/* Ciudades y Caballeros: Knight / Merchant / Diplomat / Bishop / Intrigue / Engineer / Inventor / Smith / Wall Helper */}
+              {isCitiesKnights && isMyTurn && !isPausedByHost && (activeKnightMode || isPlacingMerchant || activeProgressCard?.type === 'DIPLOMAT' || activeProgressCard?.type === 'BISHOP' || activeProgressCard?.type === 'INTRIGUE' || activeProgressCard?.type === 'ENGINEER' || activeProgressCard?.type === 'INVENTOR' || activeProgressCard?.type === 'SMITH' || buildMode === 'CITY_WALL') && (
+                <div className="flex items-center gap-3 bg-[#1a130d] border border-[#c89b3c] text-amber-100 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl pointer-events-auto">
+                  <Swords className="w-4 h-4 text-[#c89b3c] shrink-0" />
+                  <span>
+                    {activeKnightMode === 'RECRUIT_KNIGHT' && 'Elige una intersección iluminada para reclutar tu caballero (1 mineral y 1 oveja).'}
+                    {activeKnightMode === 'PROMOTE_KNIGHT' && 'Elige uno de tus caballeros iluminados para ascenderlo (1 mineral y 1 oveja).'}
+                    {activeKnightMode === 'ACTIVATE_KNIGHT' && 'Elige un caballero inactivo iluminado para activarlo (1 trigo).'}
+                    {activeKnightMode === 'EXPEL_ROBBER' && 'Elige tu caballero activo junto al ladrón o pirata para expulsarlo.'}
+                    {activeKnightMode === 'MOVE_KNIGHT_FROM' && (!selectedKnightMoveFrom ? 'Elige el caballero activo que quieres mover.' : 'Elige la intersección destino conectada.')}
+                    {isPlacingMerchant && 'Elige un hexágono de recurso iluminado para colocar al mercader (2:1 y +1 PV).'}
+                    {activeProgressCard?.type === 'DIPLOMAT' && (!selectedDiplomatEdgeId ? 'Elige una carretera o barco abierto para retirarlo.' : 'Elige una arista libre conectada para reubicar la pieza.')}
+                    {activeProgressCard?.type === 'BISHOP' && 'Elige un hexágono para mover al ladrón con el Obispo y robar a los rivales adyacentes.'}
+                    {activeProgressCard?.type === 'INTRIGUE' && 'Elige un caballero rival conectado a tus caminos para expulsarlo.'}
+                    {activeProgressCard?.type === 'ENGINEER' && 'Ingeniero. Elige una de tus ciudades sin muralla para construir una muralla gratis.'}
+                    {activeProgressCard?.type === 'INVENTOR' && `Inventor. Elige el ${selectedInventorHexIds.length === 0 ? 'primer' : 'segundo'} hexágono para intercambiar sus números (${selectedInventorHexIds.length}/2).`}
+                    {activeProgressCard?.type === 'SMITH' && `Fragua. Elige 1 o 2 de tus caballeros para ascenderlos gratis (${selectedSmithVertexIds.length}/2).`}
+                    {buildMode === 'CITY_WALL' && 'Elige una de tus ciudades iluminadas para construir una muralla (2 arcillas).'}
+                  </span>
+                  {activeProgressCard?.type === 'DIPLOMAT' && selectedDiplomatEdgeId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        dispatchAction({
+                          type: 'PLAY_PROGRESS_CARD',
+                          cardId: activeProgressCard.id,
+                          payload: { edgeId: selectedDiplomatEdgeId },
+                        });
+                        setSelectedDiplomatEdgeId(null);
+                        setActiveProgressCard(null);
+                      }}
+                      className="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-stone-950 text-[11px] font-semibold transition-colors duration-150 cursor-pointer"
+                    >
+                      Retirar a la mano
+                    </button>
+                  )}
+                  {activeProgressCard?.type === 'SMITH' && selectedSmithVertexIds.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        dispatchAction({
+                          type: 'PLAY_PROGRESS_CARD',
+                          cardId: activeProgressCard.id,
+                          payload: { vertexIds: selectedSmithVertexIds },
+                        });
+                        setSelectedSmithVertexIds([]);
+                        setActiveProgressCard(null);
+                      }}
+                      className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-stone-950 text-[11px] font-semibold transition-colors duration-150 cursor-pointer"
+                    >
+                      Ascender ({selectedSmithVertexIds.length})
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveKnightMode(null);
+                      setSelectedKnightMoveFrom(null);
+                      setIsPlacingMerchant(false);
+                      setActiveProgressCard(null);
+                      setSelectedDiplomatEdgeId(null);
+                      setSelectedInventorHexIds([]);
+                      setSelectedSmithVertexIds([]);
+                      if (buildMode === 'CITY_WALL') setBuildMode(null);
+                    }}
+                    className="px-2 py-1 rounded-md bg-[#9e2b25] hover:bg-[#b5352e] text-white text-[11px] font-semibold transition-colors duration-150 cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              )}
+
+              {/* Mercaderes y Bárbaros / Piratas y Exploradores: Floating Helper Banner */}
+              {((isBarbarians && activeBarbariansMode) || (isExplorersPirates && activeExplorersMode)) && isMyTurn && !isPausedByHost && (
+                <div className="flex items-center gap-3 bg-[#1a120c] border border-[#c89b3c] text-amber-100 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl pointer-events-auto">
+                  <Swords className="w-4 h-4 text-[#d4af37] shrink-0" />
+                  <span>
+                    {activeBarbariansMode === 'FISH_FREE_ROAD' && 'Elige un camino iluminado para construir una carretera gratis (5 pescados).'}
+                    {activeBarbariansMode === 'PLACE_BRIDGE' && 'Elige un paso fluvial iluminado para construir tu puente (2 arcillas y 1 madera).'}
+                    {activeBarbariansMode === 'PLACE_CAMEL' && `Elige un camino iluminado para extender la caravana desde el oasis${pendingCamelBid.sheepCards + pendingCamelBid.wheatCards > 0 ? ` (puja: ${pendingCamelBid.sheepCards} lana, ${pendingCamelBid.wheatCards} trigo)` : ''}.`}
+                    {activeBarbariansMode === 'PLACE_EDGE_KNIGHT' && 'Elige un camino iluminado junto al castillo para reclutar tu caballero.'}
+                    {activeBarbariansMode === 'MOVE_EDGE_KNIGHT' && (!selectedEdgeKnightEdgeId ? 'Elige el caballero que quieres desplazar.' : 'Elige el camino terrestre contiguo iluminado.')}
+                    {activeBarbariansMode === 'MOVE_EDGE_BARBARIAN' && (!selectedEdgeBarbarianId ? 'Elige el camino del bárbaro que quieres mover.' : 'Elige el camino destino iluminado.')}
+                    {activeBarbariansMode === 'MOVE_WAGON' && `Elige una encrucijada contigua iluminada para mover tu carromato (PM ${me.barbarians?.wagonMpRemaining ?? 0}).`}
+                    {activeExplorersMode === 'UPGRADE_HARBOR_CITY' && 'Elige un poblado costero propio para mejorarlo a ciudad portuaria (2 trigos y 2 minerales).'}
+                    {activeExplorersMode === 'BUILD_EP_SHIP' && 'Elige una travesía marítima junto a tu ciudad portuaria para botar un barco (1 madera y 1 oveja).'}
+                    {activeExplorersMode === 'MOVE_EP_SHIP' && (!selectedEPShipId ? 'Elige la travesía del barco que quieres mover.' : 'Elige una travesía contigua para navegar o una costa iluminada si lleva colono.')}
+                    {activeExplorersMode === 'PLACE_PIRATE_SHIP' && 'Elige un hexágono de mar iluminado para situar el barco pirata.'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveBarbariansMode(null);
+                      setSelectedEdgeKnightEdgeId(null);
+                      setSelectedEdgeBarbarianId(null);
+                      setActiveExplorersMode(null);
+                      setSelectedEPShipId(null);
+                    }}
+                    className="px-2.5 py-1 rounded-md bg-[#9e2b25] hover:bg-[#b5352e] text-white text-[11px] font-semibold transition-colors duration-150 cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Mobile Non-Overlapping Turn Production Summary (shows EVERY producing player including rivals) */}
+          <AnimatePresence>
+            {isMobile &&
+              turnProductionNotice &&
+              !isPausedByHost &&
+              !isTabletRightPanelVisible &&
+              gameState.activeTradeOffers.length === 0 &&
+              !showTradeModal &&
+              !showDevModal &&
+              !showSettingsModal &&
+              !showAbandonModal &&
+              !showWonders && (
                 <motion.div
-                  key={currentQueuedNotice.id}
-                  initial={{ opacity: 0, y: -8 }}
+                  key={`mob-${turnProductionNotice.id}`}
+                  initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.16, ease: 'easeOut' }}
-                  className={`flex items-center gap-2.5 px-4 py-2 rounded-xl border text-xs font-semibold shadow-xl pointer-events-auto ${
-                    currentQueuedNotice.kind === 'BANK_TRADE'
-                      ? 'bg-[#23150b] border-orange-400/65 text-amber-100'
-                      : currentQueuedNotice.kind === 'KNIGHT'
-                      ? 'bg-[#2e0b0b] border-red-500/70 text-red-100'
-                      : currentQueuedNotice.kind === 'DEV_CARD'
-                      ? 'bg-[#10253b] border-sky-300/65 text-sky-100'
-                      : currentQueuedNotice.kind === 'PLAYER_TRADE'
-                      ? 'bg-[#0e261b] border-emerald-400/65 text-emerald-100'
-                      : 'bg-[#19120c] border-[#c89b3c]/60 text-amber-100'
-                  }`}
+                  style={{ top: 'calc(max(6px, env(safe-area-inset-top)) + 42px)' }}
+                  className="fixed inset-x-2 z-28 flex justify-center pointer-events-none"
                 >
-                  {currentQueuedNotice.kind === 'BANK_TRADE' ? (
-                    currentQueuedNotice.ratio && currentQueuedNotice.ratio < 4 ? (
-                      <Anchor className="w-4 h-4 text-sky-400 shrink-0" />
-                    ) : (
-                      <Flame className="w-4 h-4 text-orange-400 shrink-0" />
-                    )
-                  ) : currentQueuedNotice.kind === 'KNIGHT' ? (
-                    <Swords className="w-4 h-4 text-red-400 shrink-0" />
-                  ) : currentQueuedNotice.kind === 'PLAYER_TRADE' ? (
-                    <ArrowRightLeft className="w-4 h-4 text-emerald-400 shrink-0" />
-                  ) : currentQueuedNotice.kind === 'DEV_CARD' ? (
-                    <Sparkles className="w-4 h-4 text-sky-300 shrink-0" />
-                  ) : currentQueuedNotice.isBotActor ? (
-                    <Bot className="w-4 h-4 text-[#c89b3c] shrink-0" />
-                  ) : (
-                    <Hammer className="w-4 h-4 text-[#c89b3c] shrink-0" />
-                  )}
-
-                  <span>{currentQueuedNotice.message}</span>
-
-                  {((currentQueuedNotice.giveItems && currentQueuedNotice.giveItems.length > 0) ||
-                    (currentQueuedNotice.receiveItems &&
-                      currentQueuedNotice.receiveItems.length > 0)) && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-black/45 border border-white/15 text-[11px]">
-                      {currentQueuedNotice.giveItems &&
-                        currentQueuedNotice.giveItems.map((item, idx) => (
-                          <span
-                            key={`give_${item.resource}_${idx}`}
-                            className="inline-flex items-center gap-0.5 text-red-200"
-                          >
-                            <span>-{item.amount}</span>
-                            <ResourceIcon resource={item.resource} size={13} />
-                          </span>
-                        ))}
-                      {currentQueuedNotice.giveItems &&
-                        currentQueuedNotice.giveItems.length > 0 &&
-                        currentQueuedNotice.receiveItems &&
-                        currentQueuedNotice.receiveItems.length > 0 && (
-                          <span className="text-amber-300 mx-0.5">→</span>
-                        )}
-                      {currentQueuedNotice.receiveItems &&
-                        currentQueuedNotice.receiveItems.map((item, idx) => (
-                          <span
-                            key={`rec_${item.resource}_${idx}`}
-                            className="inline-flex items-center gap-0.5 text-emerald-200"
-                          >
-                            <span>+{item.amount}</span>
-                            <ResourceIcon resource={item.resource} size={13} />
-                          </span>
-                        ))}
+                  <div className="pointer-events-auto max-w-full flex items-center gap-1.5 flex-wrap justify-center px-2.5 py-1.5 rounded-xl bg-[#160f0a] border border-[#c89b3c]/65 shadow-xl text-[10.5px]">
+                    <span className="px-1.5 py-0.5 rounded bg-[#2a1f14] border border-[#c89b3c]/40 font-serif font-bold text-[#e5c26b] tabular-nums">
+                      {turnProductionNotice.diceSum}
                     </span>
-                  )}
-
-                  {/* Instant Dismiss Button for Notification */}
-                  <button
-                    type="button"
-                    onClick={() => setNoticeQueue((prev) => prev.slice(1))}
-                    className="ml-1 p-1.5 -mr-1 rounded-lg hover:bg-white/10 text-stone-300 hover:text-white transition-colors duration-150 cursor-pointer shrink-0 pointer-events-auto"
-                    title="Cerrar aviso"
-                    aria-label="Cerrar aviso"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+                    {turnProductionNotice.entries.length === 0 ? (
+                      <span className="text-stone-300 font-medium">Sin producción</span>
+                    ) : (
+                      turnProductionNotice.entries.map((entry) => (
+                        <div
+                          key={entry.playerId}
+                          className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md border ${
+                            entry.isMe
+                              ? 'bg-[#12261b] border-emerald-500/50 text-emerald-100'
+                              : 'bg-[#110c08] border-[#c89b3c]/25 text-amber-100'
+                          }`}
+                        >
+                          <span
+                            className="w-2 h-2 rounded-full border border-white/60 shrink-0"
+                            style={{ backgroundColor: entry.color }}
+                          />
+                          <span className="font-semibold max-w-[68px] truncate">{entry.name}</span>
+                          {entry.items.map((item) => (
+                            <span
+                              key={item.resource}
+                              className="inline-flex items-center gap-0.5 font-bold tabular-nums text-[#e5c26b]"
+                            >
+                              <span>+{item.amount}</span>
+                              <ResourceIcon resource={item.resource} size={13} />
+                            </span>
+                          ))}
+                          {entry.goldClaimAmount && entry.goldClaimAmount > 0 && (
+                            <span className="font-bold text-amber-200 tabular-nums">
+                              +{entry.goldClaimAmount} Oro
+                            </span>
+                          )}
+                        </div>
+                      ))
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setTurnProductionNotice(null)}
+                      aria-label="Cerrar resumen de producción"
+                      className="p-0.5 text-stone-400 hover:text-white cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
                 </motion.div>
               )}
-            </AnimatePresence>
-          </div>
-          )}
+          </AnimatePresence>
 
           {/* CENTRAL PAUSE OVERLAY (isPausedByHost || phase === 'PAUSED_DISCONNECT') */}
           <AnimatePresence>
@@ -2378,19 +2638,15 @@ export const GameScreen: React.FC = () => {
                     transition={{ duration: 0.16, ease: 'easeOut' }}
                     className="w-full max-w-[225px] rounded-xl bg-[#160f0a] border border-[#c89b3c] p-4 text-center shadow-xl space-y-3 opacity-100"
                   >
-                    <div className="flex items-center justify-center gap-2">
-                      <Dices className="w-5 h-5 text-[#e5c26b]" />
-                      <h2 className="font-display text-base font-bold text-amber-100">
-                        Tu turno
-                      </h2>
-                    </div>
+                    <h2 className="font-display text-base font-bold text-amber-100">
+                      Tu turno
+                    </h2>
 
                     <button
                       type="button"
                       onClick={() => dispatchAction({ type: 'ROLL_DICE' })}
-                      className="w-full py-2.5 px-4 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
+                      className="w-full py-2.5 px-4 rounded-lg bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-bold text-sm flex items-center justify-center transition-colors duration-150 cursor-pointer"
                     >
-                      <Dices className="w-4 h-4" />
                       <span>Lanzar dados</span>
                     </button>
 
@@ -2398,9 +2654,8 @@ export const GameScreen: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => window.dispatchEvent(new Event('open-cities-knights'))}
-                        className="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer"
+                        className="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-semibold text-xs flex items-center justify-center transition-colors duration-150 cursor-pointer"
                       >
-                        <Sparkles className="w-3.5 h-3.5" />
                         <span>Usar Alquimista</span>
                       </button>
                     )}
@@ -2413,19 +2668,15 @@ export const GameScreen: React.FC = () => {
                   transition={{ duration: 0.16, ease: 'easeOut' }}
                   className="max-w-sm w-full rounded-2xl bg-[#18110c] border border-[#c89b3c]/60 p-6 text-center shadow-xl space-y-4"
                 >
-                  <div className="space-y-1">
-                    <Dices className="w-8 h-8 mx-auto text-[#e5c26b]" />
-                    <h2 className="font-display text-2xl font-bold text-amber-100">
-                      Tu turno, {me.name}
-                    </h2>
-                  </div>
+                  <h2 className="font-display text-2xl font-bold text-amber-100">
+                    Tu turno, {me.name}
+                  </h2>
 
                   <button
                     type="button"
                     onClick={() => dispatchAction({ type: 'ROLL_DICE' })}
-                    className="w-full py-3.5 px-6 rounded-xl bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-display font-bold text-base tracking-wide flex items-center justify-center gap-2.5 transition-colors duration-150 cursor-pointer"
+                    className="w-full py-3.5 px-6 rounded-xl bg-[#c89b3c] hover:bg-[#d6aa4b] text-[#110c08] font-display font-bold text-base tracking-wide flex items-center justify-center transition-colors duration-150 cursor-pointer"
                   >
-                    <Dices className="w-5 h-5" />
                     <span>Lanzar dados</span>
                   </button>
 
@@ -2433,9 +2684,8 @@ export const GameScreen: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => window.dispatchEvent(new Event('open-cities-knights'))}
-                      className="w-full py-2.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-semibold text-xs flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
+                      className="w-full py-2.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-semibold text-xs flex items-center justify-center transition-colors duration-150 cursor-pointer"
                     >
-                      <Sparkles className="w-4 h-4" />
                       <span>Usar Alquimista (elegir dados)</span>
                     </button>
                   )}
@@ -2456,40 +2706,7 @@ export const GameScreen: React.FC = () => {
             }}
           />
 
-          {/* Mercaderes y Bárbaros / Piratas y Exploradores: Floating Helper Banner for active map modes (Desktop/Tablet) */}
-          {!isMobile && ((isBarbarians && activeBarbariansMode) || (isExplorersPirates && activeExplorersMode)) && isMyTurn && !isPausedByHost && (
-            <div className="absolute top-14 inset-x-0 z-30 flex justify-center pointer-events-none px-4">
-              <div className="flex items-center gap-3 bg-[#1a120c] border border-[#c89b3c] text-amber-100 px-4 py-2 rounded-xl text-xs font-semibold shadow-xl pointer-events-auto">
-                <Swords className="w-4 h-4 text-[#d4af37] shrink-0" />
-                <span>
-                  {activeBarbariansMode === 'FISH_FREE_ROAD' && 'Elige un camino iluminado para construir una carretera gratis (5 pescados).'}
-                  {activeBarbariansMode === 'PLACE_BRIDGE' && 'Elige un paso fluvial iluminado para construir tu puente (2 arcillas y 1 madera).'}
-                  {activeBarbariansMode === 'PLACE_CAMEL' && `Elige un camino iluminado para extender la caravana desde el oasis${pendingCamelBid.sheepCards + pendingCamelBid.wheatCards > 0 ? ` (puja: ${pendingCamelBid.sheepCards} lana, ${pendingCamelBid.wheatCards} trigo)` : ''}.`}
-                  {activeBarbariansMode === 'PLACE_EDGE_KNIGHT' && 'Elige un camino iluminado junto al castillo para reclutar tu caballero.'}
-                  {activeBarbariansMode === 'MOVE_EDGE_KNIGHT' && (!selectedEdgeKnightEdgeId ? 'Elige el caballero que quieres desplazar.' : 'Elige el camino terrestre contiguo iluminado.')}
-                  {activeBarbariansMode === 'MOVE_EDGE_BARBARIAN' && (!selectedEdgeBarbarianId ? 'Elige el camino del bárbaro que quieres mover.' : 'Elige el camino destino iluminado.')}
-                  {activeBarbariansMode === 'MOVE_WAGON' && `Elige una encrucijada contigua iluminada para mover tu carromato (PM ${me.barbarians?.wagonMpRemaining ?? 0}).`}
-                  {activeExplorersMode === 'UPGRADE_HARBOR_CITY' && 'Elige un poblado costero propio para mejorarlo a ciudad portuaria (2 trigos y 2 minerales).'}
-                  {activeExplorersMode === 'BUILD_EP_SHIP' && 'Elige una travesía marítima junto a tu ciudad portuaria para botar un barco (1 madera y 1 oveja).'}
-                  {activeExplorersMode === 'MOVE_EP_SHIP' && (!selectedEPShipId ? 'Elige la travesía del barco que quieres mover.' : 'Elige una travesía contigua para navegar o una costa iluminada si lleva colono.')}
-                  {activeExplorersMode === 'PLACE_PIRATE_SHIP' && 'Elige un hexágono de mar iluminado para situar el barco pirata.'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveBarbariansMode(null);
-                    setSelectedEdgeKnightEdgeId(null);
-                    setSelectedEdgeBarbarianId(null);
-                    setActiveExplorersMode(null);
-                    setSelectedEPShipId(null);
-                  }}
-                  className="px-2.5 py-1 rounded-md bg-[#9e2b25] hover:bg-[#b5352e] text-white text-[11px] font-semibold transition-colors duration-150 cursor-pointer"
-                >
-                  Cancelar
-                </button>
-              </div>
-            </div>
-          )}
+          {/* Mercaderes y Bárbaros / Piratas y Exploradores: helper moved into unified top-center stack */}
 
           {gameState.citiesKnights && (
             <CitiesKnightsPanel

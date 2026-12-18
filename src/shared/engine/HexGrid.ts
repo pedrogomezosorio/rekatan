@@ -612,7 +612,7 @@ export function generateSeafarersBoard(
   } : undefined;
   const pirateFleetRouteHexIds = data.pirateFleetRoute?.map(idOf);
   return {
-    mode: size === '5_6P' ? 'EXPANSION_5_6' : 'STANDARD_3_4', hexSize, hexes, decorativeSeaHexes,
+    mode: size === '5_6P' ? 'EXPANSION_5_6' : 'STANDARD_3_4', hexSize, hexes, hexStats: {}, decorativeSeaHexes,
     seafarersScenario: scenario, seafarersBoardSize: size,
     seafarersSetup: randomizeVariableSetup || freeWorld ? 'VARIABLE' : 'INITIAL',
     vertices, edges, ports, robberHexId, pirateHexId,
@@ -826,6 +826,7 @@ export function generateBoard(
     mode,
     hexSize,
     hexes,
+    hexStats: {},
     vertices,
     edges,
     ports,

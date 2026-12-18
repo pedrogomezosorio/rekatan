@@ -51,16 +51,52 @@ html[data-perf-tier='lite'] .backdrop-blur-sm {
 
 html[data-perf-tier='lite'] .animate-pulse,
 html[data-perf-tier='lite'] .animate-bounce,
-html[data-perf-tier='lite'] .animate-ping {
+html[data-perf-tier='lite'] .animate-ping,
+html[data-perf-tier='lite'] .sea-ocean-swell,
+html[data-perf-tier='lite'] .sea-ripple-drift {
   animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-pulse,
   .animate-bounce,
-  .animate-ping {
+  .animate-ping,
+  .sea-ocean-swell,
+  .sea-ripple-drift {
     animation: none !important;
   }
+}
+
+@keyframes seaOceanSwell {
+  0%, 100% {
+    transform: translate3d(-4px, -2px, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(4px, 2.5px, 0) scale(1.07);
+  }
+}
+
+@keyframes seaRippleDrift {
+  0%, 100% {
+    transform: translate3d(-3px, 0.8px, 0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(3px, -0.8px, 0);
+    opacity: 0.95;
+  }
+}
+
+.sea-ocean-swell {
+  animation: seaOceanSwell 11s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sea-ripple-drift {
+  animation: seaRippleDrift 8.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 /* Desktop PC / Mac defaults: single-row tablet view is hidden, desktop multi-row card is displayed */

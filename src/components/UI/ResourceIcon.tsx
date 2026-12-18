@@ -75,7 +75,7 @@ export const ResourceIcon: React.FC<ResourceIconProps> = ({
       title={meta.name}
       style={inlineStyle}
       onError={() => setImgError(true)}
-      className={`inline-block object-contain shrink-0 select-none drop-shadow ${sizeClass} ${className}`}
+      className={`inline-block rounded-full object-cover shrink-0 select-none drop-shadow ${sizeClass} ${className}`}
       draggable={false}
     />
   );

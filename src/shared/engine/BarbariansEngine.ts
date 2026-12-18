@@ -26,6 +26,7 @@ import type {
 } from '../types';
 import { updateLongestRoadAward } from './LongestRoad';
 import { DEFAULT_HEX_SIZE, generateBoard } from './HexGrid';
+import { recordHexRoll, recordHexYield } from './hexStatsHelper';
 
 export interface BarbariansHooks {
   score: (state: GameState) => void;
@@ -843,7 +844,7 @@ export function onBarbariansSetupSettlementPlaced(
     const onFishingGround = mb.fishingGrounds.some((fg) => fg.vertexIds.includes(vertexId));
     if (onFishingGround) {
       drawFishTokenForPlayer(state, playerId, 1, random);
-      addLog(state, `🐟 ${p.name} fundó su 2º poblado en zona de pesca y recibió 1 ficha de pescado inicial.`, 'BUILD', p.id);
+      addLog(state, `${p.name} fundó su 2º poblado en zona de pesca y recibió 1 ficha de pescado inicial.`, 'BUILD', p.id);
     }
   }
 
@@ -853,7 +854,7 @@ export function onBarbariansSetupSettlementPlaced(
     if (touchesRiver) {
       p.barbarians.goldCoins += 1;
       updateWealthiestAndPoorestTitles(state);
-      addLog(state, `🪙 ${p.name} recibió +1 moneda de oro por fundar junto al río.`, 'BUILD', p.id);
+      addLog(state, `${p.name} recibió +1 moneda de oro por fundar junto al río.`, 'BUILD', p.id);
     }
   }
 
@@ -1004,6 +1005,9 @@ export function onBarbariansDiceProduction(
     for (const fg of mb.fishingGrounds) {
       const matches = fg.isLake ? [2, 3, 11, 12].includes(diceSum) : fg.numberToken === diceSum;
       if (!matches) continue;
+      if (fg.isLake) {
+        recordHexRoll(state.board, fg.hexId);
+      }
       // Si el ladrón está en el lago, bloquea la pesca del lago
       if (fg.isLake && state.board.robberHexId === fg.hexId) continue;
 
@@ -1012,6 +1016,9 @@ export function onBarbariansDiceProduction(
         if (!v || !v.building || !v.playerId) continue;
         const fishTokensToDraw = v.building === 'CITY' ? 2 : 1;
         drawFishTokenForPlayer(state, v.playerId, fishTokensToDraw, random);
+        if (fg.isLake) {
+          recordHexYield(state.board, fg.hexId, fishTokensToDraw);
+        }
       }
     }
   }
@@ -1241,7 +1248,7 @@ export function applyBarbariansAction(
       spendFishTokens(action.tokenIds, 2);
       for (const h of Object.values(state.board.hexes)) h.hasRobber = false;
       state.board.robberHexId = '';
-      addLog(state, `🐟 ${actor.name} gastó pescado (2) para retirar al ladrón del tablero.`, 'ROBBER', actor.id);
+      addLog(state, `${actor.name} gastó pescado (2) para retirar al ladrón del tablero.`, 'ROBBER', actor.id);
       return true;
     }
 
@@ -1251,7 +1258,7 @@ export function applyBarbariansAction(
       spendFishTokens(action.tokenIds, 3);
       const stolen = stealRandomResource(victim, actor, context.random);
       requireRule(stolen !== null, 'Ese jugador no tiene cartas de materia prima.');
-      addLog(state, `🐟 ${actor.name} gastó pescado (3) y robó 1 materia prima a ${victim.name}.`, 'ROBBER', actor.id);
+      addLog(state, `${actor.name} gastó pescado (3) y robó 1 materia prima a ${victim.name}.`, 'ROBBER', actor.id);
       return true;
     }
 
@@ -1261,7 +1268,7 @@ export function applyBarbariansAction(
       requireRule(gained > 0, 'No queda esa materia prima en la banca.');
       addLog(
         state,
-        `🐟 ${actor.name} gastó pescado (4) y tomó 1 ${RESOURCE_META[action.resource].name} de la banca.`,
+        `${actor.name} gastó pescado (4) y tomó 1 ${RESOURCE_META[action.resource].name} de la banca.`,
         'TRADE',
         actor.id
       );
@@ -1283,7 +1290,7 @@ export function applyBarbariansAction(
         state.config.seafarersCoastConnection
       );
       hooks.score(state);
-      addLog(state, `🐟 ${actor.name} gastó pescado (5) y construyó 1 Carretera gratis.`, 'BUILD', actor.id);
+      addLog(state, `${actor.name} gastó pescado (5) y construyó 1 Carretera gratis.`, 'BUILD', actor.id);
       return true;
     }
 
@@ -1294,7 +1301,7 @@ export function applyBarbariansAction(
       card.boughtAtTurn = state.turn.turnNumber;
       actor.devCards.push(card);
       hooks.score(state);
-      addLog(state, `🐟 ${actor.name} gastó pescado (7) y obtuvo 1 Carta de Desarrollo gratis.`, 'DEV', actor.id);
+      addLog(state, `${actor.name} gastó pescado (7) y obtuvo 1 Carta de Desarrollo gratis.`, 'DEV', actor.id);
       return true;
     }
 

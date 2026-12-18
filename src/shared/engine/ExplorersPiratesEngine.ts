@@ -29,6 +29,7 @@ import {
   DEFAULT_HEX_SIZE,
   hexToPixel,
 } from './HexGrid';
+import { recordHexRoll, recordHexYield } from './hexStatsHelper';
 
 export interface ExplorersPiratesHooks {
   score: (state: GameState) => void;
@@ -589,6 +590,7 @@ export function initializeExplorersPirates(state: GameState, random: () => numbe
     mode: isExtended56 ? 'EXPANSION_5_6' : 'STANDARD_3_4',
     hexSize,
     hexes,
+    hexStats: {},
     decorativeSeaHexes,
     vertices,
     edges,
@@ -716,10 +718,11 @@ export function onExplorersPiratesDiceProduction(
       const owner = state.players.find((p) => p.id === v.playerId);
       if (owner?.explorersPirates) {
         owner.explorersPirates.goldCoins += 2;
+        recordHexYield(state.board, lair.hexId, 2);
         playersWhoReceivedResources.add(owner.id);
         addLog(
           state,
-          `🪙 Río Aurífero (${diceSum}): ${owner.name} recibió +2 monedas de oro.`,
+          `Río Aurífero (${diceSum}): ${owner.name} recibió +2 monedas de oro.`,
           'DICE',
           owner.id
         );
@@ -947,7 +950,7 @@ export function applyExplorersPiratesAction(
       };
       edge!.building = 'SHIP';
       edge!.playerId = actor.id;
-      addLog(state, `⛵ ${actor.name} botó un nuevo Barco junto a su Ciudad Portuaria.`, 'BUILD', actor.id);
+      addLog(state, `${actor.name} botó un nuevo Barco junto a su Ciudad Portuaria.`, 'BUILD', actor.id);
       return true;
     }
 
@@ -1013,7 +1016,7 @@ export function applyExplorersPiratesAction(
     case 'EP_START_MOVEMENT_PHASE': {
       requireRule(isMyMainTurn, 'Solo puedes pasar a la fase de movimiento en tu turno principal.');
       ep!.turnSubPhase = 'MOVEMENT';
-      addLog(state, `🧭 ${actor.name} inició la Fase de Movimiento de su flota.`, 'INFO', actor.id);
+      addLog(state, `${actor.name} inició la Fase de Movimiento de su flota.`, 'INFO', actor.id);
       return true;
     }
 
@@ -1292,6 +1295,11 @@ export function applyExplorersPiratesAction(
       ep!.hasRolledFishThisTurn = true;
       ep!.lastFishRoll = die;
 
+      for (const fg of Object.values(ep!.fishGrounds)) {
+        if (fg.discovered && fg.rollNumber === die) {
+          recordHexRoll(state.board, fg.hexId);
+        }
+      }
       const matchingGround = Object.values(ep!.fishGrounds).find(
         (fg) =>
           fg.discovered &&
@@ -1301,16 +1309,17 @@ export function applyExplorersPiratesAction(
       );
       if (matchingGround) {
         matchingGround.hasFishShoal = true;
+        recordHexYield(state.board, matchingGround.hexId, 1);
         addLog(
           state,
-          `🐟 Tirada de Pesca (${die}): ¡Ha aparecido un nuevo Banco de Peces en el caladero ${die}!`,
+          `Tirada de Pesca (${die}): ¡Ha aparecido un nuevo Banco de Peces en el caladero ${die}!`,
           'DICE',
           actor.id
         );
       } else {
         addLog(
           state,
-          `🐟 Tirada de Pesca (${die}): No apareció ningún banco de peces nuevo en el caladero ${die}.`,
+          `Tirada de Pesca (${die}): No apareció ningún banco de peces nuevo en el caladero ${die}.`,
           'DICE',
           actor.id
         );

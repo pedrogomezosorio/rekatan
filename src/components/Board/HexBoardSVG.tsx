@@ -16,7 +16,7 @@ import {
 } from '../../shared/expansionsConfig';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ZoomIn, ZoomOut, RotateCcw, ShieldAlert } from 'lucide-react';
+import { ZoomIn, ZoomOut, RotateCcw, ShieldAlert, X } from 'lucide-react';
 import {
   BoardState,
   Edge,
@@ -29,8 +29,12 @@ import {
   GameState,
 } from '../../shared/types';
 import {
+  ALL_TRADE_CARDS,
+  GENERIC_PORT_ICON_PATH,
   PLAYER_COLORS,
+  RESOURCE_ICON_PATHS,
   RESOURCE_META,
+  TERRAIN_META,
 } from '../../shared/constants';
 import {
   DEFAULT_HEX_SIZE,
@@ -38,6 +42,7 @@ import {
   getRedNumberConflictHexIds,
 } from '../../shared/engine/HexGrid';
 import { Hexagon } from './Hexagon';
+import { ResourceIcon } from '../UI/ResourceIcon';
 import { BoardCamera, BoardCameraBounds, normalizeBoardCamera, zoomBoardCamera } from '../../shared/boardCamera';
 
 export interface EditorToolState {
@@ -123,11 +128,18 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
   const showCoords = false;
   const [swapSourceHexId, setSwapSourceHexId] = useState<string | null>(null);
   const [robberImpact, setRobberImpact] = useState<boolean>(false);
+  const [inspectedHexId, setInspectedHexId] = useState<string | null>(null);
+  const [popoverAnchor, setPopoverAnchor] = useState<{
+    left: number;
+    top: number;
+    openDown: boolean;
+  } | null>(null);
   const visibleHexes = useMemo(
     () => [...(board.decorativeSeaHexes || []), ...Object.values(board.hexes)],
     [board.hexes, board.decorativeSeaHexes]
   );
 
+  const boardContainerRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const cameraGroupRef = useRef<SVGGElement | null>(null);
   const lowEndRef = useRef<boolean>(lowEndPcMode);
@@ -382,6 +394,7 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
 
     const onWheelNative = (e: WheelEvent) => {
       e.preventDefault();
+      setInspectedHexId(null);
       const rect = svgEl.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0 || !Number.isFinite(e.deltaY)) return;
 
@@ -470,6 +483,7 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
     const totalDy = e.clientY - dragStartClientRef.current.y;
     if (Math.hypot(totalDx, totalDy) > 6) {
       didMoveRef.current = true;
+      setInspectedHexId(null);
     }
 
     const now = performance.now();
@@ -552,6 +566,7 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
       const totalDy = touch.clientY - dragStartClientRef.current.y;
       if (Math.hypot(totalDx, totalDy) > 8) {
         didMoveRef.current = true;
+        setInspectedHexId(null);
       }
 
       const now = performance.now();
@@ -612,6 +627,7 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
   };
 
   const zoomByStep = (factor: number) => {
+    setInspectedHexId(null);
     velocityRef.current = { vx: 0, vy: 0 };
     const anchor = lockPanRef.current
       ? { x: 0, y: 0 }
@@ -620,12 +636,115 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
   };
 
   const resetView = () => {
+    setInspectedHexId(null);
     velocityRef.current = { vx: 0, vy: 0 };
     applyCamera({ x: 0, y: 0, zoom: 1 });
   };
 
-  const handleHexInteraction = (hex: Hex) => {
+  const isNumberedInspectableHex = useCallback(
+    (hex: Hex): boolean => {
+      if (!board.hexes[hex.id] || hex.terrain === 'FOG') return false;
+      if (hex.numberToken !== null) return true;
+      if (barbarians?.lakeHexIds.includes(hex.id)) return true;
+      if (explorersPirates?.fishGrounds[hex.id]?.discovered) return true;
+      return false;
+    },
+    [board.hexes, barbarians?.lakeHexIds, explorersPirates?.fishGrounds]
+  );
+
+  const computeHexPopoverAnchor = useCallback(
+    (hex: Hex) => {
+      const container = boardContainerRef.current;
+      const svg = svgRef.current;
+      const camGroup = cameraGroupRef.current;
+      if (!container) return null;
+
+      const cRect = container.getBoundingClientRect();
+      const cardWidth = 224;
+      const projectBoardPoint = (bx: number, by: number): { px: number; py: number } => {
+        if (svg && camGroup && typeof svg.createSVGPoint === 'function') {
+          const ctm = camGroup.getScreenCTM();
+          if (ctm) {
+            const pt = svg.createSVGPoint();
+            pt.x = bx;
+            pt.y = by;
+            const screenPt = pt.matrixTransform(ctm);
+            return {
+              px: screenPt.x - cRect.left,
+              py: screenPt.y - cRect.top,
+            };
+          }
+        }
+        const sRect = svg?.getBoundingClientRect() || cRect;
+        const cam = currentCamRef.current;
+        const vbX = cam.x + bx * cam.zoom;
+        const vbY = cam.y + by * cam.zoom;
+        const px = sRect.left - cRect.left + ((vbX - vbMinX) / vbWidth) * sRect.width;
+        const py = sRect.top - cRect.top + ((vbY - vbMinY) / vbHeight) * sRect.height;
+        return { px, py };
+      };
+
+      const topPoint = projectBoardPoint(hex.center.x, hex.center.y - board.hexSize * 0.42);
+      const bottomPoint = projectBoardPoint(hex.center.x, hex.center.y + board.hexSize * 0.42);
+      const openDown = topPoint.py < 175;
+      const left = Math.max(10, Math.min(Math.max(10, cRect.width - cardWidth - 10), topPoint.px - cardWidth / 2));
+      const top = openDown
+        ? Math.min(Math.max(12, cRect.height - 175), bottomPoint.py + 8)
+        : Math.max(12, topPoint.py - 8);
+      return { left, top, openDown };
+    },
+    [board.hexSize, vbMinX, vbMinY, vbWidth, vbHeight]
+  );
+
+  useEffect(() => {
+    if (!inspectedHexId) {
+      setPopoverAnchor(null);
+      return;
+    }
+    const hex = board.hexes[inspectedHexId];
+    if (!hex || !isNumberedInspectableHex(hex)) {
+      setInspectedHexId(null);
+      setPopoverAnchor(null);
+      return;
+    }
+    const refresh = () => setPopoverAnchor(computeHexPopoverAnchor(hex));
+    refresh();
+    window.addEventListener('resize', refresh);
+    return () => window.removeEventListener('resize', refresh);
+  }, [inspectedHexId, board.hexes, computeHexPopoverAnchor, isNumberedInspectableHex]);
+
+  useEffect(() => {
+    if (!inspectedHexId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setInspectedHexId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [inspectedHexId]);
+
+  const handleHexInteraction = (hex: Hex, e?: React.MouseEvent<SVGGElement>) => {
     if (didMoveRef.current) return;
+
+    const isStatsClick =
+      Boolean(e && (e.shiftKey || (e.altKey && !e.ctrlKey && !e.metaKey))) &&
+      !editorTool?.active;
+
+    if (isStatsClick) {
+      e?.stopPropagation();
+      if (isNumberedInspectableHex(hex)) {
+        setInspectedHexId((prev) => (prev === hex.id ? null : hex.id));
+      } else {
+        setInspectedHexId(null);
+      }
+      return;
+    }
+
+    if (inspectedHexId) {
+      setInspectedHexId(null);
+    }
+
     if (validCKHexSet.has(hex.id)) {
       onCKHexClick?.(hex.id);
       return;
@@ -658,6 +777,7 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
 
   const handleEdgeInteraction = (edge: Edge) => {
     if (didMoveRef.current) return;
+    if (inspectedHexId) setInspectedHexId(null);
 
     if (editorTool?.active && editorTool.mode === 'SET_PORT') {
       if (edge.isCoastal) {
@@ -682,6 +802,7 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
 
   const handleVertexInteraction = (vertex: Vertex) => {
     if (didMoveRef.current) return;
+    if (inspectedHexId) setInspectedHexId(null);
     if (validCKVertexSet.has(vertex.id)) {
       onCKVertexClick?.(vertex.id);
       return;
@@ -706,6 +827,7 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
 
   return (
     <motion.div
+      ref={boardContainerRef}
       animate={
         robberImpact
           ? {
@@ -778,6 +900,11 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
+        onClick={(e) => {
+          if (e.target === svgRef.current && inspectedHexId) {
+            setInspectedHexId(null);
+          }
+        }}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -824,9 +951,10 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
             <stop offset="65%" stopColor="#f5ebd6" />
             <stop offset="100%" stopColor="#d6c299" />
           </radialGradient>
-          <radialGradient id="sea-depth-grad" cx="50%" cy="50%" r="70%">
-            <stop offset="0%" stopColor="#0c4a6e" stopOpacity="0.75" />
-            <stop offset="100%" stopColor="#082f49" stopOpacity="0.45" />
+          <radialGradient id="sea-depth-grad" cx="50%" cy="50%" r="72%">
+            <stop offset="0%" stopColor="#113f60" stopOpacity="0.85" />
+            <stop offset="62%" stopColor="#0a2d47" stopOpacity="0.78" />
+            <stop offset="100%" stopColor="#071e30" stopOpacity="0.62" />
           </radialGradient>
           <marker id="pirate-route-arrow" markerWidth={5} markerHeight={5} refX={4} refY={2.5} orient="auto">
             <path d="M 0 0 L 5 2.5 L 0 5 z" fill="#526b7e" />
@@ -913,8 +1041,8 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
                   <g transform={`translate(${hex.center.x}, ${hex.center.y})`} pointerEvents="none">
                     <circle r={38} fill="rgba(245, 158, 11, 0.25)" stroke="#fbbf24" strokeWidth={3} className={lowEndPcMode ? undefined : 'animate-ping'} />
                     <circle r={30} fill="rgba(245, 158, 11, 0.45)" stroke="#fef3c7" strokeWidth={2.5} />
-                    <circle r={13} fill="#b45309" stroke="#fef3c7" strokeWidth={2} />
-                    <text y={4.5} textAnchor="middle" fill="#fef3c7" fontSize={12} fontWeight="900">👑</text>
+                    <circle r={11} fill="#b45309" stroke="#fef3c7" strokeWidth={2} />
+                    <polygon points="0,-6 6,0 0,6 -6,0" fill="#fef3c7" />
                   </g>
                 )}
               </g>
@@ -1279,45 +1407,42 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
                   strokeWidth={1.6}
                 />
 
-                {/* 3D Parchment & Brass Harbor Medallion */}
+                {/* 3D Parchment & Brass Harbor Medallion with Official Game Icon */}
                 <g transform={`translate(${port.dockCenter.x}, ${port.dockCenter.y})`}>
-                  <circle cx={0} cy={2} r={18} fill="#261409" />
+                  <circle cx={0} cy={2} r={19} fill="#261409" />
                   <circle
                     cx={0}
                     cy={0}
-                    r={18}
+                    r={19}
                     fill="url(#parchment-token-grad)"
                     stroke={resMeta ? resMeta.color : '#d4af37'}
-                    strokeWidth={3}
+                    strokeWidth={2.8}
                   />
-                  {isGeneric ? (
-                    <text
-                      x={0}
-                      y={-1}
-                      textAnchor="middle"
-                      fontSize="11"
-                    >
-                      ⚓
-                    </text>
-                  ) : (
-                    resMeta && (
-                      <text
-                        x={0}
-                        y={-1}
-                        textAnchor="middle"
-                        fontSize="11"
-                      >
-                        {resMeta.emoji}
-                      </text>
-                    )
-                  )}
+                  <image
+                    href={isGeneric ? GENERIC_PORT_ICON_PATH : RESOURCE_ICON_PATHS[port.type as ResourceType]}
+                    x={-11.5}
+                    y={-15.5}
+                    width={23}
+                    height={23}
+                    preserveAspectRatio="xMidYMid slice"
+                  />
+                  <rect
+                    x={-14}
+                    y={5.5}
+                    width={28}
+                    height={12}
+                    rx={5}
+                    fill="#18110c"
+                    stroke={resMeta ? resMeta.color : '#c89b3c'}
+                    strokeWidth={1.1}
+                  />
                   <text
                     x={0}
-                    y={11}
+                    y={14}
                     textAnchor="middle"
-                    fill="#1c1917"
+                    fill="#f5ebd6"
                     fontWeight="900"
-                    fontSize="10"
+                    fontSize="8.8"
                     fontFamily="Cinzel, Georgia, serif"
                   >
                     {port.ratio}:1
@@ -1612,16 +1737,27 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
                         stroke={isSelectedMovableShip ? '#fef08a' : '#e0f2fe'}
                         strokeWidth={2}
                       />
-                      <text
-                        x={0}
-                        y={4}
-                        textAnchor="middle"
-                        fill="#ffffff"
-                        fontSize="11"
-                        fontWeight="900"
-                      >
-                        {isSelectedMovableShip ? '⛵' : '⇄'}
-                      </text>
+                      {isSelectedMovableShip ? (
+                        <image
+                          href={GENERIC_PORT_ICON_PATH}
+                          x={-9}
+                          y={-9}
+                          width={18}
+                          height={18}
+                          preserveAspectRatio="xMidYMid slice"
+                        />
+                      ) : (
+                        <text
+                          x={0}
+                          y={4}
+                          textAnchor="middle"
+                          fill="#ffffff"
+                          fontSize="11"
+                          fontWeight="900"
+                        >
+                          ⇄
+                        </text>
+                      )}
                       <g transform="translate(0, -20)">
                         <rect
                           x={-28}
@@ -2282,7 +2418,7 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
                 fontSize={8}
                 fontWeight="bold"
               >
-                🏴‍☠️ FLOTA
+                FLOTA
               </text>
             </g>
           )}
@@ -2367,8 +2503,8 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
                 return (
                   <g key={`oasis-${hid}`} transform={`translate(${hex.center.x}, ${hex.center.y})`}>
                     <circle cx={0} cy={0} r={24} fill="#065f46" stroke="#fbbf24" strokeWidth={2.5} />
-                    <text x={0} y={4} textAnchor="middle" fill="#fef3c7" fontSize="10" fontWeight="900">
-                      🌴 OASIS
+                    <text x={0} y={4} textAnchor="middle" fill="#fef3c7" fontSize="9.5" fontWeight="900">
+                      OASIS
                     </text>
                   </g>
                 );
@@ -2450,8 +2586,8 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
                       stroke="#ffffff"
                       strokeWidth={2}
                     />
-                    <text x={0} y={3} textAnchor="middle" fill="#ffffff" fontSize="8.5" fontWeight="900">
-                      🛡️{ek.mpRemaining}
+                    <text x={0} y={3.5} textAnchor="middle" fill="#ffffff" fontSize="9" fontWeight="900">
+                      {ek.mpRemaining}
                     </text>
                   </g>
                 );
@@ -2583,7 +2719,7 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
                         strokeWidth={1.4}
                       />
                       <text x={0} y={3} textAnchor="middle" fill="#fef08a" fontSize="8" fontWeight="900">
-                        ⚓ {waitingCount} por recoger
+                        {waitingCount} por recoger
                       </text>
                     </g>
                   );
@@ -2613,7 +2749,7 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
                       strokeWidth={1.6}
                     />
                     <text x={0} y={3} textAnchor="middle" fill="#fecaca" fontSize="8.2" fontWeight="900">
-                      🏴‍☠️ GUARIDA ({landedCount}/3)
+                      GUARIDA ({landedCount}/3)
                     </text>
                     {landedTokens.length > 0 && (
                       <g transform="translate(0, -18)">
@@ -2802,7 +2938,7 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
                       strokeWidth={2}
                     />
                     <text x={0} y={4} textAnchor="middle" fill="#fecaca" fontSize="9" fontWeight="900">
-                      🏴‍☠️ PIRATA
+                      PIRATA
                     </text>
                   </g>
                 )}
@@ -2810,6 +2946,145 @@ export const HexBoardSVG: React.FC<HexBoardSVGProps> = ({
           )}
         </g>
       </svg>
+
+      {/* Upward-Opening Per-Hex Roll & Resource Yield Popover (Shift + Click / Alt + Click on numbered hexes) */}
+      <AnimatePresence>
+        {inspectedHexId && popoverAnchor && board.hexes[inspectedHexId] && (() => {
+          const hex = board.hexes[inspectedHexId];
+          const isLake = Boolean(barbarians?.lakeHexIds.includes(hex.id));
+          const fishGround = explorersPirates?.fishGrounds[hex.id];
+          const epLair = explorersPirates?.pirateLairs[hex.id];
+          const isDualRiver = barbarians?.dualNumberHexId === hex.id;
+          const isRedNum = hex.numberToken === 6 || hex.numberToken === 8;
+          const stats = board.hexStats?.[hex.id] || {
+            timesRolled: 0,
+            resourcesYielded: 0,
+            byResource: {},
+          };
+          const resBreakdown = ALL_TRADE_CARDS.filter(
+            (r) => (stats.byResource?.[r] || 0) > 0
+          ).map((r) => ({ resource: r, amount: stats.byResource![r] || 0 }));
+
+          const numberLabel = isLake
+            ? '2·3·11·12'
+            : fishGround
+            ? `D${fishGround.rollNumber}`
+            : isDualRiver && hex.numberToken !== null
+            ? `${hex.numberToken}/2`
+            : String(hex.numberToken ?? '—');
+
+          const terrainLabel = isLake
+            ? 'Lago de Pescadores'
+            : fishGround
+            ? 'Caladero de Peces'
+            : epLair
+            ? 'Río Aurífero'
+            : TERRAIN_META[hex.terrain]?.name || hex.terrain;
+
+          const specialYieldIcon = isLake
+            ? MB_TOKEN_ASSETS.FISH
+            : fishGround
+            ? EP_TOKEN_ASSETS.FISH_SHOAL
+            : hex.terrain === 'GOLD' && explorersPirates
+            ? EP_TOKEN_ASSETS.GOLD_COIN_1
+            : null;
+
+          return (
+            <motion.div
+              key={`hex-stats-${hex.id}`}
+              initial={{ opacity: 0, y: popoverAnchor.openDown ? -8 : 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: popoverAnchor.openDown ? -6 : 6 }}
+              transition={{ duration: 0.14, ease: 'easeOut' }}
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                left: popoverAnchor.left,
+                top: popoverAnchor.top,
+                transform: popoverAnchor.openDown ? undefined : 'translateY(-100%)',
+              }}
+              className="absolute z-40 w-[224px] rounded-xl bg-[#18110c] border border-[#c89b3c]/80 p-3 shadow-2xl text-amber-100 pointer-events-auto"
+              role="dialog"
+              aria-label={`Estadísticas del hexágono ${numberLabel}`}
+            >
+              <div className="flex items-center justify-between gap-2 border-b border-[#c89b3c]/25 pb-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`min-w-[26px] h-[26px] px-1.5 rounded-full flex items-center justify-center text-[11px] font-bold font-serif shrink-0 border ${
+                      isRedNum
+                        ? 'bg-[#3b0c0c] border-red-400/80 text-red-200'
+                        : 'bg-[#2a1f14] border-[#c89b3c]/70 text-[#e5c26b]'
+                    }`}
+                  >
+                    {numberLabel}
+                  </span>
+                  <span className="text-xs font-bold text-amber-100 truncate">
+                    {terrainLabel}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInspectedHexId(null)}
+                  aria-label="Cerrar estadísticas del hexágono"
+                  className="p-1 rounded-md bg-[#261c14] hover:bg-[#32251a] text-stone-300 cursor-pointer shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="mt-2.5 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-stone-300">Veces que salió</span>
+                  <span className="font-mono font-bold text-[#e5c26b] tabular-nums">
+                    {stats.timesRolled}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-stone-300">
+                    {isLake || fishGround ? 'Fichas generadas' : hex.terrain === 'GOLD' && explorersPirates ? 'Oros producidos' : 'Recursos dados'}
+                  </span>
+                  <span className="font-mono font-bold text-emerald-300 tabular-nums">
+                    {stats.resourcesYielded}
+                  </span>
+                </div>
+
+                {resBreakdown.length > 0 && (
+                  <div className="pt-1.5 flex items-center flex-wrap gap-1.5">
+                    {resBreakdown.map((item) => (
+                      <span
+                        key={item.resource}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#110c08] border border-[#c89b3c]/35 text-[11px] font-bold text-amber-100 tabular-nums"
+                      >
+                        <ResourceIcon resource={item.resource} size={14} />
+                        <span>{item.amount}</span>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {resBreakdown.length === 0 && stats.resourcesYielded > 0 && specialYieldIcon && (
+                  <div className="pt-1.5 flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#110c08] border border-[#c89b3c]/35 text-[11px] font-bold text-amber-100 tabular-nums">
+                      <img src={specialYieldIcon} alt="" className="w-3.5 h-3.5 rounded-full object-cover" />
+                      <span>{stats.resourcesYielded}</span>
+                    </span>
+                  </div>
+                )}
+
+                {hex.hasRobber && (
+                  <div className="pt-1 text-[10px] font-semibold text-red-300">
+                    Bloqueado actualmente por el Ladrón
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-2 pt-1.5 border-t border-[#c89b3c]/15 text-[9.5px] text-stone-400 flex items-center justify-between">
+                <span>Shift + clic para alternar</span>
+                <span>Esc para cerrar</span>
+              </div>
+            </motion.div>
+          );
+        })()}
+      </AnimatePresence>
     </motion.div>
   );
 };

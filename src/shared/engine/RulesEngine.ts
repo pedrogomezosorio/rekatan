@@ -73,6 +73,8 @@ import {
 } from './HexGrid';
 import { updateLongestRoadAward } from './LongestRoad';
 import { evaluateBotTradeOffer, executeBotStep, pickBestSettlementVertex } from './BotEngine';
+import { pickRandomFamousBotName } from '../famousBotNames';
+import { recordHexRoll, recordHexYield } from './hexStatsHelper';
 
 const VP_CARD_TITLES = [
   'Ayuntamiento',
@@ -1509,7 +1511,7 @@ function resolveNumberDice(state: GameState, dice: [number, number], context: Ru
     }
     let card = state.barbarians.eventDeck.shift()!;
     if (card.eventType === 'NEW_YEAR') {
-      addLog(state, `🎆 ¡Nochevieja en Catán! Se baraja de nuevo el mazo de Eventos y se revela una nueva carta.`, 'INFO');
+      addLog(state, `¡Nochevieja en Catán! Se baraja de nuevo el mazo de Eventos y se revela una nueva carta.`, 'INFO');
       state.barbarians.eventDeck = createCatanEventsDeck(context.random);
       card = state.barbarians.eventDeck.shift()!;
     }
@@ -1518,7 +1520,7 @@ function resolveNumberDice(state: GameState, dice: [number, number], context: Ru
     state.barbarians.epidemicActiveThisTurn = card.eventType === 'EPIDEMIC';
 
     if (card.eventType !== 'CALM_WORK') {
-      addLog(state, `🃏 Evento en Catán (${card.numberToken}) — «${card.title}»: ${card.description}`, 'INFO', actor.id);
+      addLog(state, `Evento en Catán (${card.numberToken}) — «${card.title}»: ${card.description}`, 'INFO', actor.id);
     }
     if (card.eventType === 'PLENTIFUL_YEAR') {
       for (const p of state.players) {
@@ -1600,7 +1602,7 @@ function resolveNumberDice(state: GameState, dice: [number, number], context: Ru
           actor.resources[stolenRes] = (actor.resources[stolenRes] || 0) + 1;
           addLog(
             state,
-            `⚔️ Saqueo con el 7: ${actor.name} robó 1 carta de materia prima a ${rivalWithCards.name}.`,
+            `Saqueo con el 7: ${actor.name} robó 1 carta de materia prima a ${rivalWithCards.name}.`,
             'ROBBER',
             actor.id
           );
@@ -1709,6 +1711,16 @@ function resolveNumberDice(state: GameState, dice: [number, number], context: Ru
     // Produce resources on hexes matching `sum` that do not have the Robber and are not conquered by Barbarians
     const conqueredSet = new Set(state.barbarians?.conqueredHexIds || []);
     const dualHexId = state.barbarians?.dualNumberHexId;
+    for (const h of Object.values(state.board.hexes)) {
+      if (
+        h.terrain !== 'SEA' &&
+        h.terrain !== 'DESERT' &&
+        h.terrain !== 'FOG' &&
+        (h.numberToken === sum || (sum === 2 && dualHexId === h.id))
+      ) {
+        recordHexRoll(state.board, h.id);
+      }
+    }
     const producingHexes = Object.values(state.board.hexes).filter(
       (h) =>
         h.terrain !== 'SEA' &&
@@ -1759,13 +1771,16 @@ function resolveNumberDice(state: GameState, dice: [number, number], context: Ru
               if (!state.turn.pendingGoldClaims) {
                 state.turn.pendingGoldClaims = [];
               }
+              const claimHexIds = Array.from({ length: wantedAmount }, () => hex.id);
               const existingClaim = state.turn.pendingGoldClaims.find((c) => c.playerId === owner.id);
               if (existingClaim) {
                 existingClaim.amount += wantedAmount;
+                existingClaim.hexIds = [...(existingClaim.hexIds || []), ...claimHexIds];
               } else {
                 state.turn.pendingGoldClaims.push({
                   playerId: owner.id,
                   amount: wantedAmount,
+                  hexIds: claimHexIds,
                 });
               }
               producingPlayerIds.add(owner.id);
@@ -1821,6 +1836,9 @@ function resolveNumberDice(state: GameState, dice: [number, number], context: Ru
     if (state.citiesKnights) for (const f of flights) {
       const name = state.players.find(p => p.id === f.playerId)?.name || f.playerId;
       const list = summaryPerPlayer.get(name) || []; list.push(`+${f.amount} ${RESOURCE_META[f.resource].name}`); summaryPerPlayer.set(name, list);
+    }
+    for (const f of flights) {
+      recordHexYield(state.board, f.hexId, f.amount, f.resource);
     }
     const prodDetails = Array.from(summaryPerPlayer.entries())
       .map(([name, items]) => `${name} (${items.join(', ')})`)
@@ -2309,15 +2327,21 @@ export function applyGameAction(
       const usedColors = new Set(state.players.map((p) => p.color));
       const availableColor =
         (Object.keys(PLAYER_COLORS) as PlayerColor[]).find((c) => !usedColors.has(c)) || 'BLUE';
-      const botNames = ['Bot Carlos', 'Bot Elena', 'Bot Marco', 'Bot Sofía', 'Bot Diego'];
-      const botIdx = state.players.filter((p) => p.isBot).length;
+      const usedAvatars = new Set(state.players.map((p) => p.avatar));
+      const availableAvatars = BOT_AVATAR_LIST.filter((av) => !usedAvatars.has(av));
+      const avatarPool = availableAvatars.length > 0 ? availableAvatars : BOT_AVATAR_LIST;
+      const botAvatar = avatarPool[Math.floor(context.random() * avatarPool.length)] || BOT_AVATAR_LIST[0];
+      const botName = pickRandomFamousBotName(
+        state.players.map((p) => p.name),
+        context.random
+      );
       const botDifficulty = action.difficulty || state.config.defaultBotDifficulty || 'MEDIUM';
 
       const bot: PlayerState = {
         id: `BOT_${(state.actionTimestamp ?? Date.now())}_${context.random().toString(36).slice(2, 5)}`,
-        name: botNames[botIdx % botNames.length],
+        name: botName,
         color: availableColor,
-        avatar: BOT_AVATAR_LIST[(state.players.length + 2) % BOT_AVATAR_LIST.length],
+        avatar: botAvatar,
         isHost: false,
         isBot: true,
         botDifficulty,
@@ -2355,19 +2379,25 @@ export function applyGameAction(
         return { state: prevState, error: 'La sala ya tiene el número necesario de jugadores.' };
       }
       const botDifficulty = action.difficulty || state.config.defaultBotDifficulty || 'MEDIUM';
-      const botNames = ['Bot Carlos', 'Bot Elena', 'Bot Marco', 'Bot Sofía', 'Bot Diego'];
 
       for (let i = 0; i < needed; i++) {
         const usedColors = new Set(state.players.map((p) => p.color));
         const availableColor =
           (Object.keys(PLAYER_COLORS) as PlayerColor[]).find((c) => !usedColors.has(c)) || 'BLUE';
-        const botIdx = state.players.filter((p) => p.isBot).length;
+        const usedAvatars = new Set(state.players.map((p) => p.avatar));
+        const availableAvatars = BOT_AVATAR_LIST.filter((av) => !usedAvatars.has(av));
+        const avatarPool = availableAvatars.length > 0 ? availableAvatars : BOT_AVATAR_LIST;
+        const botAvatar = avatarPool[Math.floor(context.random() * avatarPool.length)] || BOT_AVATAR_LIST[0];
+        const botName = pickRandomFamousBotName(
+          state.players.map((p) => p.name),
+          context.random
+        );
 
         const bot: PlayerState = {
           id: `BOT_${(state.actionTimestamp ?? Date.now())}_${context.random().toString(36).slice(2, 5)}_${i}`,
-          name: botNames[botIdx % botNames.length],
+          name: botName,
           color: availableColor,
-          avatar: AVATAR_LIST[(state.players.length + 2) % AVATAR_LIST.length],
+          avatar: botAvatar,
           isHost: false,
           isBot: true,
           botDifficulty,
@@ -3650,6 +3680,10 @@ export function applyGameAction(
 
       state.bank[action.resource]--;
       actor.resources[action.resource]++;
+      const claimedHexId = state.turn.pendingGoldClaims[claimIdx].hexIds?.shift();
+      if (claimedHexId) {
+        recordHexYield(state.board, claimedHexId, 1, action.resource);
+      }
       state.turn.pendingGoldClaims[claimIdx].amount--;
       if (state.turn.pendingGoldClaims[claimIdx].amount <= 0) {
         state.turn.pendingGoldClaims.splice(claimIdx, 1);

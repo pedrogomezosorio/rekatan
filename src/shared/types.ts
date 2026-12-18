@@ -140,6 +140,12 @@ export type WonderId =
   | 'COLOSSUS'
   | 'GREAT_LIBRARY';
 
+export interface HexRollStats {
+  timesRolled: number;
+  resourcesYielded: number;
+  byResource?: Partial<Record<TradeCardType, number>>;
+}
+
 export interface BoardState {
   merchant?: { playerId: string; hexId: string };
   numberSpiralHexIds?: string[];
@@ -149,6 +155,7 @@ export interface BoardState {
   seafarersSetup?: 'INITIAL' | 'VARIABLE';
   hexSize: number;
   hexes: Record<string, Hex>;
+  hexStats?: Record<string, HexRollStats>;
   /** Visual frame only: never creates navigable edges or pirate targets. */
   decorativeSeaHexes?: Hex[];
   vertices: Record<string, Vertex>;
@@ -376,6 +383,7 @@ export interface TurnState {
   pendingGoldClaims?: Array<{
     playerId: string;
     amount: number;
+    hexIds?: string[];
   }>;
   robberOrPirateMode?: 'ROBBER' | 'PIRATE' | null;
 }

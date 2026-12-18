@@ -7,9 +7,8 @@ import {
   ResourceFlightEvent,
   ResourceType,
   RobberStealEvent,
-  TradeCardType,
 } from '../../shared/types';
-import type { EventDie, ImprovementBranch, ProgressCardType } from '../../shared/citiesKnightsTypes';
+import type { EventDie, ImprovementBranch } from '../../shared/citiesKnightsTypes';
 import { BRANCH_META, PROGRESS_CARDS } from '../../shared/citiesKnightsConfig';
 import {
   CARD_BACK_PATHS,
@@ -36,8 +35,6 @@ interface PositionedResourceFlight extends ResourceFlightEvent {
   startY: number;
   endX: number;
   endY: number;
-  stepNumber: number;
-  totalSteps: number;
 }
 
 interface CentralAlertPayload {
@@ -69,7 +66,19 @@ interface DevCardFlight {
   cardLabel?: string;
 }
 
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const DICE_EVENT_CANDIDATES: EventDie[] = [
+  'BARBARIAN',
+  'BARBARIAN',
+  'BARBARIAN',
+  'SCIENCE',
+  'POLITICS',
+  'TRADE',
+];
+
+function randomDieExcept(prev: number): number {
+  const candidates = [1, 2, 3, 4, 5, 6].filter((n) => n !== prev);
+  return candidates[Math.floor(Math.random() * candidates.length)] || 1;
+}
 
 function resolveDeckScreenCenter(): { x: number; y: number } {
   const el = document.getElementById('tabletop-devcard-deck');
@@ -171,15 +180,6 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
   const [activeDiceStage, setActiveDiceStage] = useState<DiceRollStage | null>(null);
   const [activeFlightItems, setActiveFlightItems] = useState<PositionedResourceFlight[]>([]);
   const [activeDevCardFlights, setActiveDevCardFlights] = useState<DevCardFlight[]>([]);
-  const [mobileGainToast, setMobileGainToast] = useState<{
-    id: string;
-    entries: Array<{
-      playerId: string;
-      color: string;
-      isMe: boolean;
-      items: Array<{ resource: TradeCardType; amount: number }>;
-    }>;
-  } | null>(null);
   const [centralAlertQueue, setCentralAlertQueue] = useState<CentralAlertPayload[]>([]);
   const [activeDiscards, setActiveDiscards] = useState<DiscardAnimationEvent[]>([]);
   const [activeSteal, setActiveSteal] = useState<RobberStealEvent | null>(null);
@@ -243,15 +243,20 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
       const isSeven = finalDice[0] + finalDice[1] === 7;
       const totalSum = finalDice[0] + finalDice[1];
       const finalEventDie = ev.eventDie ?? gameState.citiesKnights?.eventDie ?? undefined;
-      const eventCandidates: EventDie[] = ['BARBARIAN', 'BARBARIAN', 'BARBARIAN', 'SCIENCE', 'POLITICS', 'TRADE'];
 
       setActiveDiceStage({
-        stage: 'SPINNING',
-        displayDice: [
-          Math.floor(Math.random() * 6) + 1,
-          Math.floor(Math.random() * 6) + 1,
-        ],
-        displayEventDie: finalEventDie ? eventCandidates[Math.floor(Math.random() * eventCandidates.length)] : undefined,
+        stage: lowEndPcMode ? 'LANDED' : 'SPINNING',
+        displayDice: lowEndPcMode
+          ? finalDice
+          : [
+              Math.floor(Math.random() * 6) + 1,
+              Math.floor(Math.random() * 6) + 1,
+            ],
+        displayEventDie: finalEventDie
+          ? lowEndPcMode
+            ? finalEventDie
+            : DICE_EVENT_CANDIDATES[Math.floor(Math.random() * DICE_EVENT_CANDIDATES.length)]
+          : undefined,
         finalDice,
         finalEventDie,
         isSeven,
@@ -363,136 +368,41 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
       });
     }
 
-    // 3. Adaptive Resource Distribution (full / balanced / lite / mobile discreet pill)
-    if (ev.flights && ev.flights.length > 0) {
-      const flightsToRun = [...ev.flights];
-      const isSetupOrBuildEvent =
-        gameState.phase.startsWith('SETUP_') ||
-        Boolean(ev.builtItem) ||
-        flightsToRun.some((f) => f.id.startsWith('FLIGHT_SETUP_'));
-
-      if (isMobile) {
-        // On mobile: suppress alerts on initial houses and constructions completely;
-        // for dice/production gains, show a single ultra-discreet micro-pill at top-center.
-        if (!isSetupOrBuildEvent) {
-          const waitForDiceMs = shouldSpinDice ? 3550 : 120;
-          const runId = ++sequenceRunIdRef.current;
-          scheduleTimeout(() => {
-            if (sequenceRunIdRef.current !== runId) return;
-            const liveState = latestGameStateRef.current;
-            const byPlayer = new Map<string, Map<TradeCardType, number>>();
-            for (const f of flightsToRun) {
-              if (!byPlayer.has(f.playerId)) byPlayer.set(f.playerId, new Map());
-              const rMap = byPlayer.get(f.playerId)!;
-              rMap.set(f.resource, (rMap.get(f.resource) || 0) + f.amount);
-            }
-            const entries = Array.from(byPlayer.entries())
-              .map(([pid, rMap]) => {
-                const pl = liveState.players.find((p) => p.id === pid);
-                return {
-                  playerId: pid,
-                  color: pl ? PLAYER_COLORS[pl.color]?.primary || '#c89b3c' : '#c89b3c',
-                  isMe: pid === currentPlayerId,
-                  items: Array.from(rMap.entries()).map(([resource, amount]) => ({
-                    resource,
-                    amount,
-                  })),
-                };
-              })
-              .sort((a, b) => Number(b.isMe) - Number(a.isMe));
-
-            // Prefer showing local player's gain if present, else compact rival summary (max 2 players)
-            const mine = entries.filter((e) => e.isMe);
-            const visibleEntries = mine.length > 0 ? mine : entries.slice(0, 2);
-            const toastId = `MOBILE_GAIN_${ev.nonce}_${Date.now()}`;
-            setMobileGainToast({ id: toastId, entries: visibleEntries });
-            scheduleTimeout(() => {
-              setMobileGainToast((curr) => (curr?.id === toastId ? null : curr));
-            }, 1900);
-          }, waitForDiceMs);
-        }
-      } else {
+    // 3. Fast Simultaneous Card Flights from Hexes to Player Casilleros (Desktop/Tablet, non-lite)
+    // Player-grouped production breakdown is displayed cleanly by GameScreen's non-overlapping TurnProductionBanner.
+    if (!isMobile && ev.flights && ev.flights.length > 0) {
       const perfTier =
         typeof document !== 'undefined'
           ? (document.documentElement.dataset.perfTier as 'full' | 'balanced' | 'lite' | undefined)
           : undefined;
       const effectiveLite = lowEndPcMode || perfTier === 'lite';
-      const effectiveBalanced = !effectiveLite && perfTier === 'balanced';
 
-      const waitForDiceMs = shouldSpinDice ? (effectiveLite ? 1400 : 3200) : 120;
-      const runId = ++sequenceRunIdRef.current;
+      if (!effectiveLite) {
+        const flightsToRun = ev.flights.slice(0, 6);
+        const waitForDiceMs = shouldSpinDice ? 1560 : 80;
+        const runId = ++sequenceRunIdRef.current;
 
-      if (effectiveLite) {
-        // En modo ligero: mostrar resumen compacto simultáneo sin vuelos curvos pesados
         scheduleTimeout(() => {
           if (sequenceRunIdRef.current !== runId) return;
           const liveState = latestGameStateRef.current;
-          const batch: PositionedResourceFlight[] = flightsToRun.slice(0, 4).map((flight, i) => {
+          const batch: PositionedResourceFlight[] = flightsToRun.map((flight, i) => {
+            const origin = resolveHexScreenCenter(flight.hexId, liveState);
             const target = resolvePlayerCasilleroCenter(flight.playerId, liveState);
             return {
               ...flight,
               instanceKey: `${flight.id}_${ev.nonce}_${i}`,
-              startX: target.x,
-              startY: target.y,
+              startX: origin.x,
+              startY: origin.y,
               endX: target.x,
               endY: target.y,
-              stepNumber: i + 1,
-              totalSteps: flightsToRun.length,
             };
           });
           setActiveFlightItems((prev) => [...prev, ...batch]);
           scheduleTimeout(() => {
             const keys = new Set(batch.map((b) => b.instanceKey));
             setActiveFlightItems((prev) => prev.filter((item) => !keys.has(item.instanceKey)));
-          }, 1900);
+          }, 760);
         }, waitForDiceMs);
-      } else {
-        const flightDurationMs = effectiveBalanced
-          ? 1850
-          : flightsToRun.length >= 4
-          ? 2400
-          : 3400;
-        const stepGapMs = effectiveBalanced ? 1500 : flightsToRun.length >= 4 ? 1900 : 3200;
-
-        void (async () => {
-          if (waitForDiceMs > 0) {
-            await sleep(waitForDiceMs);
-          }
-          if (sequenceRunIdRef.current !== runId) return;
-
-          for (let i = 0; i < flightsToRun.length; i++) {
-            if (sequenceRunIdRef.current !== runId) return;
-            const flight = flightsToRun[i];
-            const liveState = latestGameStateRef.current;
-            const origin = resolveHexScreenCenter(flight.hexId, liveState);
-            const target = resolvePlayerCasilleroCenter(flight.playerId, liveState);
-            const instanceKey = `${flight.id}_${ev.nonce}_${i}`;
-
-            const positionedItem: PositionedResourceFlight = {
-              ...flight,
-              instanceKey,
-              startX: origin.x,
-              startY: origin.y,
-              endX: target.x,
-              endY: target.y,
-              stepNumber: i + 1,
-              totalSteps: flightsToRun.length,
-            };
-
-            setActiveFlightItems((prev) => [...prev, positionedItem]);
-
-            scheduleTimeout(() => {
-              setActiveFlightItems((prev) =>
-                prev.filter((item) => item.instanceKey !== instanceKey)
-              );
-            }, flightDurationMs + 80);
-
-            if (i < flightsToRun.length - 1) {
-              await sleep(stepGapMs);
-            }
-          }
-        })();
-      }
       }
     }
 
@@ -515,7 +425,7 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
         : [];
 
     if (!isMobile && progressList.length > 0) {
-      const waitMs = shouldSpinDice ? 3000 : 100;
+      const waitMs = shouldSpinDice ? 1600 : 100;
       progressList.forEach((pf, idx) => {
         scheduleTimeout(() => {
           const liveState = latestGameStateRef.current;
@@ -585,27 +495,30 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
     }
   }, [gameState.lastEvent, gameState.phase, currentPlayerId, gameState.players, gameState.board.hexes, isMobile]);
 
-  // Dice Animation State Machine: 1.0s spinning -> 2.0s landed display
+  // Dice Animation State Machine: decelerating physical tumble (580ms) -> crisp settle (970ms)
   useEffect(() => {
     if (!activeDiceStage || activeDiceStage.stage !== 'SPINNING') return;
 
-    const eventCandidates: EventDie[] = ['BARBARIAN', 'BARBARIAN', 'BARBARIAN', 'SCIENCE', 'POLITICS', 'TRADE'];
-    const interval = setInterval(() => {
-      setActiveDiceStage((prev) => {
-        if (!prev || prev.stage !== 'SPINNING') return prev;
-        return {
-          ...prev,
-          displayDice: [
-            Math.floor(Math.random() * 6) + 1,
-            Math.floor(Math.random() * 6) + 1,
-          ],
-          displayEventDie: prev.finalEventDie ? eventCandidates[Math.floor(Math.random() * eventCandidates.length)] : undefined,
-        };
-      });
-    }, 65);
+    const flipAtMs = [75, 155, 245, 345, 455];
+    const flipTimers = flipAtMs.map((delay) =>
+      setTimeout(() => {
+        setActiveDiceStage((prev) => {
+          if (!prev || prev.stage !== 'SPINNING') return prev;
+          return {
+            ...prev,
+            displayDice: [
+              randomDieExcept(prev.displayDice[0]),
+              randomDieExcept(prev.displayDice[1]),
+            ],
+            displayEventDie: prev.finalEventDie
+              ? DICE_EVENT_CANDIDATES[Math.floor(Math.random() * DICE_EVENT_CANDIDATES.length)]
+              : undefined,
+          };
+        });
+      }, delay)
+    );
 
     const spinTimer = setTimeout(() => {
-      clearInterval(interval);
       setActiveDiceStage((prev) => {
         if (!prev) return null;
         return {
@@ -615,22 +528,22 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
           displayEventDie: prev.finalEventDie,
         };
       });
-    }, 1000);
+    }, 580);
 
     return () => {
-      clearInterval(interval);
+      for (const t of flipTimers) clearTimeout(t);
       clearTimeout(spinTimer);
     };
   }, [activeDiceStage?.stage]);
 
-  // Landed dice stays visible for 2.5 seconds (2500ms) as requested so everyone can clearly read the result
+  // Landed dice stays visible briefly (970ms normal, 950ms lite) before handoff to Turn Production Banner
   useEffect(() => {
     if (!activeDiceStage || activeDiceStage.stage !== 'LANDED') return;
     const landedTimer = setTimeout(() => {
       setActiveDiceStage(null);
-    }, 2500);
+    }, lowEndPcMode ? 950 : 970);
     return () => clearTimeout(landedTimer);
-  }, [activeDiceStage?.stage]);
+  }, [activeDiceStage?.stage, lowEndPcMode]);
 
   // Auto-dismiss Central Critical Alert after 3.6 seconds (FIFO queue)
   useEffect(() => {
@@ -692,13 +605,16 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
               )}
 
               {activeDiceStage.stage === 'SPINNING' ? (
-                <div className={`flex flex-col items-center justify-center ${isMobile ? 'my-1.5 scale-[0.76]' : 'my-6'}`}>
-                  {/* Rolling Dice Animation during the 1.0s spinning phase */}
+                <div className={`flex flex-col items-center justify-center ${isMobile ? 'my-1.5 scale-[0.78]' : 'my-5'}`}>
                   <div className="flex items-center gap-4 sm:gap-6">
-                    <div className="flex items-center gap-3 sm:gap-4">
-                      <DieFace value={activeDiceStage.displayDice[0]} isRolling={true} isRedDie={Boolean(activeDiceStage.displayEventDie || activeDiceStage.finalEventDie)} />
-                      <span className="text-2xl sm:text-3xl font-bold text-[#e5c26b]">+</span>
-                      <DieFace value={activeDiceStage.displayDice[1]} isRolling={true} />
+                    <div className="flex items-center gap-3.5 sm:gap-5">
+                      <DieFace
+                        value={activeDiceStage.displayDice[0]}
+                        isRolling={true}
+                        dieIndex={0}
+                        isRedDie={Boolean(activeDiceStage.displayEventDie || activeDiceStage.finalEventDie)}
+                      />
+                      <DieFace value={activeDiceStage.displayDice[1]} isRolling={true} dieIndex={1} />
                     </div>
                     {Boolean(activeDiceStage.displayEventDie || activeDiceStage.finalEventDie) && (
                       <>
@@ -707,23 +623,16 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
                       </>
                     )}
                   </div>
-                  {!isMobile && (
-                    <div className="mt-6 text-xs sm:text-sm font-medium text-amber-200/90">
-                      {Boolean(activeDiceStage.displayEventDie || activeDiceStage.finalEventDie)
-                        ? 'Rodando los 3 dados…'
-                        : 'Rodando los dados…'}
-                    </div>
-                  )}
                 </div>
               ) : (
                 <>
-                  {/* Large Numeric Result in Absolute Center */}
+                  {/* Total Result */}
                   <motion.div
-                    initial={{ scale: 0.6, opacity: 0 }}
+                    initial={{ scale: 0.72, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.28, ease: 'easeOut' }}
+                    transition={{ duration: 0.2, ease: 'easeOut' }}
                     className={`${
-                      isMobile ? 'text-5xl' : 'text-7xl sm:text-8xl'
+                      isMobile ? 'text-4xl' : 'text-6xl sm:text-7xl'
                     } font-bold font-serif leading-none tracking-tight tabular-nums ${
                       activeDiceStage.isSeven
                         ? 'text-red-400'
@@ -735,12 +644,16 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
                     {activeDiceStage.totalSum}
                   </motion.div>
 
-                  {/* Individual Die Faces Beneath */}
-                  <div className={`flex items-center gap-3 sm:gap-6 ${isMobile ? 'mt-1.5 scale-[0.74] origin-center -my-1.5' : 'mt-4'}`}>
-                    <div className="flex items-center gap-3 sm:gap-4">
-                      <DieFace value={activeDiceStage.finalDice[0]} isRolling={false} isRedDie={Boolean(activeDiceStage.finalEventDie)} />
-                      <span className="text-2xl font-bold text-[#c89b3c]">+</span>
-                      <DieFace value={activeDiceStage.finalDice[1]} isRolling={false} />
+                  {/* Physical Pip Die Faces Beneath */}
+                  <div className={`flex items-center gap-3 sm:gap-6 ${isMobile ? 'mt-2 scale-[0.78] origin-center -my-1' : 'mt-4'}`}>
+                    <div className="flex items-center gap-3.5 sm:gap-4">
+                      <DieFace
+                        value={activeDiceStage.finalDice[0]}
+                        isRolling={false}
+                        dieIndex={0}
+                        isRedDie={Boolean(activeDiceStage.finalEventDie)}
+                      />
+                      <DieFace value={activeDiceStage.finalDice[1]} isRolling={false} dieIndex={1} />
                     </div>
                     {activeDiceStage.finalEventDie && (
                       <>
@@ -758,7 +671,7 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
                   {(!isMobile || activeDiceStage.isSeven || activeDiceStage.finalEventDie) && (
                     <div
                       className={`${
-                        isMobile ? 'mt-2 text-[10px] px-3 py-0.5' : 'mt-5 text-xs sm:text-sm px-4 py-1.5'
+                        isMobile ? 'mt-2 text-[10px] px-3 py-0.5' : 'mt-4 text-xs sm:text-sm px-4 py-1'
                       } font-semibold rounded-full ${
                         activeDiceStage.isSeven
                           ? 'bg-red-800 text-red-50 border border-red-400/50'
@@ -787,43 +700,7 @@ export const OverlayAnimations: React.FC<OverlayAnimationsProps> = ({
         )}
       </AnimatePresence>
 
-      {/* 2. DISCREET TOP-CENTER MICRO-PILL FOR MOBILE PRODUCTION GAINS */}
-      <AnimatePresence>
-        {isMobile && mobileGainToast && (
-          <motion.div
-            key={mobileGainToast.id}
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: 'easeOut' }}
-            className="fixed left-1/2 -translate-x-1/2 z-30 pointer-events-none flex items-center gap-1.5 px-2.5 h-7 rounded-full bg-[#160f0a] border border-[#c89b3c]/50 shadow-lg"
-            style={{
-              top: 'max(7px, env(safe-area-inset-top))',
-              maxWidth: 'calc(100vw - 210px)',
-            }}
-          >
-            {mobileGainToast.entries.map((entry) => (
-              <div key={entry.playerId} className="flex items-center gap-1 shrink-0">
-                <span
-                  className="w-2 h-2 rounded-full shrink-0 border border-white/60"
-                  style={{ backgroundColor: entry.color }}
-                />
-                {entry.items.slice(0, 4).map((it) => (
-                  <span
-                    key={it.resource}
-                    className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-100 tabular-nums"
-                  >
-                    <span>+{it.amount}</span>
-                    <ResourceIcon resource={it.resource} size={12} />
-                  </span>
-                ))}
-              </div>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* 2. SEQUENTIAL RESOURCE DISTRIBUTION ANIMATION (DESKTOP / TABLET) */}
+      {/* 2. FAST RESOURCE FLIGHT CARDS (DESKTOP / TABLET) */}
       <AnimatePresence>
         {!isMobile && activeFlightItems.map((flight) => (
           <ResourceDistributionFlightCard
@@ -1066,174 +943,156 @@ const ResourceDistributionFlightCard: React.FC<{
     typeof document !== 'undefined'
       ? (document.documentElement.dataset.perfTier as 'full' | 'balanced' | 'lite' | undefined)
       : undefined;
-  const isLite = lowEndPcMode || perfTier === 'lite';
-  const isBalanced = !isLite && perfTier === 'balanced';
+  if (lowEndPcMode || perfTier === 'lite') return null;
 
-  if (isLite) {
-    return (
-      <div
-        style={{
-          left: '50%',
-          top: `${64 + (flight.stepNumber - 1) * 44}px`,
-          borderColor: playerColor,
-        }}
-        className="fixed -translate-x-1/2 flex items-center gap-2 px-3 py-1.5 rounded-lg border bg-[#16100b] shadow-lg pointer-events-none"
-      >
-        <ResourceIcon resource={flight.resource} size={16} />
-        <span className="text-xs font-bold text-amber-100 tabular-nums">
-          +{flight.amount} {meta.name}
-        </span>
-        <span className="text-[11px] text-stone-300">→ {player?.name || 'Jugador'}</span>
-      </div>
-    );
-  }
-
-  const durationSec = isBalanced ? 1.8 : flight.totalSteps >= 4 ? 2.35 : 3.35;
+  const durationSec = 0.65;
   const midX = flight.startX + (flight.endX - flight.startX) * 0.45;
-  const midY = Math.min(flight.startY, flight.endY) - 42;
+  const midY = Math.min(flight.startY, flight.endY) - 36;
 
   return (
-    <>
-      {!isBalanced && (
-        <>
-          {/* Origin Hex Pulse Indicator */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: [0, 0.85, 0], scale: [0.65, 1.3, 1.5] }}
-            transition={{ duration: 0.9, ease: 'easeOut' }}
-            style={{ left: flight.startX, top: flight.startY, borderColor: playerColor }}
-            className="fixed -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full border-4 pointer-events-none"
-          />
-
-          {/* Destination Casillero Target Ring */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.88 }}
-            animate={{ opacity: [0, 0.4, 0.9, 0], scale: [0.92, 1.02, 1.06, 1] }}
-            transition={{ duration: durationSec, times: [0, 0.5, 0.88, 1], ease: 'easeInOut' }}
-            style={{ left: flight.endX, top: flight.endY, borderColor: playerColor }}
-            className={`fixed -translate-x-1/2 -translate-y-1/2 w-56 h-14 rounded-xl border-2 pointer-events-none ${
-              gameState.players.length > 4 ? 'tablet-flight-glow' : 'tablet-flight-glow-detailed'
-            }`}
-          />
-        </>
-      )}
-
-      {/* Floating Resource Card Traveling from Hex to Player Casillero */}
-      <motion.div
-        initial={{
-          opacity: 0,
-          scale: 0.65,
-          left: flight.startX,
-          top: flight.startY,
-        }}
-        animate={{
-          opacity: [0, 1, 1, 1, 0],
-          scale: [0.68, 1.1, 1.05, 0.95, 0.8],
-          left: [flight.startX, midX, midX, flight.endX, flight.endX],
-          top: [flight.startY, midY, midY, flight.endY, flight.endY],
-        }}
-        transition={{
-          duration: durationSec,
-          times: [0, 0.22, 0.48, 0.9, 1],
-          ease: 'easeInOut',
-        }}
-        className="fixed -translate-x-1/2 -translate-y-1/2 flex items-center gap-3 p-2.5 pr-4 rounded-xl border bg-[#16100b] shadow-xl"
-        style={{ borderColor: playerColor }}
-      >
-        <div className="relative w-12 aspect-[2/3] drop-shadow-md shrink-0">
-          <img
-            src={cardImg}
-            alt={meta.name}
-            className="w-full h-full object-contain"
-          />
-          <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-stone-950/90 text-[#e5c26b] font-mono text-[10px] font-bold border border-[#c89b3c]/50">
-            +{flight.amount}
-          </span>
-        </div>
-
-        <div className="flex flex-col">
-          <div className="flex items-center gap-1.5 text-sm font-bold text-amber-100 tabular-nums">
-            <ResourceIcon resource={flight.resource} size={16} />
-            <span>
-              +{flight.amount} {meta.name}
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5 mt-0.5">
-            <span
-              className="w-2.5 h-2.5 rounded-full border border-white/40 shrink-0"
-              style={{ backgroundColor: playerColor }}
-            />
-            <span className="text-xs font-semibold text-[#e5c26b]">
-              Para {player?.name || 'Jugador'}
-            </span>
-          </div>
-          {flight.totalSteps > 1 && (
-            <span className="text-[10px] font-medium text-stone-400 mt-0.5 tabular-nums">
-              {flight.stepNumber} de {flight.totalSteps}
-            </span>
-          )}
-        </div>
-      </motion.div>
-    </>
+    <motion.div
+      initial={{
+        opacity: 0,
+        scale: 0.65,
+        left: flight.startX,
+        top: flight.startY,
+      }}
+      animate={{
+        opacity: [0, 1, 1, 0],
+        scale: [0.7, 1.04, 0.9, 0.72],
+        left: [flight.startX, midX, flight.endX, flight.endX],
+        top: [flight.startY, midY, flight.endY, flight.endY],
+      }}
+      transition={{
+        duration: durationSec,
+        times: [0, 0.25, 0.86, 1],
+        ease: 'easeOut',
+      }}
+      className="fixed -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 p-1.5 pr-2.5 rounded-lg border bg-[#16100b] shadow-lg pointer-events-none"
+      style={{ borderColor: playerColor }}
+    >
+      <img
+        src={cardImg}
+        alt={meta.name}
+        className="w-6 aspect-[2/3] object-contain shrink-0"
+      />
+      <span className="text-[11px] font-bold text-amber-100 tabular-nums">
+        +{flight.amount}
+      </span>
+    </motion.div>
   );
 };
 
-const DieFace: React.FC<{ value: number; isRolling?: boolean; isRedDie?: boolean }> = ({ value, isRolling, isRedDie }) => {
+const PIP_POSITIONS: Record<number, number[]> = {
+  1: [4],
+  2: [0, 8],
+  3: [0, 4, 8],
+  4: [0, 2, 6, 8],
+  5: [0, 2, 4, 6, 8],
+  6: [0, 2, 3, 5, 6, 8],
+};
+
+const DieFace: React.FC<{
+  value: number;
+  isRolling?: boolean;
+  isRedDie?: boolean;
+  dieIndex?: 0 | 1;
+}> = ({ value, isRolling, isRedDie, dieIndex = 0 }) => {
+  const pips = new Set(PIP_POSITIONS[value] || [4]);
+  const isLeft = dieIndex === 0;
+
   return (
-    <motion.div
-      animate={
-        isRolling
-          ? {
-              rotate: [0, 90, 180, 270, 360],
-              scale: [0.9, 1.12, 0.95, 1.1, 1],
-              y: [0, -12, 4, -8, 0],
-            }
-          : { rotate: 0, scale: 1, y: 0 }
-      }
-      transition={
-        isRolling
-          ? { duration: 0.28, repeat: Infinity, ease: 'linear' }
-          : { duration: 0.5, type: 'spring', stiffness: 220, damping: 16 }
-      }
-      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl ${
-        isRedDie
-          ? 'bg-[#b91c1c] border-2 border-[#e5c26b] text-white'
-          : 'bg-[#fef3c7] border-2 border-[#b45309] text-stone-900'
-      } shadow-lg flex items-center justify-center text-3xl sm:text-4xl font-bold font-serif select-none`}
-    >
-      {value}
-    </motion.div>
+    <div className="relative flex flex-col items-center">
+      {/* Dynamic tabletop shadow beneath die */}
+      <motion.div
+        animate={
+          isRolling
+            ? {
+                scaleX: [0.65, 1.08, 0.78, 1.04, 0.96],
+                opacity: [0.25, 0.65, 0.35, 0.6, 0.55],
+              }
+            : { scaleX: 1, opacity: 0.6 }
+        }
+        transition={isRolling ? { duration: 0.58, ease: 'easeOut' } : { duration: 0.18 }}
+        className="absolute -bottom-2 w-14 sm:w-16 h-3 rounded-full bg-black/75 pointer-events-none"
+      />
+
+      <motion.div
+        animate={
+          isRolling
+            ? {
+                x: isLeft ? [-18, -4, 4, -1, 0] : [18, 5, -4, 1, 0],
+                y: [-36, 5, -13, 2, 0],
+                rotate: isLeft ? [-165, 48, -15, 4, -2] : [175, -52, 16, -4, 2.5],
+                scale: [0.82, 1.06, 0.96, 1.02, 1],
+              }
+            : {
+                x: 0,
+                y: 0,
+                rotate: isLeft ? -1.5 : 2,
+                scale: 1,
+              }
+        }
+        transition={
+          isRolling
+            ? {
+                duration: 0.58,
+                times: [0, 0.36, 0.62, 0.84, 1],
+                ease: 'easeOut',
+              }
+            : { duration: 0.22, type: 'spring', stiffness: 280, damping: 20 }
+        }
+        className={`relative w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-2xl p-2.5 sm:p-3 grid grid-cols-3 grid-rows-3 place-items-center select-none ${
+          isRedDie
+            ? 'bg-gradient-to-br from-[#dc2626] via-[#b91c1c] to-[#7f1d1d] border-2 border-[#e5c26b] shadow-[0_6px_0_#5b1111,0_10px_18px_rgba(0,0,0,0.75),inset_0_1px_1px_rgba(255,255,255,0.28)]'
+            : 'bg-gradient-to-br from-[#fcf7ea] via-[#f2e5c9] to-[#dfcaa1] border-2 border-[#bfa06a] shadow-[0_6px_0_#8c7046,0_10px_18px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.8)]'
+        }`}
+      >
+        {Array.from({ length: 9 }).map((_, cellIdx) => (
+          <span
+            key={cellIdx}
+            className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full transition-opacity duration-75 ${
+              pips.has(cellIdx) ? 'opacity-100' : 'opacity-0'
+            } ${
+              isRedDie
+                ? 'bg-[#fef3c7] shadow-[inset_0_1px_1px_rgba(0,0,0,0.35)]'
+                : 'bg-[#23170f] shadow-[inset_0_1px_2px_rgba(0,0,0,0.65),0_1px_0_rgba(255,255,255,0.5)]'
+            }`}
+          />
+        ))}
+      </motion.div>
+    </div>
   );
 };
 
 const EventDieFace: React.FC<{ event: EventDie; isRolling?: boolean }> = ({ event, isRolling }) => {
   const meta = {
-    BARBARIAN: { name: 'Bárbaros', border: 'border-red-600', bg: 'bg-stone-900', img: '/assets/cities-knights/events/barbarian.svg' },
-    SCIENCE: { name: 'Ciencia', border: 'border-emerald-500', bg: 'bg-emerald-950', img: '/assets/cities-knights/events/science.svg' },
-    POLITICS: { name: 'Política', border: 'border-blue-500', bg: 'bg-blue-950', img: '/assets/cities-knights/events/politics.svg' },
-    TRADE: { name: 'Comercio', border: 'border-amber-500', bg: 'bg-amber-950', img: '/assets/cities-knights/events/trade.svg' },
-  }[event] || { name: 'Bárbaros', border: 'border-red-600', bg: 'bg-stone-900', img: '/assets/cities-knights/events/barbarian.svg' };
+    BARBARIAN: { name: 'Bárbaros', border: 'border-red-600', bg: 'bg-stone-900', img: '/assets/icons/event_barbarian.png' },
+    SCIENCE: { name: 'Ciencia', border: 'border-emerald-500', bg: 'bg-emerald-950', img: '/assets/icons/event_science.png' },
+    POLITICS: { name: 'Política', border: 'border-blue-500', bg: 'bg-blue-950', img: '/assets/icons/event_politics.png' },
+    TRADE: { name: 'Comercio', border: 'border-amber-500', bg: 'bg-amber-950', img: '/assets/icons/event_trade.png' },
+  }[event] || { name: 'Bárbaros', border: 'border-red-600', bg: 'bg-stone-900', img: '/assets/icons/event_barbarian.png' };
 
   return (
     <motion.div
       animate={
         isRolling
           ? {
-              rotate: [0, 90, 180, 270, 360],
-              scale: [0.9, 1.12, 0.95, 1.1, 1],
-              y: [0, -12, 4, -8, 0],
+              y: [-32, 4, -10, 0],
+              rotate: [-140, 42, -12, 0],
+              scale: [0.85, 1.05, 0.96, 1],
             }
           : { rotate: 0, scale: 1, y: 0 }
       }
       transition={
         isRolling
-          ? { duration: 0.28, repeat: Infinity, ease: 'linear' }
-          : { duration: 0.5, type: 'spring', stiffness: 220, damping: 16 }
+          ? { duration: 0.58, times: [0, 0.4, 0.72, 1], ease: 'easeOut' }
+          : { duration: 0.24, type: 'spring', stiffness: 260, damping: 18 }
       }
-      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl ${meta.bg} border-2 ${meta.border} shadow-lg flex flex-col items-center justify-center p-2 select-none relative`}
+      className={`w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-2xl ${meta.bg} border-2 ${meta.border} shadow-[0_6px_0_rgba(0,0,0,0.6),0_10px_18px_rgba(0,0,0,0.75)] flex flex-col items-center justify-center p-1.5 select-none relative`}
       title={`Dado de acontecimientos: ${meta.name}`}
     >
-      <img src={meta.img} alt={meta.name} className="w-10 h-10 sm:w-12 sm:h-12 object-contain" />
+      <img src={meta.img} alt={meta.name} className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover" />
     </motion.div>
   );
 };

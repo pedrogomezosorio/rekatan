@@ -105,18 +105,20 @@ export const PROGRESS_BACK_IMAGE_PATHS: Record<ImprovementBranch, string> = {
 
 /**
  * Rutas de logotipos/iconos oficiales para cada recurso en `/assets/icons/`.
- * Puedes sustituir los archivos en `/public/assets/icons/` por `.png`, `.webp` o `.svg`.
+ * Recortados directamente de las cartas y fichas oficiales escaneadas del juego.
  */
 export const RESOURCE_ICON_PATHS: Record<TradeCardType, string> = {
-  PAPER: '/assets/cities-knights/commodities/paper.svg',
-  CLOTH: '/assets/cities-knights/commodities/cloth.svg',
-  COIN: '/assets/cities-knights/commodities/coin.svg',
-  WOOD: '/assets/icons/wood.svg',
-  BRICK: '/assets/icons/brick.svg',
-  SHEEP: '/assets/icons/sheep.svg',
-  WHEAT: '/assets/icons/wheat.svg',
-  ORE: '/assets/icons/ore.svg',
+  PAPER: '/assets/icons/paper.png',
+  CLOTH: '/assets/icons/cloth.png',
+  COIN: '/assets/icons/coin.png',
+  WOOD: '/assets/icons/wood.png',
+  BRICK: '/assets/icons/brick.png',
+  SHEEP: '/assets/icons/sheep.png',
+  WHEAT: '/assets/icons/wheat.png',
+  ORE: '/assets/icons/ore.png',
 };
+
+export const GENERIC_PORT_ICON_PATH = '/assets/icons/harbor_generic.png';
 
 /**
  * Cartas de recursos y mercancías extraídas del PDF; comparten proporción 2:3.
@@ -197,9 +199,9 @@ export const RESOURCE_META: Record<
     iconPath: string;
   }
 > = {
-  PAPER: { name: 'Papel', shortName: 'Papel', terrainName: 'Papel', color: '#16a34a', bgHex: '#16a34a', accentHex: '#16a34a', badgeBg: 'bg-stone-900 border-stone-500', badgeText: 'text-stone-100', emoji: '📜', iconPath: '/assets/cities-knights/commodities/paper.svg' },
-  CLOTH: { name: 'Tela', shortName: 'Tela', terrainName: 'Tela', color: '#eab308', bgHex: '#eab308', accentHex: '#eab308', badgeBg: 'bg-stone-900 border-stone-500', badgeText: 'text-stone-100', emoji: '🧵', iconPath: '/assets/cities-knights/commodities/cloth.svg' },
-  COIN: { name: 'Moneda', shortName: 'Moneda', terrainName: 'Moneda', color: '#2563eb', bgHex: '#2563eb', accentHex: '#2563eb', badgeBg: 'bg-stone-900 border-stone-500', badgeText: 'text-stone-100', emoji: '🪙', iconPath: '/assets/cities-knights/commodities/coin.svg' },
+  PAPER: { name: 'Papel', shortName: 'Papel', terrainName: 'Papel', color: '#16a34a', bgHex: '#16a34a', accentHex: '#16a34a', badgeBg: 'bg-stone-900 border-stone-500', badgeText: 'text-stone-100', emoji: '📜', iconPath: '/assets/icons/paper.png' },
+  CLOTH: { name: 'Tela', shortName: 'Tela', terrainName: 'Tela', color: '#eab308', bgHex: '#eab308', accentHex: '#eab308', badgeBg: 'bg-stone-900 border-stone-500', badgeText: 'text-stone-100', emoji: '🧵', iconPath: '/assets/icons/cloth.png' },
+  COIN: { name: 'Moneda', shortName: 'Moneda', terrainName: 'Moneda', color: '#2563eb', bgHex: '#2563eb', accentHex: '#2563eb', badgeBg: 'bg-stone-900 border-stone-500', badgeText: 'text-stone-100', emoji: '🪙', iconPath: '/assets/icons/coin.png' },
   WOOD: {
     name: 'Madera',
     shortName: 'Madera',
@@ -210,7 +212,7 @@ export const RESOURCE_META: Record<
     badgeBg: 'bg-emerald-900/80 border-emerald-500/50',
     badgeText: 'text-emerald-200',
     emoji: '🪵',
-    iconPath: '/assets/icons/wood.svg',
+    iconPath: '/assets/icons/wood.png',
   },
   BRICK: {
     name: 'Arcilla',
@@ -222,7 +224,7 @@ export const RESOURCE_META: Record<
     badgeBg: 'bg-red-900/80 border-red-500/50',
     badgeText: 'text-red-200',
     emoji: '🧱',
-    iconPath: '/assets/icons/brick.svg',
+    iconPath: '/assets/icons/brick.png',
   },
   SHEEP: {
     name: 'Oveja',
@@ -234,7 +236,7 @@ export const RESOURCE_META: Record<
     badgeBg: 'bg-lime-900/80 border-lime-500/50',
     badgeText: 'text-lime-200',
     emoji: '🐑',
-    iconPath: '/assets/icons/sheep.svg',
+    iconPath: '/assets/icons/sheep.png',
   },
   WHEAT: {
     name: 'Trigo',
@@ -246,7 +248,7 @@ export const RESOURCE_META: Record<
     badgeBg: 'bg-amber-900/80 border-amber-500/50',
     badgeText: 'text-amber-200',
     emoji: '🌾',
-    iconPath: '/assets/icons/wheat.svg',
+    iconPath: '/assets/icons/wheat.png',
   },
   ORE: {
     name: 'Piedra',
@@ -258,7 +260,7 @@ export const RESOURCE_META: Record<
     badgeBg: 'bg-slate-800/90 border-slate-500/50',
     badgeText: 'text-slate-200',
     emoji: '⛰️',
-    iconPath: '/assets/icons/ore.svg',
+    iconPath: '/assets/icons/ore.png',
   },
 };
 
